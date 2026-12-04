@@ -1,5 +1,12 @@
 # uitheme-cli
 
+## 1.2.1
+
+### Patch Changes
+
+- d33d291: Require `cross-spawn` 7.1.0 or later. Earlier versions have a command injection advisory on Windows (GHSA-ghv9-86vm-4v8m).
+- c56cc32: Link each package to its documentation and issue tracker on npm. Update the package descriptions and search keywords. Remove the Angular and Svelte keywords until UI-Theme supports those frameworks.
+
 ## 1.2.0
 
 ### Minor Changes
