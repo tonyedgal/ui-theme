@@ -10,7 +10,23 @@ overrides:
   '@expo/metro-config@58.0.17>lightningcss': 1.30.1
   uuid@7.0.3: 11.1.1
   decode-uri-component@0.2.2: 0.5.0
-minimumReleaseAge: 10080
+  '@nuxt/nitro-server@>=4.0.0 <4.6.4': ^4.6.4
+  '@nuxt/schema@>=4.0.0 <4.6.4': ^4.6.4
+  '@nuxt/vite-builder@>=4.0.0 <4.6.4': ^4.6.4
+  '@nuxt/vite-server@>=4.0.0 <4.6.4': ^4.6.4
+  nuxt@>=4.0.0 <4.6.4: ^4.6.4
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  dompurify@<3.5.0: ^3.5.0
+  node-forge@<1.4.4: ^1.4.4
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  # the old majors of these packages have no fixed version.
+  glob@>=10.0.0 <14.0.6: ^14.0.6
+  minimatch@>=9.0.0 <11.0.8: ^11.0.8
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
+  '@expo/cli>zod': ^4.6.6
+minimumReleaseAge: 7200
 minimumReleaseAgeExclude:
   - '@ui-sdk/core@0.1.0-beta.2'
   - '@ui-sdk/react@0.1.0-beta.2'
