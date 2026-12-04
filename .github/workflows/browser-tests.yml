@@ -1,9 +1,11 @@
 name: Browser tests
 
-# Chromium checks for pull requests that change runtime or registry code. The
-# full engine matrix runs in the full release validation workflow.
+# Chromium checks for pull requests into main that change runtime or registry
+# code. The full engine matrix runs in the full release validation workflow.
 on:
   pull_request:
+    branches:
+      - main
     paths:
       - 'packages/ui-theme/src/**'
       - 'packages/ui-theme/tests/browser/**'
