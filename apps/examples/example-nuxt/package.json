@@ -6,7 +6,7 @@
   "dependencies": {
     "@ui-theme/vue-demo": "workspace:*",
     "vue": "^3.5.44",
-    "nuxt": "^4.6.2",
+    "nuxt": "^4.6.4",
     "uitheme-web": "workspace:*"
   },
   "devDependencies": {
