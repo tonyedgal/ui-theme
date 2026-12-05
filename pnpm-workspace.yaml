@@ -23,7 +23,7 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   # the old majors of these packages have no fixed version.
   glob@>=10.0.0 <14.0.6: ^14.0.6
-  minimatch@>=9.0.0 <11.0.8: ^11.0.8
+  minimatch@>=9.0.0 <11.0.10: ^11.0.10
   '@mapbox/node-pre-gyp>tar': ^8.0.2
   '@expo/cli>zod': ^4.6.6
 minimumReleaseAge: 7200
