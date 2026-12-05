@@ -52,8 +52,8 @@ For React, the CLI selects the base that the app already uses. It selects Radix
 when the app depends on `radix-ui` or `@radix-ui/*`, Base UI when the app
 depends on `@base-ui/react`, and UI SDK when the app depends on
 `@ui-sdk/react`. If the app has more than one of these or none, the shadcn style
-in `components.json` decides: `base-*` styles select Base UI, and other styles
-select Radix. Otherwise, the CLI uses Base UI. Set `--base` to choose another
+in `components.json` decides: `base-*` styles select Base UI, `ui-sdk-*` styles
+select UI SDK, and other styles select Radix. Otherwise, the CLI uses Base UI. Set `--base` to choose another
 base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`.
 Interactive runs can ask for a framework or component base when a choice is needed.
 For unattended runs, provide explicit choices and `--yes`.
