@@ -335,11 +335,13 @@ test('revision identifies serialized records and origin, while frozen releases s
 });
 
 test('serves only shadcn styles that have a matching base', () => {
-  assert.equal(shadcnStyles.size, 19);
+  assert.equal(shadcnStyles.size, 27);
   assert.equal(shadcnStyles.get('new-york-v4'), 'radix');
   assert.equal(shadcnStyles.get('new-york'), 'radix');
   assert.equal(shadcnStyles.get('radix-nova'), 'radix');
   assert.equal(shadcnStyles.get('base-vega'), 'base-ui');
+  assert.equal(shadcnStyles.get('ui-sdk-nova'), 'ui-sdk');
+  assert.equal(shadcnStyles.get('ui-sdk-rhea'), 'ui-sdk');
 
   for (const style of ['aria-nova', 'aria-vega', 'unknown'])
     assert.equal(shadcnStyles.has(style), false, style);
