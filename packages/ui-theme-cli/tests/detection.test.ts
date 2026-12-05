@@ -253,6 +253,7 @@ test('detects the React base from installed primitives, then the shadcn style', 
 
     assert.equal(await detect({}, 'new-york'), 'radix');
     assert.equal(await detect({}, 'base-vega'), 'base-ui');
+    assert.equal(await detect({}, 'ui-sdk-nova'), 'ui-sdk');
     assert.equal(await detect({}, 'aria-nova'), 'base-ui');
     assert.equal(
       await detect({ 'radix-ui': '^1', '@base-ui/react': '^1' }, 'base-nova'),

@@ -47,7 +47,8 @@ The last two need network access. Run `pnpm build:packages` before all three.
 
 The build writes one record per React control for each shadcn style, at
 `{style}/{name}.json`, plus a `registry.json` index. `radix-*`, `new-york`,
-`new-york-v4` and `default` use Radix. `base-*` uses Base UI.
+`new-york-v4` and `default` use Radix. `base-*` uses Base UI. `ui-sdk-*` uses
+UI SDK.
 
 To serve a new shadcn style, add it to `shadcnStyles` in `src/build.ts`.
 
