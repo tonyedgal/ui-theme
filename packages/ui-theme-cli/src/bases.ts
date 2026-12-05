@@ -120,6 +120,7 @@ const builtInBases = [
       react: {
         templates: 'react/ui-sdk',
         packages: ['@ui-sdk/react'],
+        shadcn: { prefix: 'ui-sdk-' },
         requires: {
           package: 'react',
           range: '>=19',
