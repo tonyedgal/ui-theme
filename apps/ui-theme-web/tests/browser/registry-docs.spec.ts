@@ -42,7 +42,12 @@ test('registry links resolve to a pinned, complete local artifact', async ({
 test('the site serves shadcn records only for supported styles', async ({
   request,
 }) => {
-  for (const style of ['new-york-v4', 'radix-nova', 'base-vega']) {
+  for (const style of [
+    'new-york-v4',
+    'radix-nova',
+    'base-vega',
+    'ui-sdk-nova',
+  ]) {
     const response = await request.get(`/r/${style}/theme-toggle.json`);
     expect(response.ok()).toBe(true);
     const record = await response.json();
@@ -146,7 +151,7 @@ const components = [
   'color-theme-disclosure',
 ];
 
-test('UI SDK React pages render every control with a CLI command and no shadcn path', async ({
+test('UI SDK React pages render every control with a CLI and a shadcn command', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -160,7 +165,9 @@ test('UI SDK React pages render every control with a CLI command and no shadcn p
     await expect(page.getByTestId('install-command')).toContainText(
       `add ${component} --base ui-sdk`
     );
-    await expect(page.getByTestId('shadcn-install-command')).toHaveCount(0);
+    await expect(page.getByTestId('shadcn-install-command')).toContainText(
+      `npx shadcn@latest add @uitheme/${component}`
+    );
     await expect(page.getByTestId('registry-source')).toContainText(
       '@ui-sdk/react'
     );
