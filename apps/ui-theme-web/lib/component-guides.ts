@@ -188,7 +188,7 @@ export function componentBaseFacts(doc: ComponentDoc, base: ComponentBase) {
 
   if (entry.cssLayer)
     installation.push(
-      `UI SDK adds styles to the \`${entry.cssLayer}\` cascade layer. Declare \`@layer ${entry.cssLayer};\` at the top of your global stylesheet, before other layers. The CLI adds this line for you.`
+      `UI SDK adds styles to the \`${entry.cssLayer}\` cascade layer. Declare \`@layer ${entry.cssLayer};\` at the top of your global stylesheet, before other layers. ${entry.framework === 'react' ? 'uitheme-cli adds this line for you, and so does `shadcn init` with a `ui-sdk-*` style.' : 'The CLI adds this line for you.'}`
     );
 
   if (doc.name === 'tactile-theme-toggle')
