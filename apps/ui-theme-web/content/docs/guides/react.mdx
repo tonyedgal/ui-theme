@@ -33,12 +33,14 @@ export function App() {
 
 ## Provider options
 
-`UIThemeProvider` and `ViteUIThemeProvider` accept these options.
+`UIThemeProvider` accepts these options.
 
-| Prop                        | Default | Behavior                                                                                                                                                                                                                                                                             |
-| --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `disableTransitionOnChange` | `false` | When `true`, CSS transitions are switched off for a theme change and restored right after it. `UIThemeProvider` applies this to `setTheme` and `setColorTheme`. `ViteUIThemeProvider` applies it to `setTheme`, `switchTheme`, and the toggle functions, but not to `setColorTheme`. |
-| `nonce`                     | none    | Sets the `nonce` on every `<style>` element that the library injects. Use it with a `style-src 'nonce-…'` Content Security Policy.                                                                                                                                                   |
+| Prop                        | Default    | Behavior                                                                                                                                  |
+| --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `disableTransitionOnChange` | `false`    | When `true`, `setTheme` and `setColorTheme` switch off CSS transitions for the change. The provider restores them right after the change. |
+| `nonce`                     | none       | Sets the `nonce` on every `<style>` element that the library injects. Use it with a `style-src 'nonce-…'` Content Security Policy.        |
+| `globalClassName`           | `'dark'`   | The class on `<html>` for the dark theme.                                                                                                 |
+| `colorThemePrefix`          | `'theme-'` | The prefix of the palette class on `<html>`. The palette `ocean` gives the class `theme-ocean`.                                           |
 
 ```tsx
 <UIThemeProvider nonce={nonce} disableTransitionOnChange>
@@ -81,7 +83,7 @@ npx uitheme-cli init
 npx uitheme-cli add theme-toggle theme-selector color-theme-selector
 ```
 
-For Vite, place the provider around your root app in `src/main.tsx`. For server rendering, use the [Next.js](/docs/guides/nextjs) or [TanStack Start](/docs/guides/tanstack-start) guide.
+For Vite, Farm, Rsbuild, Rspack, webpack, Parcel, Bun, Ionify, or esbuild, follow [React SPA build tools](/docs/guides/spa-build-tools). That guide adds the script that prevents a light flash on load. For server rendering, use the [Next.js](/docs/guides/nextjs) or [TanStack Start](/docs/guides/tanstack-start) guide.
 
 ## Example
 
