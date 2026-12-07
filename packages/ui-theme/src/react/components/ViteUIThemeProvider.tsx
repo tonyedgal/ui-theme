@@ -80,6 +80,7 @@ export type ViteUIThemeProviderProps = ThemeAnimationOptions & {
  * or inject it via Vite plugin to apply theme before React loads.
  *
  * @param props - Provider configuration options
+ * @deprecated Use UIThemeProvider from uitheme-web/react. It works with every build tool.
  */
 export const ViteUIThemeProvider: React.FC<ViteUIThemeProviderProps> = ({
   children,
@@ -238,6 +239,7 @@ export const ViteUIThemeProvider: React.FC<ViteUIThemeProviderProps> = ({
  *
  * @returns Theme context value with all theme state and methods
  * @throws Error if used outside of ViteUIThemeProvider
+ * @deprecated Use useUITheme from uitheme-web/react.
  */
 export const useViteUITheme = (): ViteUIThemeContextType => {
   const context = useContext(ViteUIThemeContext);
