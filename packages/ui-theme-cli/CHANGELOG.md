@@ -1,5 +1,16 @@
 # uitheme-cli
 
+## 1.3.0
+
+### Minor Changes
+
+- 005e74a: Select the UI SDK base for the shadcn `ui-sdk-*` styles, when the app has no primitive package or more than one. shadcn 4.24.0 added these styles.
+
+### Patch Changes
+
+- f418a32: Require `cross-spawn` 7.1.0 or later. Earlier versions have a command injection advisory on Windows (GHSA-ghv9-86vm-4v8m).
+- c56cc32: Link each package to its documentation and issue tracker on npm. Update the package descriptions and search keywords. Remove the Angular and Svelte keywords until UI-Theme supports those frameworks.
+
 ## 1.2.0
 
 ### Minor Changes
