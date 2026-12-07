@@ -7,6 +7,7 @@ export default defineConfig({
     'next/index': 'src/next/index.ts',
     'server/index': 'src/server/index.ts',
     'tanstack/index': 'src/tanstack/index.ts',
+    'vite/index': 'src/vite/index.ts',
   },
   format: ['cjs', 'esm'],
   dts: true,

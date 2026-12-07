@@ -10,6 +10,7 @@ const withDirective = ['react/index', 'next/index'];
 
 const withoutDirective = [
   'tanstack/index',
+  'vite/index',
   'core/index',
   'server/index',
   'vue/index',
