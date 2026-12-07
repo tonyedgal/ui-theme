@@ -34,6 +34,8 @@ export {
 
 export { runThemeTransition } from './transitions';
 
+export { getThemeScript, type ThemeBootstrapOptions } from './get-theme-script';
+
 export {
   createThemeController,
   type ThemeController,
