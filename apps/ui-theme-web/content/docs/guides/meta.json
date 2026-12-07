@@ -2,6 +2,7 @@
   "title": "Guides",
   "pages": [
     "react",
+    "spa-build-tools",
     "nextjs",
     "tanstack-start",
     "vue",
