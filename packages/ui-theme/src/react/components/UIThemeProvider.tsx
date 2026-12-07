@@ -48,6 +48,10 @@ export type UIThemeProviderProps = ThemeAnimationOptions & {
   storageKey?: string;
   /** Storage key for color theme */
   colorStorageKey?: string;
+  /** Class name for dark mode */
+  globalClassName?: string;
+  /** Prefix for color theme classes */
+  colorThemePrefix?: string;
   /** CSP nonce for the `<style>` elements injected for transitions */
   nonce?: string;
   disableTransitionOnChange?: boolean;
@@ -79,6 +83,8 @@ export const UIThemeProvider: React.FC<UIThemeProviderProps> = ({
   duration = DEFAULT_DURATION,
   storageKey,
   colorStorageKey,
+  globalClassName,
+  colorThemePrefix,
   nonce,
   disableTransitionOnChange = false,
 }) => {
@@ -100,6 +106,8 @@ export const UIThemeProvider: React.FC<UIThemeProviderProps> = ({
     duration,
     storageKey,
     colorStorageKey,
+    globalClassName,
+    colorThemePrefix,
     nonce,
   });
 
