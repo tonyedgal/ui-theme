@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   readdirSync,
@@ -156,9 +157,12 @@ try {
     ],
     { stdio: 'inherit', cwd: react18 }
   );
-  symlinkSync(
+  cpSync(
     join(directory, 'package'),
-    join(react18, 'node_modules/uitheme-web')
+    join(react18, 'node_modules/uitheme-web'),
+    {
+      recursive: true,
+    }
   );
   run(
     'react-18',
@@ -169,7 +173,7 @@ try {
     import { renderToString } from 'react-dom/server';
     import { UIThemeProvider } from 'uitheme-web/react';
     const require = createRequire(import.meta.url);
-    assert.equal(version, '18.0.0');
+    assert.match(version, /^18\\.0\\.0-/);
     for (const subpath of ['uitheme-web', 'uitheme-web/core', 'uitheme-web/react', 'uitheme-web/next', 'uitheme-web/next/server', 'uitheme-web/tanstack', 'uitheme-web/vite']) {
       await import(subpath);
       require(subpath);

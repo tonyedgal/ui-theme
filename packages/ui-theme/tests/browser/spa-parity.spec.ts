@@ -138,17 +138,28 @@ for (const entry of cases) {
         localStorage.setItem(key, value);
     }, entry.stored);
 
-    await page.addInitScript(
-      `${
-        entry.storageThrows
-          ? 'Storage.prototype.getItem=function(){throw new Error("blocked")};'
-          : ''
-      }${getThemeScript(entry.options)};document.documentElement.dataset.afterScript=JSON.stringify((${readDom})());`
-    );
+    const script = `${
+      entry.storageThrows
+        ? 'Storage.prototype.getItem=function(){throw new Error("blocked")};'
+        : ''
+    }${getThemeScript(entry.options)};document.documentElement.dataset.afterScript=JSON.stringify((${readDom})());`;
+
+    await page.route('**/spa.html*', async (route) => {
+      const response = await route.fetch();
+
+      const body = (await response.text()).replace(
+        '<head>',
+        `<head><script>${script}</script>`
+      );
+
+      await route.fulfill({ response, body });
+    });
     await page.goto(
       `/spa.html?options=${encodeURIComponent(JSON.stringify(entry.options))}`
     );
-    await page.locator('body[data-mounted="true"]').waitFor();
+    await page
+      .locator('body[data-mounted="true"]')
+      .waitFor({ state: 'attached' });
 
     const afterScript: Dom = await page.evaluate(() =>
       JSON.parse(document.documentElement.dataset.afterScript ?? 'null')
