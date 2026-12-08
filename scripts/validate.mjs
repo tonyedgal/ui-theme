@@ -19,7 +19,7 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
 
   const checked = existing.filter((file) => !file.startsWith('apps/examples/'));
 
-  if (checked.length) {
+  if (!ci && checked.length) {
     run('exec', 'prettier', '--check', '--ignore-unknown', ...checked);
 
     const source = checked.filter((file) =>

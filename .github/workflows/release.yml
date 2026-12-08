@@ -50,6 +50,14 @@ jobs:
         if: github.event_name == 'pull_request'
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        if: github.event_name == 'pull_request'
+        run: pnpm lint:check
+
+      - name: Check formatting
+        if: github.event_name == 'pull_request'
+        run: pnpm format:check
+
       - name: Audit production dependencies
         if: github.event_name == 'pull_request'
         run: pnpm audit --prod
@@ -62,7 +70,7 @@ jobs:
           key: ${{ runner.os }}-products-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: ${{ runner.os }}-products-${{ hashFiles('pnpm-lock.yaml') }}-
 
-      - name: Validate affected packages and website
+      - name: Build, typecheck and test affected packages and website
         id: validation
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
