@@ -17,10 +17,7 @@ const scripts = ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'];
 
 const typescript = ['**/*.{ts,mts,cts,tsx}'];
 
-const nextApps = [
-  'apps/ui-theme-web/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}',
-  'apps/examples/example-next/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}',
-];
+const nextApps = ['apps/ui-theme-web/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'];
 
 export default defineConfig([
   globalIgnores([
@@ -32,8 +29,6 @@ export default defineConfig([
     '**/.expo/**',
     '**/.nuxt/**',
     'apps/ui-theme-web/public/vue-preview/**',
-    'apps/examples/example-*/ios/**',
-    'apps/examples/example-*/android/**',
     '**/expo-env.d.ts',
     '**/.source/**',
     '**/.output/**',
@@ -75,9 +70,6 @@ export default defineConfig([
       next: {
         rootDir: [
           fileURLToPath(new URL('./apps/ui-theme-web/', import.meta.url)),
-          fileURLToPath(
-            new URL('./apps/examples/example-next/', import.meta.url)
-          ),
         ],
       },
       'jsx-a11y': { components: { Image: 'img' } },
