@@ -45,9 +45,7 @@ export function selectChecks(files, { ci = false } = {}) {
     if (file.startsWith('apps/ui-theme-web/')) {
       website = true;
       browsers.add('website');
-    } else if (
-      /^(apps\/examples\/|docs\/|\.changeset\/)|\.(md|txt)$/.test(file)
-    ) {
+    } else if (/^(docs\/|\.changeset\/)|\.(md|txt)$/.test(file)) {
       continue;
     } else if (
       /^(packages\/ui-theme\/src\/core\/|packages\/ui-theme\/package\.json$)/.test(
