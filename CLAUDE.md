@@ -36,7 +36,6 @@ apps/ui-theme-web/             # Website and documentation
   components/                  # Website components
   content/docs/                # MDX documentation
   lib/source.ts                # Fumadocs content adapter
-apps/examples/                 # Usage examples, tested by hand
 .changeset/                    # Pending package release notes
 ```
 
@@ -307,7 +306,8 @@ remote CI. Push and publish only within the human's explicit authorization.
 | Version pull request | The full release validation waits for maintainer approval, then runs every browser engine, the release consumers, and the CLI tests on Windows. It must pass to merge.                                                                                         |
 | Publish              | The npm publish job waits for maintainer approval.                                                                                                                                                                                                             |
 
-The apps in `apps/examples/` show usage and are tested by hand. The checks do
-not build or test them.
+The example apps are in the
+[uitheme-framework-guides](https://github.com/tonyedgal/uitheme-framework-guides)
+repository.
 
 `scripts/validation-plan.mjs` selects the checks for each changed path.
