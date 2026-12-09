@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   readdirSync,
@@ -17,8 +18,8 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 
 const directory = mkdtempSync(join(tmpdir(), 'uitheme-v2-package-'));
 
-const run = (name, source, flags = []) => {
-  const file = join(directory, `${name}.mjs`);
+const run = (name, source, flags = [], cwd = directory) => {
+  const file = join(cwd, `${name}.mjs`);
   writeFileSync(file, source);
   execFileSync(process.execPath, [...flags, file], { stdio: 'inherit' });
 };
@@ -44,7 +45,12 @@ try {
     import { createThemeController } from 'uitheme-web';
     import { runThemeTransition } from 'uitheme-web/core';
     import { getThemeScript } from 'uitheme-web/next/server';
+    import { getThemeScript as coreThemeScript } from 'uitheme-web/core';
+    import { themeScript } from 'uitheme-web/vite';
     const require = createRequire(import.meta.url);
+    assert.ok(coreThemeScript({ colorThemes: ['default', 'ocean'] }).includes('theme-'));
+    assert.equal(require('uitheme-web/vite').themeScript().transformIndexHtml.handler()[0].injectTo, 'head-prepend');
+    assert.equal(themeScript({ nonce: 'abc' }).transformIndexHtml.handler()[0].attrs.nonce, 'abc');
     const controller = createThemeController({ defaultTheme: 'dark' });
     assert.equal(controller.getServerSnapshot().theme, 'dark');
     assert.equal(typeof runThemeTransition, 'function');
@@ -117,7 +123,7 @@ try {
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     const require = createRequire(import.meta.url);
-    const subpaths = ['uitheme-web', 'uitheme-web/core', 'uitheme-web/react', 'uitheme-web/next', 'uitheme-web/next/server', 'uitheme-web/tanstack', 'uitheme-web/vue', 'uitheme-web/vue/bootstrap'];
+    const subpaths = ['uitheme-web', 'uitheme-web/core', 'uitheme-web/react', 'uitheme-web/next', 'uitheme-web/next/server', 'uitheme-web/tanstack', 'uitheme-web/vue', 'uitheme-web/vue/bootstrap', 'uitheme-web/vite'];
     for (const subpath of subpaths) {
       const esm = await import(subpath);
       const cjs = require(subpath);
@@ -133,8 +139,52 @@ try {
     assert.notEqual(core.esm.preloadThemeLogo, core.cjs.preloadThemeLogo);
   `
   );
+
+  const react18 = join(directory, 'react-18');
+  mkdirSync(join(react18, 'node_modules'), { recursive: true });
+  writeFileSync(join(react18, 'package.json'), '{"private":true}');
+  execFileSync(
+    'npm',
+    [
+      'install',
+      '--no-save',
+      '--no-package-lock',
+      '--no-audit',
+      '--no-fund',
+      '--silent',
+      'react@18.0.0',
+      'react-dom@18.0.0',
+    ],
+    { stdio: 'inherit', cwd: react18 }
+  );
+  cpSync(
+    join(directory, 'package'),
+    join(react18, 'node_modules/uitheme-web'),
+    {
+      recursive: true,
+    }
+  );
+  run(
+    'react-18',
+    `
+    import assert from 'node:assert/strict';
+    import { createRequire } from 'node:module';
+    import { createElement, version } from 'react';
+    import { renderToString } from 'react-dom/server';
+    import { UIThemeProvider } from 'uitheme-web/react';
+    const require = createRequire(import.meta.url);
+    assert.match(version, /^18\\.0\\.0-/);
+    for (const subpath of ['uitheme-web', 'uitheme-web/core', 'uitheme-web/react', 'uitheme-web/next', 'uitheme-web/next/server', 'uitheme-web/tanstack', 'uitheme-web/vite']) {
+      await import(subpath);
+      require(subpath);
+    }
+    assert.ok(renderToString(createElement(UIThemeProvider, {defaultTheme:'dark', globalClassName:'is-dark', colorThemePrefix:'palette-'}, createElement('span', null, 'content'))).includes('content'));
+  `,
+    [],
+    react18
+  );
   console.log(
-    'Packed core, React-only, Vue-only, and all-subpath require and import consumers passed.'
+    'Packed core, React-only, Vue-only, all-subpath, and React 18.0 require and import consumers passed.'
   );
 } finally {
   rmSync(directory, { recursive: true, force: true });

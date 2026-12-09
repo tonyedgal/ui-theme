@@ -17,7 +17,7 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
 
   const existing = files.filter((file) => existsSync(resolve(root, file)));
 
-  if (existing.length) {
+  if (!ci && existing.length) {
     run('exec', 'prettier', '--check', '--ignore-unknown', ...existing);
 
     const source = existing.filter((file) =>

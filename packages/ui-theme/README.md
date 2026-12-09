@@ -81,7 +81,8 @@ Each one has a short guide:
 [Next.js](https://www.ui-theme.dev/docs/guides/nextjs) ·
 [TanStack Start](https://www.ui-theme.dev/docs/guides/tanstack-start) ·
 [Vue](https://www.ui-theme.dev/docs/guides/vue) ·
-[Nuxt](https://www.ui-theme.dev/docs/guides/nuxt)
+[Nuxt](https://www.ui-theme.dev/docs/guides/nuxt) ·
+[React SPA build tools](https://www.ui-theme.dev/docs/guides/spa-build-tools)
 
 Building for mobile? Check out
 [`uitheme-rn`](https://www.npmjs.com/package/uitheme-rn) for React Native.
