@@ -27,24 +27,6 @@ test('shared core changes protect both bindings and the website', () => {
   assert.equal(plan.website, true);
 });
 
-test('example app changes select no checks', () => {
-  for (const ci of [false, true]) {
-    const plan = selectChecks(
-      [
-        'apps/examples/example-nuxt/app/app.vue',
-        'apps/examples/vue-theme-demo/src/ThemeDemo.vue',
-      ],
-      { ci }
-    );
-
-    assert.deepEqual(plan.packages, []);
-    assert.deepEqual(plan.browsers, []);
-    assert.deepEqual(plan.consumers, []);
-    assert.equal(plan.website, false);
-    assert.equal(plan.tooling, false);
-  }
-});
-
 test('Vue browser fixtures select the Vue browser suite', () => {
   const plan = selectChecks([
     'packages/ui-theme/tests/vue-browser/fixtures/shared/ThemeHarness.vue',

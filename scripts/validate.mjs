@@ -17,12 +17,10 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
 
   const existing = files.filter((file) => existsSync(resolve(root, file)));
 
-  const checked = existing.filter((file) => !file.startsWith('apps/examples/'));
+  if (!ci && existing.length) {
+    run('exec', 'prettier', '--check', '--ignore-unknown', ...existing);
 
-  if (!ci && checked.length) {
-    run('exec', 'prettier', '--check', '--ignore-unknown', ...checked);
-
-    const source = checked.filter((file) =>
+    const source = existing.filter((file) =>
       /\.(m?[jt]sx?|cjs|cts|vue)$/.test(file)
     );
 
