@@ -1,0 +1,77 @@
+---
+title: Use with another theme library
+description: Use UI-Theme components in an app that already uses a different theme library.
+---
+
+The UI-Theme components read and change the theme through `uitheme-web`. If your app already has a theme library, keep that library. Copy the component source and replace the `uitheme-web` imports with your library's hook.
+
+Do not run `uitheme-cli init` or `uitheme-cli add` in this app. `add` needs `init`, and `init` installs `uitheme-web` and its provider. The shadcn command also installs `uitheme-web`.
+
+## Copy the source
+
+1. Open the component page, for example [Theme Toggle](/docs/components/base-ui/theme-toggle).
+2. Add `.mdx` to the URL: `https://www.ui-theme.dev/docs/components/base-ui/theme-toggle.mdx`. This page is the Markdown copy of the component page.
+3. Copy the files from the **Source** section into your app.
+4. Install the packages that the files import, except `uitheme-web`. For example, the Base UI Theme Toggle imports `@base-ui/react` and `lucide-react`.
+
+The files import `cn` from `@/lib/utils`. If your app does not have this utility, the [shadcn installation](https://ui.shadcn.com/docs/installation) adds it.
+
+## Replace the imports
+
+The components use these values from `useUITheme`:
+
+| Value              | What the component does with it                                     |
+| ------------------ | ------------------------------------------------------------------- |
+| `theme`            | Shows the saved choice: `light`, `dark`, or `system`.               |
+| `resolvedTheme`    | Shows the appearance on the page: `light` or `dark`.                |
+| `themes`           | Lists the appearance choices.                                       |
+| `colorTheme`       | Shows the current palette key.                                      |
+| `colorThemes`      | Lists the palette keys.                                             |
+| `switchTheme`      | Changes the appearance, with a transition.                          |
+| `switchColorTheme` | Changes the palette, with a transition.                             |
+| `mounted`          | Disables the control until the saved theme is known in the browser. |
+
+The files also import the `Theme` type and `ThemeControlTransitionProps`. `ThemeControlTransitionProps` adds the `animationType`, `duration`, and `slideDirection` props.
+
+For each value, use the matching value from your library's hook. If your library does not have a value, remove the code that uses it:
+
+- No `mounted`: remove `!mounted` from the `disabled` condition.
+- No per-call `animationType`, `duration`, or `slideDirection`: remove `ThemeControlTransitionProps` and those props. Set the transition in your library's provider instead.
+- No `themes` or `colorThemes` list: pass the list to the component as a prop.
+
+## Example: Spaceman React Theme Animation
+
+[Spaceman React Theme Animation](https://rta.spaceman.sh) has a hook for each provider, for example `useViteTheme` for `ViteThemeProvider`. Its hook returns `resolvedTheme` and `switchTheme`. Its `switchTheme` accepts `element` and `animationOff`. It sets the transition type and duration on the provider.
+
+These are the changes to the Base UI Theme Toggle.
+
+Replace the imports:
+
+```tsx
+import { useViteTheme, type Theme } from '@space-man/react-theme-animation';
+```
+
+Remove `ThemeControlTransitionProps` from `ThemeToggleProps`, and remove `animationType`, `duration`, and `slideDirection` from the props.
+
+Replace the hook call:
+
+```tsx
+const { resolvedTheme, switchTheme } = useViteTheme();
+```
+
+Change `disabled={disabled || !mounted}` to `disabled={disabled}`.
+
+Replace the `switchTheme` call:
+
+```tsx
+void switchTheme(target, {
+  element: event.currentTarget,
+  animationOff: event.detail === 0,
+});
+```
+
+## Check the result
+
+1. Search the copied files for `uitheme-web`. Replace any import that remains. Then run your type check.
+2. Click the control. The page changes to the other appearance, with your library's transition.
+3. Reload the page. The page keeps the selected appearance.
