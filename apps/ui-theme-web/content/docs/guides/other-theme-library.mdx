@@ -3,11 +3,23 @@ title: Use with another theme library
 description: Use UI-Theme components in an app that already uses a different theme library.
 ---
 
-The UI-Theme components read and change the theme through `uitheme-web`. If your app already has a theme library, keep that library. Copy the component source and replace the `uitheme-web` imports with your library's hook.
+The UI-Theme components read and change the theme through `uitheme-web`. If your app already has a theme library, keep that library. Add the component files and replace the `uitheme-web` imports with your library's hook.
 
-Do not run `uitheme-cli init` or `uitheme-cli add` in this app. `add` needs `init`, and `init` installs `uitheme-web` and its provider. The shadcn command also installs `uitheme-web`.
+Do not run `uitheme-cli init` in this app. It installs `uitheme-web` and its provider. The shadcn command also installs `uitheme-web`.
 
-## Copy the source
+## Add the files with the CLI
+
+Run `add` with `--no-runtime`:
+
+```sh
+npx uitheme-cli add theme-toggle --no-runtime
+```
+
+The CLI copies the component files and the `cn` utility. It installs the packages that the files import, except `uitheme-web`. It does not run `init` and does not write `uitheme.json`.
+
+Without `uitheme.json`, `uitheme-cli diff` cannot compare these files with the registry. The CLI detects the base, Tailwind version, and language on each run. Set `--base`, `--tailwind`, or `--language` if the detected values are wrong.
+
+## Copy the source by hand
 
 1. Open the component page, for example [Theme Toggle](/docs/components/base-ui/theme-toggle).
 2. Add `.mdx` to the URL: `https://www.ui-theme.dev/docs/components/base-ui/theme-toggle.mdx`. This page is the Markdown copy of the component page.
