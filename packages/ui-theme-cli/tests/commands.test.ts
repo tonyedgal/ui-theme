@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { baseFlagHint } from '../src/bases';
 import { runCli } from '../src/commands/index';
+import type { InstallRunner } from '../src/install/index';
 import type { RegistryGraph } from '../src/types';
 
 const roots: string[] = [];
@@ -534,7 +535,7 @@ customBootstrap();`
 const source = 'export const ThemeToggle = () => null;';
 
 // A registry with one theme-toggle item for the Base UI variant.
-function registryWith(content = source) {
+function registryWith(content = source, dependencies: string[] = []) {
   const graph: RegistryGraph = {
     manifest: {
       schemaVersion: 1,
@@ -551,7 +552,7 @@ function registryWith(content = source) {
         type: 'registry:ui',
         title: 'Theme toggle',
         description: '',
-        dependencies: [],
+        dependencies,
         registryDependencies: [],
         files: [{ path: 'theme-toggle.tsx', content, type: 'registry:ui' }],
         meta: {
@@ -899,5 +900,149 @@ describe('guided next steps', () => {
       'manual-required: Add the provider yourself. See https://www.ui-theme.dev/docs/migration/existing-theme-setup#manual-setup'
     );
     expect(out.output()).not.toContain('import { UIThemeProvider }');
+  });
+});
+
+describe('installing without the uitheme runtime or uitheme.json', () => {
+  const runtimeSource =
+    "import { useUITheme } from 'uitheme-web/react';\nexport const ThemeToggle = () => useUITheme().theme;";
+
+  function recordInstalls() {
+    const installed: string[] = [];
+
+    const runInstall: InstallRunner = async (_profile, dependencies) => {
+      installed.push(...dependencies);
+    };
+
+    return { installed, runInstall };
+  }
+
+  it('adds a control to an app with no setup, without the runtime or uitheme.json', async () => {
+    const cwd = await fixture(),
+      out = io(),
+      prompt = answers(),
+      deps = recordInstalls();
+
+    const main = await readFile(join(cwd, 'src/main.tsx'), 'utf8');
+
+    expect(
+      await runCli(['add', 'theme-toggle', '--cwd', cwd, '--no-runtime'], {
+        ...out,
+        ...prompt,
+        runInstall: deps.runInstall,
+        confirm: async () => true,
+        registry: registryWith(runtimeSource, ['@base-ui/react']),
+      })
+    ).toBe(0);
+    expect(prompt.asked).toEqual([]);
+    expect(
+      await readFile(join(cwd, 'src/components/ui/theme-toggle.tsx'), 'utf8')
+    ).toBe(runtimeSource);
+    expect(deps.installed.some((dep) => dep.startsWith('@base-ui/react'))).toBe(
+      true
+    );
+    expect(deps.installed.some((dep) => dep.startsWith('uitheme-web'))).toBe(
+      false
+    );
+    await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
+    expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toBe(main);
+    expect(out.output()).toContain('/docs/guides/other-theme-library');
+  });
+  it('leaves the runtime out of a --no-runtime preview', async () => {
+    const cwd = await fixture(),
+      out = io();
+
+    expect(
+      await runCli(
+        [
+          'add',
+          'theme-toggle',
+          '--cwd',
+          cwd,
+          '--no-runtime',
+          '--dry-run',
+          '--json',
+        ],
+        { ...out, registry: registryWith(runtimeSource) }
+      )
+    ).toBe(0);
+    expect(out.output()).not.toContain('uitheme-web@');
+    expect(out.output()).not.toContain('uitheme.json');
+  });
+  it('accepts --no-runtime on add only', async () => {
+    const cwd = await fixture(),
+      out = io();
+
+    expect(
+      await runCli(['init', '--cwd', cwd, '--yes', '--no-runtime'], {
+        ...out,
+        runInstall,
+      })
+    ).toBe(1);
+    expect(out.output()).toContain('--no-runtime');
+    await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
+  });
+  it('sets up the provider and runtime without uitheme.json', async () => {
+    const cwd = await fixture(),
+      deps = recordInstalls();
+
+    expect(
+      await runCli(['init', '--cwd', cwd, '--yes', '--no-config'], {
+        ...io(),
+        runInstall: deps.runInstall,
+      })
+    ).toBe(0);
+    expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toContain(
+      '<ThemeProvider>'
+    );
+    expect(deps.installed.some((dep) => dep.startsWith('uitheme-web'))).toBe(
+      true
+    );
+    await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
+  });
+  it('adds a control after init --no-config without asking for init', async () => {
+    const cwd = await fixture(),
+      prompt = answers();
+
+    await runCli(['init', '--cwd', cwd, '--yes', '--no-config'], {
+      ...io(),
+      runInstall,
+    });
+
+    expect(
+      await runCli(['add', 'theme-toggle', '--cwd', cwd, '--no-config'], {
+        ...io(),
+        ...prompt,
+        runInstall,
+        confirm: async () => true,
+        registry: registryWith(),
+      })
+    ).toBe(0);
+    expect(prompt.asked).toEqual([]);
+    expect(
+      await readFile(join(cwd, 'src/components/ui/theme-toggle.tsx'), 'utf8')
+    ).toBe(source);
+    await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
+  });
+  it('keeps an existing uitheme.json unchanged with --no-config', async () => {
+    const cwd = await fixture();
+
+    await runCli(['init', '--cwd', cwd, '--yes'], { ...io(), runInstall });
+    const before = await readFile(join(cwd, 'uitheme.json'), 'utf8');
+
+    expect(
+      await runCli(
+        ['add', 'theme-toggle', '--cwd', cwd, '--yes', '--no-config'],
+        {
+          ...io(),
+          runInstall,
+          registry: registryWith(),
+        }
+      )
+    ).toBe(0);
+    expect(
+      await readFile(join(cwd, 'src/components/ui/theme-toggle.tsx'), 'utf8')
+    ).toBe(source);
+    expect(await readFile(join(cwd, 'uitheme.json'), 'utf8')).toBe(before);
   });
 });
