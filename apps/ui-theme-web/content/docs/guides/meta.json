@@ -9,6 +9,7 @@
     "nuxt",
     "expo",
     "nativewind",
-    "uniwind"
+    "uniwind",
+    "other-theme-library"
   ]
 }
