@@ -70,6 +70,8 @@ interface Flags {
   overwrite: boolean;
   json: boolean;
   help: boolean;
+  noRuntime: boolean;
+  noConfig: boolean;
   components: string[];
   /** The argument indexes of the component names. */
   positions: number[];
@@ -98,6 +100,8 @@ function parseFlags(args: string[]): Flags {
     overwrite: false,
     json: false,
     help: false,
+    noRuntime: false,
+    noConfig: false,
     components: [],
     positions: [],
   };
@@ -208,6 +212,8 @@ function parseFlags(args: string[]): Flags {
     else if (key === '--overwrite') flags.overwrite = true;
     else if (key === '--json') flags.json = true;
     else if (key === '--help' || key === '-h') flags.help = true;
+    else if (key === '--no-runtime') flags.noRuntime = flags.noConfig = true;
+    else if (key === '--no-config') flags.noConfig = true;
     else throw new Error(`Unknown option: ${key}`);
   }
 
@@ -394,7 +400,7 @@ async function detectWithPrompts(
 }
 
 const help = () =>
-  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <vite-react|vite-vue|next|tanstack|nuxt>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_WEB_VERSION    Install uitheme-web from a dist-tag, version, or .tgz path\n`;
+  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <vite-react|vite-vue|next|tanstack|nuxt>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--no-runtime           add: copy controls without uitheme-web or uitheme.json\n--no-config            add, init: do not write uitheme.json\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_WEB_VERSION    Install uitheme-web from a dist-tag, version, or .tgz path\n`;
 
 export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
   const stdout = io.stdout ?? console.log,
@@ -432,6 +438,12 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
 
       return 0;
     }
+
+    if (flags.noRuntime && command !== 'add')
+      throw new Error('--no-runtime works with add only.');
+
+    if (flags.noConfig && command !== 'add' && command !== 'init')
+      throw new Error('--no-config works with add and init only.');
 
     let profile = await detectWithPrompts(flags, io);
 
@@ -482,6 +494,7 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
 
     if (
       command !== 'init' &&
+      !flags.noRuntime &&
       webVersion &&
       !satisfiesRelease(webVersion, '^2.0.0')
     )
@@ -493,7 +506,11 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
     // sign that init or an earlier add ran in this application.
     let setupCode = 0;
 
-    if (command === 'add' && !(await readConfig(profile.cwd))) {
+    if (
+      command === 'add' &&
+      !flags.noConfig &&
+      !(await readConfig(profile.cwd))
+    ) {
       const notSetUp = "UI-Theme isn't set up in this app yet.";
 
       const answer =
@@ -715,6 +732,8 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
         ? 'Setup complete.'
         : `Installation complete (${plan.revision}).`
     );
+
+    if (flags.noRuntime) stdout(messages.noRuntime);
 
     return setupCode;
   } catch (error) {
