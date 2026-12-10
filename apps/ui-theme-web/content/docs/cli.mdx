@@ -134,6 +134,21 @@ shows that you did not change it.
 If the app has no `uitheme.json`, `add` asks whether to run `init` first. Without
 a terminal, `add` stops and tells you to run `uitheme init`.
 
+If your app uses another theme library, run `add` with `--no-runtime`. The CLI
+copies the controls without `init`, without `uitheme-web`, and without
+`uitheme.json`. The controls still import `uitheme-web`. Replace those imports
+with your library's hook, as
+[Use with another theme library](/docs/guides/other-theme-library) shows.
+
+```sh
+npx uitheme-cli add theme-toggle --no-runtime
+```
+
+To keep `uitheme.json` out of your app, run `init` and `add` with `--no-config`.
+The CLI still installs `uitheme-web` and the provider. Without `uitheme.json`,
+`add` does not ask for `init`, and `diff` cannot compare your files with the
+registry. The CLI detects your project settings on each run.
+
 ```sh
 npx uitheme-cli add theme-toggle --overwrite --dry-run
 npx uitheme-cli add theme-toggle --overwrite --yes
@@ -223,6 +238,8 @@ compatible component configuration, then automatic detection.
 | `--yes`, `-y`            | Apply an `init` or `add` plan without questions. Files that differ from the uitheme version are kept.                                                        |
 | `--overwrite`            | Replace files that differ from the uitheme version, without a question.                                                                                      |
 | `--json`                 | Print structured output for `list` or a plan for `init`, `add`, and `diff`. `info` always prints JSON. This flag does not enable preview mode.               |
+| `--no-runtime`           | Copy controls with `add` without running `init`, installing `uitheme-web`, or writing `uitheme.json`.                                                        |
+| `--no-config`            | Run `init` or `add` without writing `uitheme.json`.                                                                                                          |
 | `--existing <choice>`    | `convert`, `alongside`, or `manual`. Choose what `init` does with an existing theme setup. See [Existing theme setup](/docs/migration/existing-theme-setup). |
 | `--help`, `-h`           | Show help without running the selected command.                                                                                                              |
 
