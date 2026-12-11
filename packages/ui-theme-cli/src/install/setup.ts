@@ -959,13 +959,14 @@ export async function planInit(
   )
     manualSteps.push(messages.tanstackScript());
 
-  files.push(
-    await planFile(
-      profile,
-      profile.configFile,
-      serializeConfig(profile, await readConfig(profile.cwd))
-    )
-  );
+  if (!options.noConfig)
+    files.push(
+      await planFile(
+        profile,
+        profile.configFile,
+        serializeConfig(profile, await readConfig(profile.cwd))
+      )
+    );
 
   const plan: InstallPlan = {
     profile,

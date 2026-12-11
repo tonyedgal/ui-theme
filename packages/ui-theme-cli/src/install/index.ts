@@ -75,6 +75,8 @@ export interface PlanOptions {
   resolveConflict?: ConflictResolver;
   /** The uitheme-web dependency to install, from `resolveWebDependency`. */
   webDependency?: string;
+  noRuntime?: boolean;
+  noConfig?: boolean;
   existing?: ExistingChoice;
   chooseExisting?: (
     setups: ThemeSetup[],
@@ -481,8 +483,12 @@ export async function planRegistryInstall(
   const saved = await readConfig(profile.cwd);
   const installed = { ...saved?.installed };
   const files = new Map<string, PlannedFile>();
-  const web = options.webDependency ?? defaultWebDependency;
-  const dependencies: string[] = [web];
+
+  const web = options.noRuntime
+    ? []
+    : [options.webDependency ?? defaultWebDependency];
+
+  const dependencies: string[] = [...web];
   const { planSharedUtils } = await import('./shared-utils.ts');
   const utility = await planSharedUtils(profile, options);
   const owner = utility.owner;
@@ -596,16 +602,19 @@ export async function planRegistryInstall(
     if (planned.action !== 'skip') files.set(profile.cssFile, planned);
   }
 
-  const config = serializeConfig(profile, {
-    ...saved,
-    revision: graph.manifest.stable.revision,
-    installed,
-  });
-
-  files.set(
-    profile.configFile,
-    await planFile(profile, profile.configFile, config)
-  );
+  if (!options.noConfig)
+    files.set(
+      profile.configFile,
+      await planFile(
+        profile,
+        profile.configFile,
+        serializeConfig(profile, {
+          ...saved,
+          revision: graph.manifest.stable.revision,
+          installed,
+        })
+      )
+    );
 
   const compatible = Object.assign(
     {},
@@ -614,7 +623,7 @@ export async function planRegistryInstall(
 
   const resolved = await resolveDependencies(
     profile,
-    owner.cwd === profile.cwd ? dependencies : [web],
+    owner.cwd === profile.cwd ? dependencies : web,
     [],
     compatible
   );
