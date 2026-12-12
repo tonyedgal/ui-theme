@@ -1,5 +1,18 @@
 # uitheme-web
 
+## 2.3.0
+
+### Minor Changes
+
+- f879394: Add the `globalClassName` and `colorThemePrefix` props to `UIThemeProvider`. Pass the same values to the theme script, so the script and the provider write the same classes.
+- b27ead2: Add the theme script for React single-page apps. `getThemeScript()` is now exported from `uitheme-web/core`, which does not load React, so build config files can import it. The new `uitheme-web/vite` entry adds `themeScript()`, a plugin that puts the script first in `<head>`. Farm accepts the same plugin in `vitePlugins`.
+
+### Patch Changes
+
+- 54fd3ec: Deprecate `ViteUIThemeProvider` and `useViteUITheme`. Use `UIThemeProvider` and `useUITheme` from `uitheme-web/react`. They work with every build tool. For the script that prevents a flash on load, use `themeScript()` from `uitheme-web/vite` or `getThemeScript()` from `uitheme-web/core`.
+
+  `disableTransitionOnChange` works differently in the two providers. `ViteUIThemeProvider` turns off CSS transitions for `setTheme`, `setColorTheme`, and `switchTheme`. `UIThemeProvider` turns them off for `setTheme` and `setColorTheme` only.
+
 ## 2.2.1
 
 ### Patch Changes

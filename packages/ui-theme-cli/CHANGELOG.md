@@ -1,5 +1,11 @@
 # uitheme-cli
 
+## 1.4.0
+
+### Minor Changes
+
+- 6dac95b: Add `--no-runtime` to `add`. It copies the controls into an app that uses another theme library, without running `init`, installing `uitheme-web`, or writing `uitheme.json`. Add `--no-config` to `init` and `add`. It sets up UI-Theme without writing `uitheme.json`.
+
 ## 1.3.0
 
 ### Minor Changes
