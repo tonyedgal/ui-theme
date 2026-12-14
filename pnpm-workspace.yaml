@@ -26,9 +26,9 @@ overrides:
   '@expo/cli>zod': ^4.6.6
 minimumReleaseAge: 7200
 minimumReleaseAgeExclude:
-  - '@ui-sdk/core@0.1.0-beta.2'
-  - '@ui-sdk/react@0.1.0-beta.2'
-  - '@ui-sdk/vue@0.1.0-beta.2'
+  - '@ui-sdk/core@0.1.0-beta.25'
+  - '@ui-sdk/react@0.1.0-beta.25'
+  - '@ui-sdk/vue@0.1.0-beta.25'
 allowBuilds:
   '@swc/core': true
   '@tailwindcss/oxide': true
