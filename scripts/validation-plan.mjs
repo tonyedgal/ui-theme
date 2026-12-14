@@ -5,6 +5,26 @@ const products = [
   'uitheme-web',
 ];
 
+// framework adapters of uitheme-web that have their own browser suite and
+// release consumer. react is the default web suite.
+export const adapters = [
+  {
+    name: 'vue',
+    sources: /^packages\/ui-theme\/src\/(vue\/|nuxt\.ts)/,
+    browserTests:
+      /^packages\/ui-theme\/(tests\/vue-browser\/|playwright\.vue\.config\.ts$)/,
+    legacyPackage: 'packages/ui-theme-vue/',
+    browserScript: 'test:browser:vue',
+  },
+];
+
+export function browserScript(suite) {
+  return (
+    adapters.find((adapter) => adapter.name === suite)?.browserScript ??
+    'test:browser'
+  );
+}
+
 export function selectChecks(files, { ci = false } = {}) {
   const packages = new Set();
   const browsers = new Set();
@@ -18,13 +38,13 @@ export function selectChecks(files, { ci = false } = {}) {
     website = true;
     browsers.add('website');
 
-    if (shared) vue();
+    if (shared) for (const adapter of adapters) binding(adapter);
   }
 
-  function vue() {
+  function binding(adapter) {
     packages.add('uitheme-web');
     consumers.add('registry');
-    browsers.add('vue');
+    browsers.add(adapter.name);
   }
 
   function native() {
@@ -38,10 +58,18 @@ export function selectChecks(files, { ci = false } = {}) {
     packages.add('@ui-theme/registry');
     browsers.add('registry');
     consumers.add('rn');
-    consumers.add('vue');
+
+    for (const adapter of adapters) consumers.add(adapter.name);
   }
 
   for (const file of files) {
+    const adapter = adapters.find(
+      (item) =>
+        item.browserTests.test(file) ||
+        item.sources.test(file) ||
+        file.startsWith(item.legacyPackage)
+    );
+
     if (file.startsWith('apps/ui-theme-web/')) {
       website = true;
       browsers.add('website');
@@ -53,18 +81,15 @@ export function selectChecks(files, { ci = false } = {}) {
       )
     ) {
       web(true);
-      consumers.add('vue');
-    } else if (
-      /^packages\/ui-theme\/(tests\/vue-browser\/|playwright\.vue\.config\.ts$)/.test(
-        file
-      )
-    ) {
-      vue();
-    } else if (/^packages\/ui-theme\/src\/(vue\/|nuxt\.ts)/.test(file)) {
-      vue();
+
+      for (const item of adapters) consumers.add(item.name);
+    } else if (adapter?.browserTests.test(file)) {
+      binding(adapter);
+    } else if (adapter?.sources.test(file)) {
+      binding(adapter);
       website = true;
       browsers.add('website');
-      consumers.add('vue');
+      consumers.add(adapter.name);
     } else if (file.startsWith('packages/ui-theme-cli/')) {
       packages.add('uitheme-cli');
       consumers.add('registry');
@@ -77,9 +102,9 @@ export function selectChecks(files, { ci = false } = {}) {
       browsers.add('registry');
     } else if (file.startsWith('packages/ui-theme/')) {
       web();
-    } else if (file.startsWith('packages/ui-theme-vue/')) {
-      vue();
-      consumers.add('vue');
+    } else if (adapter && file.startsWith(adapter.legacyPackage)) {
+      binding(adapter);
+      consumers.add(adapter.name);
     } else if (file.startsWith('packages/ui-theme-rn/')) {
       native();
 

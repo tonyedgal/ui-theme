@@ -26,6 +26,8 @@ import {
 import {
   baseManifest,
   baseVariants,
+  registryFrameworkLanguages,
+  registryFrameworks,
 } from '../packages/ui-theme-cli/src/bases.ts';
 import { createRegistryClient } from '../packages/ui-theme-cli/src/registry.ts';
 
@@ -313,9 +315,41 @@ try {
   const { chromium } = webRequire('@playwright/test');
   browser = await chromium.launch();
 
+  const consumerApps = {
+    react: {
+      dependencies: ['react', 'react-dom'],
+      devDependencies: ['@types/react', '@types/react-dom'],
+      types: ['react', 'react-dom'],
+      extension: (language) => (language === 'ts' ? 'tsx' : 'jsx'),
+      files: (language, extension) => ({
+        [`src/main.${extension}`]: `import React from 'react'; import { createRoot } from 'react-dom/client'; import { UIThemeProvider, useUITheme } from 'uitheme-web/react'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={state.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} createRoot(document.getElementById('root')${language === 'ts' ? '!' : ''}).render(<UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>);`,
+      }),
+      typeTool: () => registryRequire.resolve('typescript/bin/tsc'),
+      plugins: () => [],
+      toggleLabel: 'Toggle appearance',
+    },
+    vue: {
+      dependencies: ['vue'],
+      devDependencies: [],
+      types: [],
+      extension: (language) => language,
+      files: (language, extension) => ({
+        [`src/main.${extension}`]: `import {createApp} from 'vue'; import {createUITheme} from 'uitheme-web/vue'; import App from './App.vue'; createApp(App).use(createUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0})).mount('#root');`,
+        'src/App.vue': `<script setup${language === 'ts' ? ' lang="ts"' : ''}>import {useUITheme} from 'uitheme-web/vue'; import ThemeToggle from './components/ui/theme-toggle.vue'; import ThemeSelector from './components/ui/theme-selector.vue'; import ColorThemeSelector from './components/ui/color-theme-selector.vue'; import IconThemeToggle from './components/ui/icon-theme-toggle.vue'; import ThemeSwitcher from './components/ui/theme-switcher.vue'; import ThemeDisclosure from './components/ui/theme-disclosure.vue'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.vue'; const state=useUITheme();</script><template><div :data-ready="state.mounted.value"><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{{state.theme.value}}/{{state.colorTheme.value}}</output></div></template>`,
+      }),
+      typeTool: () =>
+        join(packageDirectory(registryRequire, 'vue-tsc'), 'bin/vue-tsc.js'),
+      plugins: () => [vuePlugin()],
+      toggleLabel: 'Toggle theme',
+    },
+  };
+
+  for (const framework of registryFrameworks)
+    assert.ok(consumerApps[framework], `missing consumer app: ${framework}`);
+
   for (const { framework, base } of baseVariants())
     for (const tailwind of [3, 4])
-      for (const language of ['ts', 'js']) {
+      for (const language of registryFrameworkLanguages(framework)) {
         const label = `${framework}-${base}-tw${tailwind}-${language}`;
         console.log(`Checking ${label} emitted registry consumer...`);
         const folder = join(temporary, label);
@@ -343,15 +377,14 @@ try {
             })
         );
 
-        const frameworkDependencies =
-          framework === 'react'
-            ? Object.fromEntries(
-                ['react', 'react-dom'].map((name) => [
-                  name,
-                  registryRequire(`${name}/package.json`).version,
-                ])
-              )
-            : { vue: registryRequire('vue/package.json').version };
+        const app = consumerApps[framework];
+
+        const frameworkDependencies = Object.fromEntries(
+          app.dependencies.map((name) => [
+            name,
+            registryRequire(`${name}/package.json`).version,
+          ])
+        );
 
         write(
           folder,
@@ -360,15 +393,12 @@ try {
             name: label,
             private: true,
             type: 'module',
-            devDependencies:
-              framework === 'react'
-                ? Object.fromEntries(
-                    ['@types/react', '@types/react-dom'].map((name) => [
-                      name,
-                      registryRequire(`${name}/package.json`).version,
-                    ])
-                  )
-                : {},
+            devDependencies: Object.fromEntries(
+              app.devDependencies.map((name) => [
+                name,
+                registryRequire(`${name}/package.json`).version,
+              ])
+            ),
             dependencies: {
               ...dependencies,
               ...frameworkDependencies,
@@ -430,12 +460,7 @@ try {
                 `${label}: ${name}`
               );
 
-        const extension =
-          framework === 'react'
-            ? language === 'ts'
-              ? 'tsx'
-              : 'jsx'
-            : language;
+        const extension = app.extension(language);
 
         write(
           folder,
@@ -443,24 +468,10 @@ try {
           `<html><head><link rel="stylesheet" href="/style.css"></head><body><main id="root"></main><script type="module" src="/src/main.${extension}"></script></body></html>`
         );
 
-        if (framework === 'react') {
-          write(
-            folder,
-            `src/main.${extension}`,
-            `import React from 'react'; import { createRoot } from 'react-dom/client'; import { UIThemeProvider, useUITheme } from 'uitheme-web/react'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={state.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} createRoot(document.getElementById('root')${language === 'ts' ? '!' : ''}).render(<UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>);`
-          );
-        } else {
-          write(
-            folder,
-            `src/main.${extension}`,
-            `import {createApp} from 'vue'; import {createUITheme} from 'uitheme-web/vue'; import App from './App.vue'; createApp(App).use(createUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0})).mount('#root');`
-          );
-          write(
-            folder,
-            'src/App.vue',
-            `<script setup${language === 'ts' ? ' lang="ts"' : ''}>import {useUITheme} from 'uitheme-web/vue'; import ThemeToggle from './components/ui/theme-toggle.vue'; import ThemeSelector from './components/ui/theme-selector.vue'; import ColorThemeSelector from './components/ui/color-theme-selector.vue'; import IconThemeToggle from './components/ui/icon-theme-toggle.vue'; import ThemeSwitcher from './components/ui/theme-switcher.vue'; import ThemeDisclosure from './components/ui/theme-disclosure.vue'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.vue'; const state=useUITheme();</script><template><div :data-ready="state.mounted.value"><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{{state.theme.value}}/{{state.colorTheme.value}}</output></div></template>`
-          );
-        }
+        for (const [path, content] of Object.entries(
+          app.files(language, extension)
+        ))
+          write(folder, path, content);
 
         write(
           folder,
@@ -491,7 +502,7 @@ try {
               checkJs: false,
               noEmit: true,
               lib: ['DOM', 'ES2022'],
-              types: framework === 'react' ? ['react', 'react-dom'] : [],
+              types: app.types,
               paths: { '@/*': ['./src/*'] },
             },
             include: ['src/**/*'],
@@ -567,13 +578,7 @@ try {
           `${label}-packed-cli-info`
         );
 
-        const typeTool =
-          framework === 'vue'
-            ? join(
-                packageDirectory(registryRequire, 'vue-tsc'),
-                'bin/vue-tsc.js'
-              )
-            : registryRequire.resolve('typescript/bin/tsc');
+        const typeTool = app.typeTool();
 
         command(
           folder,
@@ -619,9 +624,11 @@ try {
           configFile: false,
           resolve: {
             alias: { '@': join(folder, 'src') },
-            dedupe: ['react', 'react-dom', 'vue'],
+            dedupe: Object.values(consumerApps).flatMap(
+              (consumer) => consumer.dependencies
+            ),
           },
-          plugins: framework === 'vue' ? [vuePlugin()] : [],
+          plugins: app.plugins(),
           esbuild: { jsx: 'automatic' },
           build: { outDir: 'dist', minify: false },
           logLevel: 'error',
@@ -644,7 +651,7 @@ try {
         );
 
         const toggle = page.getByRole('button', {
-          name: framework === 'react' ? 'Toggle appearance' : 'Toggle theme',
+          name: app.toggleLabel,
           exact: true,
         });
 
@@ -673,7 +680,7 @@ try {
             );
           },
           {
-            label: framework === 'react' ? 'Toggle appearance' : 'Toggle theme',
+            label: app.toggleLabel,
             before: lightBackground,
           }
         );
