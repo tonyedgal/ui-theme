@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { buildRegistry, controls, shadcnStylesFor } from '../src/build.ts';
 import {
   baseFlagHint,
+  registryFrameworks,
   baseManifest,
   setBaseManifest,
   type BaseDefinition,
@@ -76,7 +77,9 @@ test('the registry build emits a base that only the manifest adds', async () => 
       bases,
     });
 
-    for (const framework of ['react', 'vue'])
+    for (const framework of registryFrameworks.filter(
+      (item) => fake.frameworks[item]
+    ))
       assert.equal(
         result.index.items.filter(
           (item) =>

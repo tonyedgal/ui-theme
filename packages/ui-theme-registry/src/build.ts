@@ -7,6 +7,7 @@ import type { RegistryFile } from '../../ui-theme-cli/src/types.ts';
 import {
   baseManifest,
   baseVariants,
+  registryFrameworkLanguages,
   type BaseDefinition,
 } from '../../ui-theme-cli/src/bases.ts';
 import { transform } from '@unovue/detypes';
@@ -278,7 +279,7 @@ export async function buildRegistry(
         throw new Error(`Incomplete template: ${templates}/${component}`);
 
       for (const tailwind of [3, 4] as const)
-        for (const language of ['ts', 'js'] as const) {
+        for (const language of registryFrameworkLanguages(framework)) {
           const url = (name: string) =>
             `${origin}/v1/${pendingRevision}/${root}/tw${tailwind}/${language}/${name}.json`;
 
