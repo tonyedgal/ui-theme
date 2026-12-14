@@ -1,17 +1,25 @@
 import { expect, test } from '@playwright/test';
-import { basesFor } from '../../../ui-theme-cli/src/bases.ts';
+import {
+  basesFor,
+  registryFrameworks,
+  type RegistryFramework,
+} from '../../../ui-theme-cli/src/bases.ts';
 
-const reactBases = basesFor('react');
+// the fixture mounts each react base under every provider.
+const providers: Record<RegistryFramework, readonly string[]> = {
+  react: ['ui', 'next', 'vite', 'tanstack'],
+  vue: [],
+};
 
-const vueBases = basesFor('vue');
-
-const queries = ['ui', 'next', 'vite', 'tanstack']
-  .flatMap((provider) =>
-    reactBases.map(
-      (base) => `framework=react&base=${base}&provider=${provider}`
-    )
-  )
-  .concat(vueBases.map((base) => `framework=vue&base=${base}`));
+const queries = registryFrameworks.flatMap((framework) =>
+  providers[framework].length
+    ? providers[framework].flatMap((provider) =>
+        basesFor(framework).map(
+          (base) => `framework=${framework}&base=${base}&provider=${provider}`
+        )
+      )
+    : basesFor(framework).map((base) => `framework=${framework}&base=${base}`)
+);
 
 for (const query of queries) {
   test(`${query} shares preferences and supports keyboard controls`, async ({
@@ -115,10 +123,9 @@ for (const query of queries) {
   });
 }
 
-const frameworks = [
-  ...reactBases.map((base) => ({ framework: 'react', base })),
-  ...vueBases.map((base) => ({ framework: 'vue', base })),
-];
+const frameworks = registryFrameworks.flatMap((framework) =>
+  basesFor(framework).map((base) => ({ framework, base }))
+);
 
 for (const { framework, base } of frameworks) {
   test(`${framework} ${base} tactile toggle switches with Space and Enter`, async ({
