@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { selectChecks } from './validation-plan.mjs';
+import { browserScript, selectChecks } from './validation-plan.mjs';
 
 export function validate(files, { ci = false, root = process.cwd() } = {}) {
   const plan = selectChecks(files, { ci });
@@ -58,11 +58,7 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
           ? '@ui-theme/registry'
           : 'uitheme-web';
 
-    run(
-      '--filter',
-      name,
-      suite === 'vue' ? 'test:browser:vue' : 'test:browser'
-    );
+    run('--filter', name, browserScript(suite));
   }
 
   if (plan.consumers.includes('registry')) {
