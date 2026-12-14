@@ -2,7 +2,9 @@ import { relative, resolve, join } from 'node:path';
 import {
   baseIds,
   basesFor,
+  frameworkCandidates,
   frameworkLabels,
+  frameworks,
   registryFramework,
 } from '../bases.ts';
 import { readConfig } from '../config.ts';
@@ -148,13 +150,7 @@ function parseFlags(args: string[]): Flags {
           flags.overrides.cwd = value;
           break;
         case '--framework':
-          flags.overrides.framework = choice(value, [
-            'vite-react',
-            'vite-vue',
-            'next',
-            'tanstack',
-            'nuxt',
-          ]);
+          flags.overrides.framework = choice(value, frameworks);
           break;
         case '--base':
           flags.overrides.base = choice(value, baseIds());
@@ -222,10 +218,7 @@ function parseFlags(args: string[]): Flags {
 
 function variant(profile: ProjectProfile): RegistryVariant {
   return {
-    framework:
-      profile.framework === 'nuxt' || profile.framework === 'vite-vue'
-        ? 'vue'
-        : 'react',
+    framework: registryFramework(profile.framework),
     base: profile.base,
     tailwind: profile.tailwind,
     language: profile.language,
@@ -328,22 +321,7 @@ const frameworkChoices = async (cwd: string) => {
     (await readOptional(join(cwd, 'package.json'))) ?? '{}'
   );
 
-  const dependencies = { ...pkg.devDependencies, ...pkg.dependencies };
-  const choices: NonNullable<ProjectOverrides['framework']>[] = [];
-
-  if (dependencies.next) choices.push('next');
-
-  if (dependencies['@tanstack/react-start']) choices.push('tanstack');
-
-  if (dependencies.nuxt) choices.push('nuxt');
-
-  if (!choices.length && dependencies.vite) {
-    if (dependencies.react) choices.push('vite-react');
-
-    if (dependencies.vue) choices.push('vite-vue');
-  }
-
-  return choices;
+  return frameworkCandidates({ ...pkg.devDependencies, ...pkg.dependencies });
 };
 
 // Detect the project, and ask when the framework is ambiguous or the saved
@@ -400,7 +378,7 @@ async function detectWithPrompts(
 }
 
 const help = () =>
-  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <vite-react|vite-vue|next|tanstack|nuxt>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--no-runtime           add: copy controls without uitheme-web or uitheme.json\n--no-config            add, init: do not write uitheme.json\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_WEB_VERSION    Install uitheme-web from a dist-tag, version, or .tgz path\n`;
+  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <${frameworks.join('|')}>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--no-runtime           add: copy controls without uitheme-web or uitheme.json\n--no-config            add, init: do not write uitheme.json\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_WEB_VERSION    Install uitheme-web from a dist-tag, version, or .tgz path\n`;
 
 export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
   const stdout = io.stdout ?? console.log,

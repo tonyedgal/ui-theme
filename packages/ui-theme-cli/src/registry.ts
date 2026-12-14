@@ -1,6 +1,6 @@
 /* eslint-disable anti-slop/no-runtime-typeof, anti-slop/no-unknown-parameters -- parse untrusted JSON and HTTP input at this boundary */
 import semver from 'semver';
-import { baseIds, supportsFramework } from './bases.ts';
+import { baseIds, registryFrameworks, supportsFramework } from './bases.ts';
 import { isRecord } from './config.ts';
 import type {
   HttpClient,
@@ -93,7 +93,7 @@ export function assertSafePath(path: string): void {
 function validateVariant(value: unknown): RegistryVariant {
   if (
     !isRecord(value) ||
-    !['react', 'vue'].includes(String(value.framework)) ||
+    !registryFrameworks.some((framework) => framework === value.framework) ||
     !baseIds().some((base) => base === value.base) ||
     ![3, 4].includes(Number(value.tailwind)) ||
     typeof value.tailwind !== 'number' ||
@@ -101,10 +101,10 @@ function validateVariant(value: unknown): RegistryVariant {
   )
     throw new Error('Invalid registry variant');
 
-  const framework = value.framework === 'react' ? 'react' : 'vue';
+  const framework = registryFrameworks.find((item) => item === value.framework);
   const base = baseIds().find((id) => id === value.base);
 
-  if (!base || !supportsFramework(base, framework))
+  if (!framework || !base || !supportsFramework(base, framework))
     throw new Error('Incompatible registry base');
 
   return {
