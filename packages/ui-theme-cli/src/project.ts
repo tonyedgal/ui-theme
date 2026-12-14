@@ -6,6 +6,8 @@ import { resolve, dirname, join } from 'node:path';
 import semver from 'semver';
 import {
   baseFlagHint,
+  frameworkCandidates,
+  frameworkPackage,
   detectBase,
   findBase,
   registryFramework,
@@ -154,19 +156,7 @@ export async function detectProject(
 
   if (nuxtVersion && semver.minVersion(nuxtVersion)?.major !== 4)
     throw new Error('Nuxt 3 is unsupported; automatic setup requires Nuxt 4');
-  const choices: Framework[] = [];
-
-  if (dependencies.next) choices.push('next');
-
-  if (dependencies['@tanstack/react-start']) choices.push('tanstack');
-
-  if (dependencies.nuxt) choices.push('nuxt');
-
-  if (dependencies.vite && !choices.length) {
-    if (dependencies.react) choices.push('vite-react');
-
-    if (dependencies.vue) choices.push('vite-vue');
-  }
+  const choices = frameworkCandidates(dependencies);
 
   const framework =
     overrides.framework ??
@@ -180,18 +170,12 @@ export async function detectProject(
         : 'Unable to detect framework; select framework explicitly'
     );
 
-  const frameworkPackage = {
-    next: 'next',
-    tanstack: '@tanstack/react-start',
-    nuxt: 'nuxt',
-    'vite-react': 'vite',
-    'vite-vue': 'vite',
-  }[framework];
-
-  const frameworkVersion = version(frameworkPackage);
+  const frameworkVersion = version(frameworkPackage(framework));
 
   if (!frameworkVersion)
-    throw new Error(`Selected framework is not installed: ${frameworkPackage}`);
+    throw new Error(
+      `Selected framework is not installed: ${frameworkPackage(framework)}`
+    );
 
   if (
     framework === 'tanstack' &&

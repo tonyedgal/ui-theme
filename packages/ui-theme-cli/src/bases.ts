@@ -8,17 +8,89 @@
  */
 
 import semver from 'semver';
-import type { Framework } from './types.ts';
 
-export type RegistryFramework = 'react' | 'vue';
+export interface RegistryFrameworkDefinition {
+  id: string;
+  label: string;
+  languages: readonly ('ts' | 'js')[];
+}
 
-/** Registry frameworks in the order in which the registry emits them. */
-export const registryFrameworks = ['react', 'vue'] as const;
+// the registry emits frameworks in this order.
+const registryFrameworkDefinitions = [
+  { id: 'react', label: 'React', languages: ['ts', 'js'] },
+  { id: 'vue', label: 'Vue', languages: ['ts', 'js'] },
+] as const satisfies readonly RegistryFrameworkDefinition[];
 
-export const frameworkLabels: Record<RegistryFramework, string> = {
-  react: 'React',
-  vue: 'Vue',
-};
+export type RegistryFramework =
+  (typeof registryFrameworkDefinitions)[number]['id'];
+
+export const registryFrameworks: readonly RegistryFramework[] =
+  registryFrameworkDefinitions.map((framework) => framework.id);
+
+// SAFETY: the entries cover every registry framework id.
+export const frameworkLabels = Object.fromEntries(
+  registryFrameworkDefinitions.map((framework) => [
+    framework.id,
+    framework.label,
+  ])
+) as Record<RegistryFramework, string>;
+
+export function registryFrameworkLanguages(
+  framework: RegistryFramework
+): readonly ('ts' | 'js')[] {
+  return registryFrameworkDefinitions.find((item) => item.id === framework)!
+    .languages;
+}
+
+export interface AppFrameworkDefinition {
+  id: string;
+  registry: RegistryFramework;
+  package: string;
+  // a vite framework applies only when no other framework package matches.
+  vite?: string;
+}
+
+const appFrameworkDefinitions = [
+  { id: 'vite-react', registry: 'react', package: 'vite', vite: 'react' },
+  { id: 'vite-vue', registry: 'vue', package: 'vite', vite: 'vue' },
+  { id: 'next', registry: 'react', package: 'next' },
+  { id: 'tanstack', registry: 'react', package: '@tanstack/react-start' },
+  { id: 'nuxt', registry: 'vue', package: 'nuxt' },
+] as const satisfies readonly AppFrameworkDefinition[];
+
+export type Framework = (typeof appFrameworkDefinitions)[number]['id'];
+
+export const frameworks: readonly Framework[] = appFrameworkDefinitions.map(
+  (framework) => framework.id
+);
+
+const appFramework = (framework: Framework): AppFrameworkDefinition =>
+  appFrameworkDefinitions.find((item) => item.id === framework)!;
+
+export function registryFramework(framework: Framework): RegistryFramework {
+  return appFramework(framework).registry;
+}
+
+export function frameworkPackage(framework: Framework): string {
+  return appFramework(framework).package;
+}
+
+export function frameworkCandidates(
+  dependencies: Record<string, string>
+): Framework[] {
+  const choices: Framework[] = appFrameworkDefinitions.flatMap((framework) =>
+    !('vite' in framework) && dependencies[framework.package]
+      ? [framework.id]
+      : []
+  );
+
+  if (!choices.length && dependencies.vite)
+    for (const framework of appFrameworkDefinitions)
+      if ('vite' in framework && dependencies[framework.vite])
+        choices.push(framework.id);
+
+  return choices;
+}
 
 export interface BaseFrameworkSupport {
   /** The template folder, relative to the registry `src/templates` folder. */
@@ -249,11 +321,6 @@ export function detectBase(
   }
 
   return candidates[0].base;
-}
-
-/** The registry framework of an app framework. */
-export function registryFramework(framework: Framework): RegistryFramework {
-  return framework === 'nuxt' || framework === 'vite-vue' ? 'vue' : 'react';
 }
 
 /**

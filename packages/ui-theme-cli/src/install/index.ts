@@ -9,7 +9,7 @@ import nodePath from 'node:path';
 import { displayPath, isInside, samePath } from '../paths.ts';
 import type { PathApi } from '../paths.ts';
 import { assertSafePath } from '../registry.ts';
-import { baseCssLayer } from '../bases.ts';
+import { baseCssLayer, registryFramework } from '../bases.ts';
 import type { ProjectProfile, RegistryGraph, SavedConfig } from '../types.ts';
 import { messages, type ExistingChoice, type SetupKind } from './messages.ts';
 import type { Evidence, ThemeSetup } from '../theme/detect.ts';
@@ -496,10 +496,7 @@ export async function planRegistryInstall(
   files.set(utility.file.path, utility.file);
   dependencies.push(...utility.dependencies);
 
-  const expectedFramework =
-    profile.framework === 'nuxt' || profile.framework === 'vite-vue'
-      ? 'vue'
-      : 'react';
+  const expectedFramework = registryFramework(profile.framework);
 
   for (const item of graph.items) {
     const meta = item.meta.uiTheme;
