@@ -34,6 +34,7 @@ import { docsArticleData } from '@/lib/structured-data';
 import registry from '@/.generated/registry.json';
 import { highlightCode } from '@/lib/highlight-code';
 import { componentUsage, componentExamples } from '@/lib/component-docs';
+import { frameworkFor } from '@/lib/component-frameworks';
 import {
   packageManagers,
   packageCommand,
@@ -90,7 +91,7 @@ export async function generateMetadata({
     keywords: [
       doc.title,
       `${doc.title} ${base.title}`,
-      `${base.framework === 'vue' ? 'Vue' : 'React'} ${doc.title}`,
+      `${frameworkFor(base.framework).label} ${doc.title}`,
       `shadcn ${doc.title}`,
       'dark mode',
       'theme toggle',
@@ -154,11 +155,7 @@ export default async function Page({
             `${language}:${example?.id ?? 'default'}`,
             await highlightCode(
               language === 'js' ? source.replace(' lang="ts"', '') : source,
-              base.framework === 'vue'
-                ? 'vue'
-                : language === 'js'
-                  ? 'jsx'
-                  : 'tsx'
+              frameworkFor(base.framework).codeLanguage(language)
             ),
           ];
         })

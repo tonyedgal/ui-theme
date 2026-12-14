@@ -5,6 +5,7 @@ import {
   type Base,
   type RegistryFramework,
 } from '../../../packages/ui-theme-cli/src/bases';
+import { frameworkFor } from './component-frameworks';
 
 export interface ComponentBaseEntry {
   /** The URL segment. It is the base id when the base has one framework. */
@@ -22,8 +23,8 @@ export interface ComponentBaseEntry {
   cssLayer?: string;
 }
 
-// One page set per base and framework pair, from the base manifest. React sets
-// come first, then Vue sets; the manifest order holds inside each framework.
+// One page set per base and framework pair, from the base manifest. Frameworks
+// follow the registry order; the manifest order holds inside each framework.
 export const componentBases: ComponentBaseEntry[] = registryFrameworks
   .flatMap((framework) =>
     baseVariants().filter((variant) => variant.framework === framework)
@@ -37,10 +38,7 @@ export const componentBases: ComponentBaseEntry[] = registryFrameworks
       name: shared ? `${base}-${framework}` : base,
       base,
       framework,
-      title:
-        framework === 'vue'
-          ? `Vue / ${definition.shortName}`
-          : definition.displayName,
+      title: frameworkFor(framework).title(definition),
       label: definition.shortName,
       shadcn: Boolean(support.shadcn),
       requires: support.requires && {
@@ -59,7 +57,8 @@ export function componentBase(name: ComponentBase): ComponentBaseEntry {
   return entry;
 }
 
-const isVue = (base: ComponentBase) => componentBase(base).framework === 'vue';
+const syntax = (base: ComponentBase) =>
+  frameworkFor(componentBase(base).framework);
 
 export const componentCategories = [
   {
@@ -177,7 +176,7 @@ export function componentImageUrl(base: ComponentBase, component: string) {
 }
 
 function frameworkName(base: ComponentBaseEntry) {
-  return base.framework === 'vue' ? 'Vue' : 'React';
+  return frameworkFor(base.framework).label;
 }
 
 export function componentPageTitle(base: ComponentBaseEntry, title: string) {
@@ -278,19 +277,19 @@ export function componentUsage(
 ) {
   let source = defaultComponentUsage(doc, base);
   const attributes: string[] = [];
+  const framework = syntax(base);
 
   if (example?.borderStyle)
-    attributes.push(
-      isVue(base)
-        ? `border-style="${example.borderStyle}"`
-        : `borderStyle="${example.borderStyle}"`
-    );
+    attributes.push(framework.attribute('borderStyle', example.borderStyle));
 
-  if (example?.display) attributes.push(`display="${example.display}"`);
+  if (example?.display)
+    attributes.push(framework.attribute('display', example.display));
 
-  if (example?.direction) attributes.push(`direction="${example.direction}"`);
+  if (example?.direction)
+    attributes.push(framework.attribute('direction', example.direction));
 
-  if (example?.effect) attributes.push(`effect="${example.effect}"`);
+  if (example?.effect)
+    attributes.push(framework.attribute('effect', example.effect));
 
   if (example?.animationType) {
     source = source.replace(
@@ -300,20 +299,12 @@ export function componentUsage(
 
     if (example.slideDirection)
       attributes.push(
-        isVue(base)
-          ? `slide-direction="${example.slideDirection}"`
-          : `slideDirection="${example.slideDirection}"`
+        framework.attribute('slideDirection', example.slideDirection)
       );
     attributes.push(
-      isVue(base)
-        ? ':animation-type="ThemeAnimationType.SLIDE"'
-        : 'animationType={ThemeAnimationType.SLIDE}'
+      framework.binding('animationType', 'ThemeAnimationType.SLIDE')
     );
-    attributes.push(
-      isVue(base)
-        ? `:duration="${example.duration}"`
-        : `duration={${example.duration}}`
-    );
+    attributes.push(framework.binding('duration', String(example.duration)));
   }
 
   if (attributes.length)
@@ -323,10 +314,10 @@ export function componentUsage(
     );
 
   if (doc.category === 'disclosures') {
-    const indent = isVue(base) ? '    ' : '      ';
+    const indent = framework.indent;
     source = source.replace(
       new RegExp(`${indent}(<${doc.exportName}[^\\n]* />)`),
-      `${indent}<div class${isVue(base) ? '' : 'Name'}="flex h-96 flex-col ${example?.direction === 'up' ? 'justify-end' : 'justify-start'}">\n${indent}  $1\n${indent}</div>`
+      `${indent}<div ${framework.classProp}="flex h-96 flex-col ${example?.direction === 'up' ? 'justify-end' : 'justify-start'}">\n${indent}  $1\n${indent}</div>`
     );
   }
 
@@ -334,13 +325,11 @@ export function componentUsage(
 }
 
 function defaultComponentUsage(doc: ComponentDoc, base: ComponentBase) {
+  const framework = syntax(base);
+
   const options = doc.name.startsWith('color-theme-')
-    ? isVue(base)
-      ? " :color-themes=\"['default', 'caffeine']\""
-      : " colorThemes={['default', 'caffeine']}"
+    ? ` ${framework.binding('colorThemes', "['default', 'caffeine']")}`
     : '';
 
-  return isVue(base)
-    ? `<script setup lang="ts">\nimport { UIThemeProvider } from 'uitheme-web/vue';\nimport ${doc.exportName} from '@/components/ui/${doc.name}.vue';\n</script>\n\n<template>\n  <UIThemeProvider${options}>\n    <${doc.exportName} />\n  </UIThemeProvider>\n</template>`
-    : `'use client';\n\nimport { UIThemeProvider } from 'uitheme-web/react';\nimport { ${doc.exportName} } from '@/components/ui/${doc.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${options}>\n      <${doc.exportName} />\n    </UIThemeProvider>\n  );\n}`;
+  return framework.usage(doc, options);
 }

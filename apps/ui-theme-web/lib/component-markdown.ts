@@ -8,7 +8,7 @@ import {
   type ComponentSource,
 } from './component-docs';
 import { shadcnCommand } from './docs-commands';
-import { vuePreviewNote } from './vue-preview-protocol';
+import { frameworkDocs, frameworkFor } from './component-frameworks';
 
 export function componentMarkdown({
   doc,
@@ -27,7 +27,7 @@ export function componentMarkdown({
 }) {
   const command = `npx uitheme-cli add ${doc.name} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
   const entry = componentBase(base);
-  const vue = entry.framework === 'vue';
+  const framework = frameworkFor(entry.framework);
   const facts = componentBaseFacts(doc, base);
   const usageSource = componentUsage(doc, base);
 
@@ -38,7 +38,7 @@ export function componentMarkdown({
 
   const fragments = new Map(
     Object.entries({
-      RegistryLivePreview: `Use the live preview to try the control with your theme provider.${vue ? ` ${vuePreviewNote}` : ''}`,
+      RegistryLivePreview: `Use the live preview to try the control with your theme provider.${framework.previewNote ? ` ${framework.previewNote}` : ''}`,
       RegistryExamples: componentExamples(doc)
         .map((example) => {
           const source = componentUsage(doc, base, example);
@@ -46,7 +46,7 @@ export function componentMarkdown({
           const code =
             language === 'js' ? source.replace(' lang="ts"', '') : source;
 
-          return `### ${example.title}\n\n${example.description}\n\n\`\`\`${vue ? 'vue' : language === 'js' ? 'jsx' : 'tsx'}\n${code}\n\`\`\``;
+          return `### ${example.title}\n\n${example.description}\n\n\`\`\`${framework.codeLanguage(language)}\n${code}\n\`\`\``;
         })
         .join('\n\n'),
       RegistryInstallation: `\`\`\`sh\n${command}\n\`\`\``,
@@ -57,7 +57,7 @@ export function componentMarkdown({
         .map((fact) => `- ${fact}`)
         .join('\n'),
       RegistryShadcnInstallation: `\`\`\`sh\n${shadcnCommand(doc.name)}\n\`\`\``,
-      RegistryUsage: `\`\`\`${vue ? 'vue' : language === 'js' ? 'jsx' : 'tsx'}\n${usage}\n\`\`\``,
+      RegistryUsage: `\`\`\`${framework.codeLanguage(language)}\n${usage}\n\`\`\``,
       RegistryApi: `| Prop | Type | Behavior |\n| --- | --- | --- |\n${api.map((row) => `| ${row.name} | ${row.type} | ${row.description} |`).join('\n')}`,
       RegistryAgentCopy: '',
       RegistrySource:
@@ -67,10 +67,13 @@ export function componentMarkdown({
     })
   );
 
+  const tags = Object.values(frameworkDocs)
+    .map((item) => item.tag)
+    .join('|');
+
   const visibleMarkdown = markdownSource.replace(
-    /<Registry(React|Vue)>\s*([\s\S]*?)\s*<\/Registry\1>/g,
-    (_, framework: string, body: string) =>
-      (framework === 'Vue') === vue ? body : ''
+    new RegExp(`<Registry(${tags})>\\s*([\\s\\S]*?)\\s*<\\/Registry\\1>`, 'g'),
+    (_, tag: string, body: string) => (tag === framework.tag ? body : '')
   );
 
   const shadcnMarkdown = visibleMarkdown.replace(
