@@ -33,6 +33,7 @@ export const adapters = [
     package: '@ui-theme/svelte',
     directory: 'packages/svelte/',
     consumer: true,
+    registry: true,
   },
 ];
 

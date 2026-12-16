@@ -34,11 +34,11 @@ test('shared core changes protect every binding and the website', () => {
   assert.equal(plan.website, true);
 });
 
-test('Svelte sources select only the Svelte package and consumer', () => {
+test('Svelte sources select the Svelte package and the registry consumers', () => {
   const plan = selectChecks(['packages/svelte/src/sveltekit.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/svelte']);
   assert.deepEqual(plan.browsers, ['svelte']);
-  assert.deepEqual(plan.consumers, ['svelte']);
+  assert.deepEqual(plan.consumers, ['registry', 'svelte']);
   assert.equal(plan.website, false);
 });
 
