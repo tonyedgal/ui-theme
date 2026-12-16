@@ -11,6 +11,7 @@ const products = [
 
 // framework packages built on @ui-theme/core. each has its own browser suite.
 // compat: uitheme-web bundles it. registry: registry controls install it.
+// website: the website previews use it.
 export const adapters = [
   {
     name: 'react',
@@ -34,6 +35,7 @@ export const adapters = [
     directory: 'packages/svelte/',
     consumer: true,
     registry: true,
+    website: true,
   },
 ];
 
@@ -114,6 +116,10 @@ export function selectChecks(files, { ci = false } = {}) {
       binding(adapter);
 
       if (adapter.compat) web();
+      else if (adapter.website) {
+        website = true;
+        browsers.add('website');
+      }
 
       if (adapter.consumer) consumers.add(adapter.name);
     } else if (adapter && file.startsWith(adapter.directory)) {
