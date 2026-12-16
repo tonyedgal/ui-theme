@@ -18,6 +18,7 @@ requests. For a new component or a large change, open a
 | `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings  |
 | `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                        |
 | `packages/svelte`            | `@ui-theme/svelte`   | Svelte and SvelteKit bindings                |
+| `packages/solid`             | `@ui-theme/solid`    | Solid bindings                               |
 | `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of core, React, and Vue |
 | `packages/ui-theme-cli`      | `uitheme-cli`        | CLI that sets up apps and installs controls  |
 | `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build     |

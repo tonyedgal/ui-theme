@@ -43,6 +43,8 @@ packages/vue/                  # @ui-theme/vue: plugin, provider, and composable
 packages/svelte/               # @ui-theme/svelte: context provider and SvelteKit hooks (ESM only)
   src/sveltekit.ts             # SvelteKit handle and cookie storage (./sveltekit)
   tests/svelte-browser/        # Svelte and SvelteKit browser fixtures
+packages/solid/                # @ui-theme/solid: provider and useUITheme for Solid 2 (ESM only)
+  tests/solid-browser/         # Solid and Solid SSR browser fixtures
 packages/ui-theme/             # uitheme-web: compatibility bundle of core, React, and Vue
 packages/ui-theme-cli/         # Optional installation and migration CLI
 packages/ui-theme-registry/    # Private templates, builder, and immutable release archives
@@ -68,6 +70,7 @@ pnpm --filter @ui-theme/react test:types
 pnpm --filter @ui-theme/react test:browser
 pnpm --filter @ui-theme/vue test:browser
 pnpm --filter @ui-theme/svelte test:browser
+pnpm --filter @ui-theme/solid test:browser
 pnpm --filter uitheme-web build
 pnpm --filter uitheme-web test:package
 pnpm --filter ui-theme-web dev
