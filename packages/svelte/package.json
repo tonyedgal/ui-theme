@@ -1,0 +1,75 @@
+{
+  "name": "@ui-theme/svelte",
+  "version": "2.3.0",
+  "description": "Dark mode, color themes, and view transitions for Svelte and SvelteKit",
+  "keywords": [
+    "uitheme",
+    "ui-theme",
+    "theme",
+    "theming",
+    "dark-mode",
+    "light-mode",
+    "color-mode",
+    "color-theme",
+    "view-transitions",
+    "svelte",
+    "sveltekit",
+    "typescript"
+  ],
+  "type": "module",
+  "author": "Tony Edgal (https://github.com/tonyedgal)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonyedgal/ui-theme.git",
+    "directory": "packages/svelte"
+  },
+  "homepage": "https://www.ui-theme.dev/docs",
+  "bugs": "https://github.com/tonyedgal/ui-theme/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "import": "./dist/index.js"
+    },
+    "./sveltekit": {
+      "types": "./dist/sveltekit.d.ts",
+      "import": "./dist/sveltekit.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build",
+    "lint": "eslint .",
+    "test:browser": "playwright test",
+    "test:types": "tsc --noEmit -p tests/types/tsconfig.json",
+    "test:package": "node scripts/smoke-package.mjs && node ../../scripts/check-size-budget.mjs"
+  },
+  "peerDependencies": {
+    "@ui-theme/core": "workspace:^",
+    "svelte": ">=5.33.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@sveltejs/kit": "^2.20.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@ui-theme/core": "workspace:^",
+    "svelte": "^5.33.0",
+    "vite": "^8.3.5"
+  }
+}
