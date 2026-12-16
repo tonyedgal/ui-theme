@@ -21,24 +21,35 @@ test('native changes do not select browser suites', () => {
 });
 
 test('shared core changes protect both bindings and the website', () => {
-  const plan = selectChecks(['packages/ui-theme/src/core/animations.ts']);
-  assert.deepEqual(plan.packages, ['uitheme-web']);
-  assert.deepEqual(plan.browsers, ['vue', 'web', 'website']);
+  const plan = selectChecks(['packages/core/src/animations.ts']);
+  assert.deepEqual(plan.packages, [
+    '@ui-theme/core',
+    '@ui-theme/react',
+    '@ui-theme/vue',
+    'uitheme-web',
+  ]);
+  assert.deepEqual(plan.browsers, ['react', 'vue', 'website']);
   assert.equal(plan.website, true);
+});
+
+test('React sources also rebuild the compatibility package', () => {
+  const plan = selectChecks(['packages/react/src/hooks/use-theme.ts']);
+  assert.deepEqual(plan.packages, ['@ui-theme/react', 'uitheme-web']);
+  assert.deepEqual(plan.browsers, ['react', 'website']);
 });
 
 test('Vue browser fixtures select the Vue browser suite', () => {
   const plan = selectChecks([
-    'packages/ui-theme/tests/vue-browser/fixtures/shared/ThemeHarness.vue',
+    'packages/vue/tests/vue-browser/fixtures/shared/ThemeHarness.vue',
   ]);
 
-  assert.deepEqual(plan.packages, ['uitheme-web']);
+  assert.deepEqual(plan.packages, ['@ui-theme/vue']);
   assert.deepEqual(plan.browsers, ['vue']);
 });
 
 test('CI global changes protect products without running browsers', () => {
   const plan = selectChecks(['pnpm-lock.yaml'], { ci: true });
-  assert.equal(plan.packages.length, 4);
+  assert.equal(plan.packages.length, 7);
   assert.equal(plan.website, true);
   assert.deepEqual(plan.browsers, []);
 });
@@ -50,14 +61,14 @@ test('documentation does not select product builds', () => {
 });
 
 test('Nuxt public configuration selects the independent consumer', () => {
-  const plan = selectChecks(['packages/ui-theme/src/nuxt.ts']);
+  const plan = selectChecks(['packages/vue/src/nuxt-module.ts']);
   assert.deepEqual(plan.consumers, ['registry', 'vue']);
   assert.ok(plan.browsers.includes('vue'));
 });
 
 test('unknown runtime paths fail conservatively to full local validation', () => {
   const plan = selectChecks(['new-runtime/bridge.ts']);
-  assert.equal(plan.packages.length, 4);
+  assert.equal(plan.packages.length, 7);
   assert.equal(plan.consumers.length, 3);
 });
 
