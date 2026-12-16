@@ -72,6 +72,7 @@ const structuredData = {
         'Nuxt',
         'Svelte',
         'SvelteKit',
+        'Solid',
         'React Native',
       ],
       license: 'https://opensource.org/licenses/MIT',
