@@ -189,7 +189,7 @@ describe('CLI commands in existing applications', () => {
 
       expect(source).toContain(
         framework === 'nuxt'
-          ? 'uitheme-web/nuxt'
+          ? '@ui-theme/vue/nuxt'
           : framework === 'vite-vue'
             ? 'createUITheme'
             : '<ThemeProvider>'
@@ -248,7 +248,7 @@ describe('CLI commands in existing applications', () => {
       '<html suppressHydrationWarning><head><ThemeScript /><HeadContent /></head><body><ThemeProvider>{children}<Scripts /></ThemeProvider></body>'
     );
     expect(wrapper).toContain(
-      "import { TanStackStartThemeScript, TanStackUIThemeProvider } from 'uitheme-web/react';"
+      "import { TanStackStartThemeScript, TanStackUIThemeProvider } from '@ui-theme/react';"
     );
     expect(wrapper).toContain('systemThemeMode="js"');
     expect(wrapper).toContain('export function ThemeScript()');
@@ -309,7 +309,7 @@ describe('CLI commands in existing applications', () => {
     );
 
     expect(wrapper).toContain(
-      "import { UIThemeProvider } from 'uitheme-web/react';"
+      "import { UIThemeProvider } from '@ui-theme/react';"
     );
     expect(wrapper).not.toContain('ThemeScript');
   });
@@ -355,9 +355,7 @@ describe('CLI commands in existing applications', () => {
         runInstall: async () => {},
       })
     ).toBe(0);
-    expect(await readFile(wrapper, 'utf8')).toContain(
-      "from 'uitheme-web/react'"
-    );
+    expect(await readFile(wrapper, 'utf8')).toContain("from '@ui-theme/react'");
   });
   it('does not report setup complete for an unused provider or a custom renderer', async () => {
     const cwd = await fixture(),
@@ -392,7 +390,7 @@ customBootstrap();`
       before = await readFile(join(cwd, 'src/style.css'), 'utf8');
 
     expect(await runCli(['init', '--cwd', cwd, '--dry-run'], out)).toBe(0);
-    expect(out.output()).toContain('uitheme-web');
+    expect(out.output()).toContain('@ui-theme/core');
     expect(out.output()).toContain('src/style.css');
     expect(await readFile(join(cwd, 'src/style.css'), 'utf8')).toBe(before);
     await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
@@ -535,7 +533,13 @@ customBootstrap();`
 const source = 'export const ThemeToggle = () => null;';
 
 // A registry with one theme-toggle item for the Base UI variant.
-function registryWith(content = source, dependencies: string[] = []) {
+const runtime = ['@ui-theme/core@^2.4.0', '@ui-theme/react@^2.4.0'];
+
+function registryWith(
+  content = source,
+  dependencies: string[] = [],
+  packages = runtime
+) {
   const graph: RegistryGraph = {
     manifest: {
       schemaVersion: 1,
@@ -552,7 +556,7 @@ function registryWith(content = source, dependencies: string[] = []) {
         type: 'registry:ui',
         title: 'Theme toggle',
         description: '',
-        dependencies,
+        dependencies: [...packages, ...dependencies],
         registryDependencies: [],
         files: [{ path: 'theme-toggle.tsx', content, type: 'registry:ui' }],
         meta: {
@@ -905,7 +909,7 @@ describe('guided next steps', () => {
 
 describe('installing without the uitheme runtime or uitheme.json', () => {
   const runtimeSource =
-    "import { useUITheme } from 'uitheme-web/react';\nexport const ThemeToggle = () => useUITheme().theme;";
+    "import { useUITheme } from '@ui-theme/react';\nexport const ThemeToggle = () => useUITheme().theme;";
 
   function recordInstalls() {
     const installed: string[] = [];
@@ -941,7 +945,7 @@ describe('installing without the uitheme runtime or uitheme.json', () => {
     expect(deps.installed.some((dep) => dep.startsWith('@base-ui/react'))).toBe(
       true
     );
-    expect(deps.installed.some((dep) => dep.startsWith('uitheme-web'))).toBe(
+    expect(deps.installed.some((dep) => dep.startsWith('@ui-theme/'))).toBe(
       false
     );
     await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
@@ -966,7 +970,7 @@ describe('installing without the uitheme runtime or uitheme.json', () => {
         { ...out, registry: registryWith(runtimeSource) }
       )
     ).toBe(0);
-    expect(out.output()).not.toContain('uitheme-web@');
+    expect(out.output()).not.toContain('@ui-theme/');
     expect(out.output()).not.toContain('uitheme.json');
   });
   it('accepts --no-runtime on add only', async () => {
@@ -995,7 +999,7 @@ describe('installing without the uitheme runtime or uitheme.json', () => {
     expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toContain(
       '<ThemeProvider>'
     );
-    expect(deps.installed.some((dep) => dep.startsWith('uitheme-web'))).toBe(
+    expect(deps.installed.some((dep) => dep.startsWith('@ui-theme/'))).toBe(
       true
     );
     await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
@@ -1044,5 +1048,116 @@ describe('installing without the uitheme runtime or uitheme.json', () => {
       await readFile(join(cwd, 'src/components/ui/theme-toggle.tsx'), 'utf8')
     ).toBe(source);
     expect(await readFile(join(cwd, 'uitheme.json'), 'utf8')).toBe(before);
+  });
+});
+
+describe('apps on uitheme-web', () => {
+  const provider = `import { createRoot } from 'react-dom/client';\nimport { UIThemeProvider } from 'uitheme-web/react';\nimport App from './App';\ncreateRoot(document.getElementById('root')!).render(<UIThemeProvider><App /></UIThemeProvider>);\n`;
+
+  async function webApp(
+    main = provider,
+    declared: Record<string, string> = { 'uitheme-web': '^2.3.0' }
+  ) {
+    const cwd = await fixture();
+    const pkg = JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8'));
+    Object.assign(pkg.dependencies, declared);
+    await writeFile(join(cwd, 'package.json'), JSON.stringify(pkg));
+    await writeFile(join(cwd, 'src/main.tsx'), main);
+
+    return cwd;
+  }
+
+  function recorder() {
+    const installed: string[] = [],
+      removed: string[] = [];
+
+    const runInstall: InstallRunner = async (_profile, dependencies) => {
+      installed.push(...dependencies);
+    };
+
+    const runRemoval: InstallRunner = async (_profile, names) => {
+      removed.push(...names);
+    };
+
+    return { installed, removed, runInstall, runRemoval };
+  }
+
+  it.each([
+    ['add', ['add', 'theme-toggle', '--no-config', '--yes']],
+    ['a preview of add', ['add', 'theme-toggle', '--no-config', '--dry-run']],
+    ['init', ['init', '--yes']],
+  ])('stops %s and prints the migrate command', async (_name, args) => {
+    const cwd = await webApp(),
+      out = io(),
+      record = recorder();
+
+    expect(
+      await runCli([...args, '--cwd', cwd], {
+        ...out,
+        ...record,
+        registry: registryWith(),
+      })
+    ).toBe(2);
+    expect(out.output()).toContain(`npx uitheme-cli migrate packages ${cwd}`);
+    expect(out.output()).toContain('Nothing changed.');
+    expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toBe(provider);
+    expect(record.installed).toEqual([]);
+    await expect(readFile(join(cwd, 'uitheme.json'))).rejects.toThrow();
+  });
+  it('refuses a revision for uitheme-web in an app on the @ui-theme packages', async () => {
+    const cwd = await webApp(
+        provider.replace('uitheme-web/react', '@ui-theme/react'),
+        {
+          '@ui-theme/core': '^2.4.0',
+          '@ui-theme/react': '^2.4.0',
+        }
+      ),
+      out = io();
+
+    expect(
+      await runCli(
+        ['add', 'theme-toggle', '--cwd', cwd, '--no-config', '--yes'],
+        {
+          ...out,
+          runInstall,
+          registry: registryWith(source, [], []),
+        }
+      )
+    ).toBe(1);
+    expect(out.output()).toContain(
+      'uses uitheme-web, but this app uses the @ui-theme packages'
+    );
+  });
+  it('installs the @ui-theme packages that UITHEME_PACKAGES selects', async () => {
+    const cwd = await fixture(),
+      record = recorder(),
+      out = io();
+
+    expect(
+      await runCli(
+        ['add', 'theme-toggle', '--cwd', cwd, '--no-config', '--yes'],
+        {
+          ...out,
+          ...record,
+          env: { UITHEME_PACKAGES: '@ui-theme/core@next,@ui-theme/react@next' },
+          registry: registryWith(),
+        }
+      )
+    ).toBe(0);
+    expect(record.installed).toEqual(
+      expect.arrayContaining(['@ui-theme/core@next', '@ui-theme/react@next'])
+    );
+    expect(
+      await runCli(
+        ['add', 'theme-toggle', '--cwd', cwd, '--no-config', '--yes'],
+        {
+          ...out,
+          runInstall,
+          env: { UITHEME_PACKAGES: '@ui-theme/core@./missing.tgz' },
+          registry: registryWith(),
+        }
+      )
+    ).toBe(1);
+    expect(out.output()).toContain('UITHEME_PACKAGES file does not exist');
   });
 });
