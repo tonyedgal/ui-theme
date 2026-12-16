@@ -2,7 +2,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { applyEdits, type Edit } from '../migrate/rewrite.ts';
 import { displayPath, isInside } from '../paths.ts';
 import { planSharedUtils } from './shared-utils.ts';
-import { baseCssLayer, registryFramework } from '../bases.ts';
+import { baseCssLayer, registryFramework, runtimePackages } from '../bases.ts';
 import { detectThemeSetup, sourcePaths } from '../theme/detect.ts';
 import {
   choicesFor,
@@ -12,6 +12,7 @@ import {
   type Conversion,
 } from '../theme/plan.ts';
 import {
+  legacyModules,
   reactProviders,
   targetFor,
   type ReactTarget,
@@ -47,6 +48,7 @@ import {
   missingDependencies,
   planFile,
   readOptional,
+  runtimeDependencies,
   serializeConfig,
   settleConflict,
 } from './index.ts';
@@ -198,8 +200,13 @@ async function separateProvider(profile: ProjectProfile): Promise<PlannedFile> {
 
 function legacyWrappers(profile: ProjectProfile): string[] {
   if (targetFor(profile.framework).kind !== 'react') return [];
+  const module = reactTarget(profile).module;
 
   return [
+    wrapperSource(profile, wrapperName).replace(
+      `'${module}'`,
+      `'${legacyModules.get(module)}'`
+    ),
     `import { UIThemeProvider } from 'uitheme-web/react';\n${profile.language === 'ts' ? "import type { ReactNode } from 'react';\n" : ''}\nexport function ${wrapperName}({ children }${profile.language === 'ts' ? ': { children: ReactNode }' : ''}) {\n  return <UIThemeProvider defaultTheme="system" defaultColorTheme="default" colorThemes={['default']}>{children}</UIThemeProvider>;\n}\n`,
   ];
 }
@@ -213,7 +220,9 @@ async function wrapperMounted(
   if (
     !wrapper ||
     !target.accepts.some((name) =>
-      new RegExp(`\\b${name}\\b[^;]*from\\s*['"]uitheme-web/`).test(wrapper)
+      new RegExp(
+        `\\b${name}\\b[^;]*from\\s*['"](?:uitheme-web/|@ui-theme/react)`
+      ).test(wrapper)
     )
   )
     return false;
@@ -289,7 +298,15 @@ async function upgradeDirect(
     const { statement, specifier } = provider,
       alias = `${target.provider}${target.provider === local ? '' : ` as ${local}`}`;
 
-    if (statement.source.value === target.module)
+    const index = statement.specifiers.indexOf(specifier),
+      next = statement.specifiers[index + 1],
+      previous = statement.specifiers[index - 1],
+      // an app on uitheme-web stays on it; the migration renames its imports
+      module = [...legacyModules.values()].includes(statement.source.value)
+        ? legacyModules.get(target.module)
+        : target.module;
+
+    if (statement.source.value === module)
       edits.push({ start: specifier.start!, end: specifier.end!, text: alias });
     else {
       edits.push(
@@ -297,16 +314,23 @@ async function upgradeDirect(
           ? {
               start: statement.start!,
               end: statement.end!,
-              text: `import { ${alias} } from '${target.module}';`,
+              text: `import { ${alias} } from '${module}';`,
             }
-          : { start: specifier.start!, end: specifier.end!, text: '' },
+          : {
+              start:
+                next || previous?.type !== 'ImportSpecifier'
+                  ? specifier.start!
+                  : previous.end!,
+              end: next ? next.start! : specifier.end!,
+              text: '',
+            },
         ...(statement.specifiers.length === 1
           ? []
           : [
               {
                 start: statement.end!,
                 end: statement.end!,
-                text: `\nimport { ${alias} } from '${target.module}';`,
+                text: `\nimport { ${alias} } from '${module}';`,
               },
             ])
       );
@@ -533,7 +557,12 @@ async function reactProvider(
       const exported = moduleName(element.imported);
 
       if (
-        (module === 'uitheme-web/react' || module === 'uitheme-web/next') &&
+        [
+          '@ui-theme/react',
+          '@ui-theme/react/next',
+          legacyModules.get('@ui-theme/react'),
+          legacyModules.get('@ui-theme/react/next'),
+        ].includes(module) &&
         reactProviders.includes(exported)
       )
         directProviders.set(element.local.name, {
@@ -691,7 +720,7 @@ async function vueProvider(
 
   if (
     /\.use\(\s*createUITheme\(/.test(entry.content) &&
-    /from\s*['"]uitheme-web\/vue['"]/.test(entry.content)
+    /from\s*['"](?:uitheme-web\/vue|@ui-theme\/vue)['"]/.test(entry.content)
   )
     return;
   const file = sourceFile(profile.cwd, entry.path, entry.content);
@@ -749,7 +778,7 @@ async function vueProvider(
   }
 
   const at = receiver.end!;
-  const content = `import { createUITheme } from 'uitheme-web/vue';\n${entry.content.slice(0, at)}.use(createUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }))${entry.content.slice(at)}`;
+  const content = `import { createUITheme } from '@ui-theme/vue';\n${entry.content.slice(0, at)}.use(createUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }))${entry.content.slice(at)}`;
   files.push(await planFile(profile, entry.path, content));
 }
 
@@ -765,7 +794,9 @@ async function nuxtModule(
   );
 
   if (!entry) {
-    manual.push("Add 'uitheme-web/nuxt' to the modules array in nuxt.config.");
+    manual.push(
+      "Add '@ui-theme/vue/nuxt' to the modules array in nuxt.config."
+    );
 
     return;
   }
@@ -802,7 +833,7 @@ async function nuxtModule(
 
   if (!config) {
     manual.push(
-      "Add 'uitheme-web/nuxt' to the existing Nuxt modules. The config is not a plain defineNuxtConfig object."
+      "Add '@ui-theme/vue/nuxt' to the existing Nuxt modules. The config is not a plain defineNuxtConfig object."
     );
 
     return;
@@ -815,7 +846,7 @@ async function nuxtModule(
     content = appendObjectProperty(
       entry.content,
       config,
-      "modules: ['uitheme-web/nuxt']"
+      "modules: ['@ui-theme/vue/nuxt']"
     );
   else {
     const array = unwrapExpression(modules.value);
@@ -824,7 +855,9 @@ async function nuxtModule(
       array.type !== 'ArrayExpression' ||
       array.elements.some((value) => value?.type === 'SpreadElement')
     ) {
-      manual.push("Add 'uitheme-web/nuxt' to the computed Nuxt modules array.");
+      manual.push(
+        "Add '@ui-theme/vue/nuxt' to the computed Nuxt modules array."
+      );
 
       return;
     }
@@ -832,12 +865,13 @@ async function nuxtModule(
     if (
       array.elements.some(
         (value) =>
-          value?.type === 'StringLiteral' && value.value === 'uitheme-web/nuxt'
+          value?.type === 'StringLiteral' &&
+          ['@ui-theme/vue/nuxt', 'uitheme-web/nuxt'].includes(value.value)
       )
     )
       return;
     const end = array.end! - 1;
-    content = `${entry.content.slice(0, end)}${array.elements.length && !hasTrailingComma(entry.content, array.elements, end) ? ',' : ''}'uitheme-web/nuxt'${entry.content.slice(end)}`;
+    content = `${entry.content.slice(0, end)}${array.elements.length && !hasTrailingComma(entry.content, array.elements, end) ? ',' : ''}'@ui-theme/vue/nuxt'${entry.content.slice(end)}`;
   }
 
   files.push(await planFile(profile, entry.path, content));
@@ -985,10 +1019,12 @@ export async function planInit(
     dependencies: await missingDependencies(
       profile,
       [
-        options.webDependency ?? 'uitheme-web@latest',
+        ...runtimeDependencies(profile.framework, options.overrides),
         ...(utility.owner.cwd === profile.cwd ? utility.dependencies : []),
       ],
-      ['uitheme-web']
+      [...runtimePackages],
+      {},
+      new Set(options.overrides?.keys())
     ),
   };
 

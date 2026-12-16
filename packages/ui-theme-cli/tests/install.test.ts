@@ -15,7 +15,7 @@ import {
   planRegistryInstall,
   hashContent,
   missingDependencies,
-  resolveWebDependency,
+  resolvePackageOverrides,
 } from '../src/install/index';
 import type { ProjectProfile, RegistryGraph } from '../src/types';
 
@@ -503,67 +503,68 @@ describe('installation plans and transactions', () => {
       await readFile(join(profile.componentsDir, 'theme-toggle.tsx'), 'utf8')
     ).toBe('concurrent edit');
   });
-  it('selects the uitheme-web dependency from UITHEME_WEB_VERSION', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'uitheme-web-version-'));
+  it('selects runtime packages from UITHEME_PACKAGES', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'uitheme-packages-'));
     roots.push(root);
-    await writeFile(join(root, 'uitheme-web-2.0.0.tgz'), '');
+    await writeFile(join(root, 'ui-theme-react-2.4.0.tgz'), '');
 
-    expect(resolveWebDependency(undefined)).toBe('uitheme-web@latest');
-    expect(resolveWebDependency('')).toBe('uitheme-web@latest');
-    expect(resolveWebDependency('next')).toBe('uitheme-web@next');
-    expect(resolveWebDependency('2.0.0-rc.1')).toBe('uitheme-web@2.0.0-rc.1');
-    expect(resolveWebDependency('./uitheme-web-2.0.0.tgz', root)).toBe(
-      `uitheme-web@file:${join(root, 'uitheme-web-2.0.0.tgz')}`
-    );
-    expect(() => resolveWebDependency('./missing.tgz', root)).toThrow(
-      /does not exist/
-    );
+    expect(resolvePackageOverrides(undefined).size).toBe(0);
+    expect(resolvePackageOverrides('').size).toBe(0);
+    expect([
+      ...resolvePackageOverrides(
+        '@ui-theme/core@next, @ui-theme/react@./ui-theme-react-2.4.0.tgz,uitheme-web@2.3.0',
+        root
+      ).values(),
+    ]).toEqual([
+      '@ui-theme/core@next',
+      `@ui-theme/react@file:${join(root, 'ui-theme-react-2.4.0.tgz')}`,
+      'uitheme-web@2.3.0',
+    ]);
     expect(() =>
-      resolveWebDependency('https://example.com/uitheme-web.tgz')
+      resolvePackageOverrides('@ui-theme/vue@./missing.tgz', root)
     ).toThrow(/does not exist/);
-    expect(() => resolveWebDependency('git+ssh://example.com/x')).toThrow(
-      /Invalid UITHEME_WEB_VERSION/
+    expect(() =>
+      resolvePackageOverrides('@ui-theme/core@git+ssh://example.com/x')
+    ).toThrow(/Invalid UITHEME_PACKAGES/);
+    expect(() => resolvePackageOverrides('react@19.0.0')).toThrow(
+      /Invalid UITHEME_PACKAGES/
     );
   });
 
-  it('always installs an explicit uitheme-web dependency', async () => {
+  it('always installs a package that UITHEME_PACKAGES selects', async () => {
     const { cwd, profile } = await fixture();
     await writeFile(
       join(cwd, 'package.json'),
-      JSON.stringify({ dependencies: { 'uitheme-web': '^2.0.0' } })
+      JSON.stringify({ dependencies: { '@ui-theme/core': '^2.4.0' } })
     );
 
-    expect(await missingDependencies(profile, ['uitheme-web@latest'])).toEqual(
-      []
-    );
-    expect(await missingDependencies(profile, ['uitheme-web@next'])).toEqual([
-      'uitheme-web@next',
-    ]);
+    expect(await missingDependencies(profile, ['@ui-theme/core'])).toEqual([]);
+    expect(
+      await missingDependencies(
+        profile,
+        ['@ui-theme/core@next'],
+        [],
+        {},
+        new Set(['@ui-theme/core'])
+      )
+    ).toEqual(['@ui-theme/core@next']);
   });
 
-  it('rejects a uitheme-web dependency that is not a version, tag, or tarball', async () => {
+  it('rejects a registry dependency that is not a name or a version range', async () => {
     const { profile } = await fixture();
 
-    await expect(
-      missingDependencies(profile, ['uitheme-web@https://example.com/x.tgz'])
-    ).rejects.toThrow(/Unsafe registry dependency/);
-    await expect(
-      missingDependencies(profile, ['uitheme-web@git+ssh://example.com/x'])
-    ).rejects.toThrow(/Unsafe registry dependency/);
-    await expect(
-      missingDependencies(profile, ['uitheme-web@npm:other-package'])
-    ).rejects.toThrow(/Unsafe registry dependency/);
-
-    expect(await missingDependencies(profile, ['uitheme-web@next'])).toEqual([
+    for (const spec of [
+      '@ui-theme/core@https://example.com/x.tgz',
+      '@ui-theme/core@git+ssh://example.com/x',
+      'uitheme-web@npm:other-package',
       'uitheme-web@next',
-    ]);
+    ])
+      await expect(missingDependencies(profile, [spec])).rejects.toThrow(
+        /Unsafe registry dependency/
+      );
+
     expect(
-      await missingDependencies(profile, ['uitheme-web@2.0.0-rc.1'])
-    ).toEqual(['uitheme-web@2.0.0-rc.1']);
-    expect(
-      await missingDependencies(profile, [
-        'uitheme-web@file:/tmp/uitheme-web-2.0.0.tgz',
-      ])
-    ).toEqual(['uitheme-web@file:/tmp/uitheme-web-2.0.0.tgz']);
+      await missingDependencies(profile, ['@ui-theme/core@^2.4.0'])
+    ).toEqual(['@ui-theme/core@^2.4.0']);
   });
 });

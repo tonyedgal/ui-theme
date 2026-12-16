@@ -6,6 +6,7 @@ import {
   frameworkLabels,
   frameworks,
   registryFramework,
+  runtimePackages,
 } from '../bases.ts';
 import { readConfig } from '../config.ts';
 import {
@@ -18,11 +19,12 @@ import {
 import {
   applyPlan,
   describePlan,
-  resolveWebDependency,
+  resolvePackageOverrides,
   planRegistryInstall,
   readOptional,
   removalCommand,
   runPackageRemoval,
+  usesScopedRuntime,
 } from '../install/index.ts';
 import {
   messages,
@@ -378,7 +380,7 @@ async function detectWithPrompts(
 }
 
 const help = () =>
-  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <${frameworks.join('|')}>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--no-runtime           add: copy controls without uitheme-web or uitheme.json\n--no-config            add, init: do not write uitheme.json\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_WEB_VERSION    Install uitheme-web from a dist-tag, version, or .tgz path\n`;
+  `uitheme <info|init|list|add|diff|migrate> [components] [options]\n\n--cwd <app>             Select an existing application\n--base <${baseIds().join('|')}>\n--framework <${frameworks.join('|')}>\n--tailwind <3|4>        Match the installed Tailwind major\n--language <ts|js>\n--revision <revision>  Select an immutable registry revision\n--registry <url>       Use another registry (env: UITHEME_REGISTRY_URL)\n--css <file>\n--components-dir <dir>\n--dry-run, --preview   Print changes without writing files\n--yes                  Apply without questions; keeps files that differ\n--overwrite            Replace files that differ from the registry\n--json                 Print structured output\n--no-runtime           add: copy controls without the runtime packages or uitheme.json\n--no-config            add, init: do not write uitheme.json\n--existing <convert|alongside|manual>\n                       Choose what init does with an existing theme setup\n\nEnvironment:\nUITHEME_REGISTRY_URL   Use another registry (--registry wins)\nUITHEME_PACKAGES       Install runtime packages from a dist-tag, version, or .tgz,\n                       for example @ui-theme/core@next,@ui-theme/react@./react.tgz\n`;
 
 export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
   const stdout = io.stdout ?? console.log,
@@ -529,12 +531,12 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
         flag: flags.registry,
         env: env.UITHEME_REGISTRY_URL,
       }),
-      webDependency = resolveWebDependency(env.UITHEME_WEB_VERSION),
+      overrides = resolvePackageOverrides(env.UITHEME_PACKAGES),
       version = await cliVersion();
 
     if (origin !== defaultOrigin) stderr(`Registry: ${origin}`);
 
-    if (env.UITHEME_WEB_VERSION) stderr(`Runtime: ${webDependency}`);
+    if (overrides.size) stderr(`Runtime: ${[...overrides.values()].join(' ')}`);
 
     if (version === unreleasedVersion)
       stderr('Unreleased CLI build: skipping the CLI version check.');
@@ -573,12 +575,31 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
 
     let plan: InstallPlan;
 
+    const manifest = JSON.parse(
+      (await readOptional(join(profile.cwd, 'package.json'))) ?? '{}'
+    );
+
+    const declared = { ...manifest.devDependencies, ...manifest.dependencies };
+
+    // providers and controls from different runtime packages never share state
+    const usesWeb = !flags.noRuntime && 'uitheme-web' in declared;
+
+    const moveFirst = () => {
+      stderr(
+        `This app uses uitheme-web. The controls need the @ui-theme packages. Move the app first, then run this command again:\n  npx uitheme-cli migrate packages${flags.overrides.cwd ? ` ${flags.overrides.cwd}` : ''}\nNothing changed.`
+      );
+
+      return 2;
+    };
+
+    if (command === 'init' && usesWeb) return moveFirst();
+
     if (command === 'init')
       plan = await (
         await import('../install/setup.ts')
       ).planInit(profile, {
         ...flags,
-        webDependency,
+        overrides,
         resolveConflict: conflictResolver(flags, io, stdout),
         existing: flags.existing,
         chooseExisting:
@@ -622,9 +643,22 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
           `${command} requires component names${command === 'diff' ? ' or previously installed components' : ''}`
         );
       const graph = await registry.resolve(names, variant(profile));
+      const scoped = usesScopedRuntime(graph);
+
+      if (scoped && usesWeb && command !== 'diff') return moveFirst();
+
+      if (
+        !scoped &&
+        !flags.noRuntime &&
+        runtimePackages.some((name) => name in declared)
+      )
+        throw new Error(
+          `Registry revision ${graph.manifest.stable.revision} uses uitheme-web, but this app uses the @ui-theme packages. Select a newer revision.`
+        );
+
       plan = await planRegistryInstall(profile, graph, {
         ...flags,
-        webDependency,
+        overrides,
         diff: command === 'diff',
         resolveConflict: conflictResolver(flags, io, stdout),
       });

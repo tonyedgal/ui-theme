@@ -3,6 +3,10 @@ import { basename, join } from 'node:path';
 import { displayPath } from '../paths.ts';
 import type { ProjectProfile } from '../types.ts';
 import type { SetupKind } from '../install/messages.ts';
+import {
+  legacyRuntimePackages,
+  type PackageManifest,
+} from '../migrate/runtime.ts';
 import { targetFor } from './targets.ts';
 
 export interface Evidence {
@@ -77,6 +81,14 @@ async function readSources(cwd: string): Promise<SourceFile[]> {
   return files;
 }
 
+async function manifest(cwd: string): Promise<PackageManifest> {
+  try {
+    return JSON.parse(await readFile(join(cwd, 'package.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
 async function dependencies(cwd: string): Promise<Set<string>> {
   try {
     // SAFETY: package.json fields are read with optional fallbacks below
@@ -141,7 +153,15 @@ const libraries: Library[] = [
   { name: 'mode-watcher', packages: ['mode-watcher'] },
 ];
 
-const v1Packages = ['@ui-theme/web', 'uitheme-vue'];
+// @ui-theme/web is v1 only with a 1.x entry point or range: 2.x is a new package
+const v1Imports = [
+  { name: 'uitheme-vue', pattern: importOf('uitheme-vue') },
+  {
+    name: '@ui-theme/web',
+    pattern:
+      /(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]@ui-theme\/web\/(?:core|react|vue|tanstack|svelte|angular)['"]/,
+  },
+];
 
 const designSystems = [
   '@mui/material',
@@ -182,7 +202,8 @@ const behaviourSignals: [RegExp, string][] = [
   [/matchMedia\(\s*['"]\(prefers-color-scheme/, 'reads prefers-color-scheme'],
 ];
 
-const ownModules = /['"](?:uitheme-web|uitheme-web\/[^'"]*)['"]/;
+const ownModules =
+  /['"](?:uitheme-web|uitheme-web\/[^'"]*|@ui-theme\/(?:core|react|vue)(?:\/[^'"]*)?)['"]/;
 
 function shadcnKind(content: string): SetupKind | undefined {
   if (
@@ -212,12 +233,14 @@ export async function detectThemeSetup(
     claimed = new Set<string>();
 
   const v1 = files.flatMap((file) =>
-    v1Packages.flatMap((module) =>
-      matches(cwd, file, importOf(module), `imports ${module}`)
+    v1Imports.flatMap(({ name, pattern }) =>
+      matches(cwd, file, pattern, `imports ${name}`)
     )
   );
 
-  const v1Declared = v1Packages.filter((name) => declared.has(name));
+  const v1Declared = legacyRuntimePackages(await manifest(cwd)).filter(
+    (name) => name !== 'uitheme-web'
+  );
 
   if (v1.length || v1Declared.length)
     setups.push({

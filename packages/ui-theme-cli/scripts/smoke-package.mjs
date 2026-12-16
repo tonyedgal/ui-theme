@@ -121,6 +121,11 @@ try {
   const before = readFileSync(join(app, 'legacy.ts'), 'utf8');
   assert.match(run('migrate', '--cwd', app, '--dry-run'), /uitheme-web\/react/);
   assert.equal(readFileSync(join(app, 'legacy.ts'), 'utf8'), before);
+  writeFileSync(
+    join(app, 'current.ts'),
+    "import { useUITheme } from 'uitheme-web/react';\n"
+  );
+  assert.match(run('migrate', 'packages', app), /'@ui-theme\/react'/);
   assert.deepEqual(loadedParsers('migrate', '--cwd', app, '--dry-run'), [
     '@babel/parser',
   ]);

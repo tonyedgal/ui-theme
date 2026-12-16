@@ -13,12 +13,24 @@ export interface RegistryFrameworkDefinition {
   id: string;
   label: string;
   languages: readonly ('ts' | 'js')[];
+  // the @ui-theme package that the controls of this framework import
+  runtime: string;
 }
 
 // the registry emits frameworks in this order.
 const registryFrameworkDefinitions = [
-  { id: 'react', label: 'React', languages: ['ts', 'js'] },
-  { id: 'vue', label: 'Vue', languages: ['ts', 'js'] },
+  {
+    id: 'react',
+    label: 'React',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/react',
+  },
+  {
+    id: 'vue',
+    label: 'Vue',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/vue',
+  },
 ] as const satisfies readonly RegistryFrameworkDefinition[];
 
 export type RegistryFramework =
@@ -34,6 +46,18 @@ export const frameworkLabels = Object.fromEntries(
     framework.label,
   ])
 ) as Record<RegistryFramework, string>;
+
+export const coreRuntime = '@ui-theme/core';
+
+export function runtimePackage(framework: RegistryFramework): string {
+  return registryFrameworkDefinitions.find((item) => item.id === framework)!
+    .runtime;
+}
+
+export const runtimePackages: readonly string[] = [
+  coreRuntime,
+  ...registryFrameworkDefinitions.map((framework) => framework.runtime),
+];
 
 export function registryFrameworkLanguages(
   framework: RegistryFramework
