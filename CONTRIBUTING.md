@@ -67,8 +67,10 @@ The website opens at `http://localhost:3000`.
 
 The control templates are in `packages/ui-theme-registry/src/templates`, with
 one folder for each primitive base and framework: `react/base-ui`,
-`react/radix`, `react/ui-sdk`, `vue/reka`, and `vue/ui-sdk`. Write TypeScript for
-Tailwind 4. The build creates the other variants.
+`react/radix`, `react/ui-sdk`, `vue/reka`, `vue/ui-sdk`, and `svelte/ui-sdk`.
+Write TypeScript for Tailwind 4. The build creates the other variants. In Svelte
+templates, keep TypeScript in the `<script lang="ts">` block. The build removes
+the types from that block only, so the markup must be plain JavaScript.
 
 When you add or change a control:
 
