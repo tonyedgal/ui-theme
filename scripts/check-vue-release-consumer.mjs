@@ -225,7 +225,7 @@ if (getThemeScript({defaultTheme:'dark'}).includes('</script>')) throw new Error
     assert.ok(response?.ok, 'Standalone Nuxt server did not start');
 
     const { chromium } = createRequire(
-      join(root, 'packages/ui-theme/package.json')
+      join(root, 'packages/react/package.json')
     )('@playwright/test');
 
     const browser = await chromium.launch();
