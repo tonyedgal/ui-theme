@@ -31,6 +31,12 @@ const registryFrameworkDefinitions = [
     languages: ['ts', 'js'],
     runtime: '@ui-theme/vue',
   },
+  {
+    id: 'svelte',
+    label: 'Svelte',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/svelte',
+  },
 ] as const satisfies readonly RegistryFrameworkDefinition[];
 
 export type RegistryFramework =
@@ -72,6 +78,8 @@ export interface AppFrameworkDefinition {
   package: string;
   // a vite framework applies only when no other framework package matches.
   vite?: string;
+  // the import alias the framework provides when the app config names none.
+  alias?: { prefix: string; directory: string };
 }
 
 const appFrameworkDefinitions = [
@@ -80,6 +88,13 @@ const appFrameworkDefinitions = [
   { id: 'next', registry: 'react', package: 'next' },
   { id: 'tanstack', registry: 'react', package: '@tanstack/react-start' },
   { id: 'nuxt', registry: 'vue', package: 'nuxt' },
+  { id: 'vite-svelte', registry: 'svelte', package: 'vite', vite: 'svelte' },
+  {
+    id: 'sveltekit',
+    registry: 'svelte',
+    package: '@sveltejs/kit',
+    alias: { prefix: '$lib', directory: 'src/lib' },
+  },
 ] as const satisfies readonly AppFrameworkDefinition[];
 
 export type Framework = (typeof appFrameworkDefinitions)[number]['id'];
@@ -97,6 +112,12 @@ export function registryFramework(framework: Framework): RegistryFramework {
 
 export function frameworkPackage(framework: Framework): string {
   return appFramework(framework).package;
+}
+
+export function frameworkAlias(
+  framework: Framework
+): { prefix: string; directory: string } | undefined {
+  return appFramework(framework).alias;
 }
 
 export function frameworkCandidates(
@@ -227,6 +248,16 @@ const builtInBases = [
       vue: {
         templates: 'vue/ui-sdk',
         packages: ['@ui-sdk/vue'],
+        css: { layer: 'ui-sdk' },
+      },
+      svelte: {
+        templates: 'svelte/ui-sdk',
+        packages: ['@ui-sdk/svelte'],
+        requires: {
+          package: 'svelte',
+          range: '>=5.33',
+          note: 'Upgrade Svelte to 5.33 or later.',
+        },
         css: { layer: 'ui-sdk' },
       },
     },

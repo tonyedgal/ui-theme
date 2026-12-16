@@ -17,7 +17,11 @@ export interface VueTarget {
   kind: 'vue' | 'nuxt';
 }
 
-export type ThemeTarget = ReactTarget | VueTarget;
+export interface SvelteTarget {
+  kind: 'svelte' | 'sveltekit';
+}
+
+export type ThemeTarget = ReactTarget | VueTarget | SvelteTarget;
 
 const targets: Record<Framework, ThemeTarget> = {
   next: {
@@ -54,6 +58,8 @@ const targets: Record<Framework, ThemeTarget> = {
   },
   'vite-vue': { kind: 'vue' },
   nuxt: { kind: 'nuxt' },
+  'vite-svelte': { kind: 'svelte' },
+  sveltekit: { kind: 'sveltekit' },
 };
 
 export function targetFor(framework: Framework): ThemeTarget {

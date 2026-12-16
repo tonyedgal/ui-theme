@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), svelte()],
+  // a prebundled copy of svelte would not share context with the templates.
+  optimizeDeps: { exclude: ['svelte'] },
   resolve: {
     alias: {
       '@/lib/utils': fileURLToPath(

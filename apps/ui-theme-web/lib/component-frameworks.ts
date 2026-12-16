@@ -29,7 +29,11 @@ export interface FrameworkDocs {
 const kebab = (name: string) =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
-export const frameworkDocs: Record<RegistryFramework, FrameworkDocs> = {
+// undefined keeps a framework's component pages hidden until its docs exist.
+export const frameworkDocs: Record<
+  RegistryFramework,
+  FrameworkDocs | undefined
+> = {
   react: {
     label: frameworkLabels.react,
     tag: 'React',
@@ -62,8 +66,13 @@ export const frameworkDocs: Record<RegistryFramework, FrameworkDocs> = {
     preview: 'frame',
     previewNote: vuePreviewNote,
   },
+  svelte: undefined,
 };
 
 export function frameworkFor(framework: RegistryFramework): FrameworkDocs {
-  return frameworkDocs[framework];
+  const docs = frameworkDocs[framework];
+
+  if (!docs) throw new Error(`No component docs for ${framework}.`);
+
+  return docs;
 }

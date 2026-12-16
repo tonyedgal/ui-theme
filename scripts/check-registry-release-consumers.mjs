@@ -163,6 +163,7 @@ function link(folder, name, source) {
 const directories = {
   '@ui-theme/core': 'core',
   '@ui-theme/react': 'react',
+  '@ui-theme/svelte': 'svelte',
   '@ui-theme/vue': 'vue',
   'uitheme-cli': 'ui-theme-cli',
 };
@@ -337,6 +338,10 @@ try {
     )
   ).default;
 
+  const { svelte: sveltePlugin } = await import(
+    pathToFileURL(registryRequire.resolve('@sveltejs/vite-plugin-svelte')).href
+  );
+
   const { chromium } = webRequire('@playwright/test');
   browser = await chromium.launch();
 
@@ -349,7 +354,11 @@ try {
       files: (language, extension) => ({
         [`src/main.${extension}`]: `import React from 'react'; import { createRoot } from 'react-dom/client'; import { UIThemeProvider, useUITheme } from '@ui-theme/react'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={state.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} createRoot(document.getElementById('root')${language === 'ts' ? '!' : ''}).render(<UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>);`,
       }),
-      typeTool: () => registryRequire.resolve('typescript/bin/tsc'),
+      typeCheck: () => [
+        registryRequire.resolve('typescript/bin/tsc'),
+        '-p',
+        'tsconfig.json',
+      ],
       plugins: () => [],
       toggleLabel: 'Toggle appearance',
     },
@@ -362,9 +371,33 @@ try {
         [`src/main.${extension}`]: `import {createApp} from 'vue'; import {createUITheme} from '@ui-theme/vue'; import App from './App.vue'; createApp(App).use(createUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0})).mount('#root');`,
         'src/App.vue': `<script setup${language === 'ts' ? ' lang="ts"' : ''}>import {useUITheme} from '@ui-theme/vue'; import ThemeToggle from './components/ui/theme-toggle.vue'; import ThemeSelector from './components/ui/theme-selector.vue'; import ColorThemeSelector from './components/ui/color-theme-selector.vue'; import IconThemeToggle from './components/ui/icon-theme-toggle.vue'; import ThemeSwitcher from './components/ui/theme-switcher.vue'; import ThemeDisclosure from './components/ui/theme-disclosure.vue'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.vue'; const state=useUITheme();</script><template><div :data-ready="state.mounted.value"><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{{state.theme.value}}/{{state.colorTheme.value}}</output></div></template>`,
       }),
-      typeTool: () =>
+      typeCheck: () => [
         join(packageDirectory(registryRequire, 'vue-tsc'), 'bin/vue-tsc.js'),
+        '-p',
+        'tsconfig.json',
+      ],
       plugins: () => [vuePlugin()],
+      toggleLabel: 'Toggle theme',
+    },
+    svelte: {
+      dependencies: ['svelte'],
+      devDependencies: [],
+      types: [],
+      extension: (language) => language,
+      files: (language, extension) => ({
+        [`src/main.${extension}`]: `import { mount } from 'svelte'; import App from './App.svelte'; mount(App, { target: document.getElementById('root')${language === 'ts' ? '!' : ''} });`,
+        'src/App.svelte': `<script${language === 'ts' ? ' lang="ts"' : ''}>import { provideUITheme, useUITheme } from '@ui-theme/svelte'; import ThemeToggle from './components/ui/theme-toggle.svelte'; import ThemeSelector from './components/ui/theme-selector.svelte'; import ColorThemeSelector from './components/ui/color-theme-selector.svelte'; import IconThemeToggle from './components/ui/icon-theme-toggle.svelte'; import ThemeSwitcher from './components/ui/theme-switcher.svelte'; import ThemeDisclosure from './components/ui/theme-disclosure.svelte'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.svelte'; provideUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0}); const theme = useUITheme();</script><div data-ready={theme.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{theme.theme}/{theme.colorTheme}</output></div>`,
+      }),
+      typeCheck: () => [
+        join(
+          packageDirectory(registryRequire, 'svelte-check'),
+          'bin/svelte-check'
+        ),
+        '--tsconfig',
+        './tsconfig.json',
+        '--fail-on-warnings',
+      ],
+      plugins: () => [sveltePlugin()],
       toggleLabel: 'Toggle theme',
     },
   };
@@ -517,7 +550,7 @@ try {
           write(
             folder,
             'tailwind.config.mjs',
-            `export default { content:[${JSON.stringify(join(folder, 'src/**/*.{tsx,jsx,vue,ts,js}'))}], theme:{extend:{}}, plugins:[] };`
+            `export default { content:[${JSON.stringify(join(folder, 'src/**/*.{tsx,jsx,vue,svelte,ts,js}'))}], theme:{extend:{}}, plugins:[] };`
           );
         write(
           folder,
@@ -610,14 +643,7 @@ try {
           `${label}-packed-cli-info`
         );
 
-        const typeTool = app.typeTool();
-
-        command(
-          folder,
-          process.execPath,
-          [typeTool, '-p', 'tsconfig.json'],
-          `${label}-types`
-        );
+        command(folder, process.execPath, app.typeCheck(), `${label}-types`);
         const css = readFileSync(join(folder, 'style.css'), 'utf8');
 
         const plugin =

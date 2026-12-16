@@ -5,7 +5,7 @@ import {
   type Base,
   type RegistryFramework,
 } from '../../../packages/ui-theme-cli/src/bases';
-import { frameworkFor } from './component-frameworks';
+import { frameworkDocs, frameworkFor } from './component-frameworks';
 
 export interface ComponentBaseEntry {
   /** The URL segment. It is the base id when the base has one framework. */
@@ -26,6 +26,7 @@ export interface ComponentBaseEntry {
 // One page set per base and framework pair, from the base manifest. Frameworks
 // follow the registry order; the manifest order holds inside each framework.
 export const componentBases: ComponentBaseEntry[] = registryFrameworks
+  .filter((framework) => frameworkDocs[framework])
   .flatMap((framework) =>
     baseVariants().filter((variant) => variant.framework === framework)
   )

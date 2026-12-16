@@ -68,7 +68,7 @@ export function componentMarkdown({
   );
 
   const tags = Object.values(frameworkDocs)
-    .map((item) => item.tag)
+    .flatMap((item) => (item ? [item.tag] : []))
     .join('|');
 
   const visibleMarkdown = markdownSource.replace(
