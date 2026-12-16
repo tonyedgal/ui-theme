@@ -4,7 +4,7 @@
 // compatible range. This check installs the lowest version of each range and
 // type-checks every named import that the templates take from that package.
 // It also checks that the version accepts the framework versions that
-// uitheme-web supports. The check downloads packages, so it needs network
+// @ui-theme/react and @ui-theme/vue support. The check downloads packages, so it needs network
 // access.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -42,8 +42,8 @@ const tsc = join(
   'bin/tsc'
 );
 
-// Framework versions that the package must accept, from the uitheme-web peer
-// ranges.
+// Framework versions that the package must accept, from the peer ranges of
+// @ui-theme/react and @ui-theme/vue.
 const frameworks = {
   react: { peer: 'react', versions: ['18.0.0', '19.0.0'] },
   vue: { peer: 'vue', versions: ['3.5.0'] },
