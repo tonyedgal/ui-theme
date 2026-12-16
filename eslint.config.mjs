@@ -19,6 +19,8 @@ const typescript = ['**/*.{ts,mts,cts,tsx}'];
 
 const nextApps = ['apps/ui-theme-web/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'];
 
+const solidFiles = ['packages/solid/tests/solid-browser/**/*.{jsx,tsx}'];
+
 export default defineConfig([
   globalIgnores([
     '**/node_modules/**',
@@ -60,6 +62,19 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
     ],
     settings: { react: { version: 'detect' } },
+  },
+  {
+    // Solid JSX uses class, refs, and arrays without keys; React rules do not apply.
+    files: solidFiles,
+    rules: Object.fromEntries(
+      [
+        react.configs.flat.recommended,
+        react.configs.flat['jsx-runtime'],
+        reactHooks.configs.flat.recommended,
+      ].flatMap((config) =>
+        Object.keys(config.rules).map((rule) => [rule, 'off'])
+      )
+    ),
   },
   {
     files: nextApps,
