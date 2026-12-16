@@ -1,7 +1,7 @@
 ---
 title: Introduction
-metaTitle: Theming library for React, Vue, Svelte, and React Native
-description: UI-Theme adds dark mode, color themes, and view transitions to React, Vue, Svelte, Next.js, TanStack Start, Nuxt 4, and SvelteKit.
+metaTitle: Theming library for React, Vue, Svelte, Solid, and React Native
+description: UI-Theme adds dark mode, color themes, and view transitions to React, Vue, Svelte, Solid, Next.js, TanStack Start, Nuxt 4, and SvelteKit.
 ---
 
 Install `@ui-theme/core` and the package for your framework.
@@ -25,13 +25,15 @@ npm install @ui-theme/core @ui-theme/react
 | Nuxt 4 module                    | `@ui-theme/vue`    | `@ui-theme/vue/nuxt`          |
 | Svelte 5                         | `@ui-theme/svelte` | `@ui-theme/svelte`            |
 | SvelteKit server helpers         | `@ui-theme/svelte` | `@ui-theme/svelte/sveltekit`  |
+| Solid 2                          | `@ui-theme/solid`  | `@ui-theme/solid`             |
 
 The packages do not depend on UI primitives. Each framework package has
 `@ui-theme/core` and its framework as peer dependencies.
 
 Already on `uitheme-web`? It keeps working with the same imports. See
 [From uitheme-web](/docs/migration#from-uitheme-web) to move to the new packages.
-`uitheme-web` has no Svelte entry point. Svelte apps use `@ui-theme/svelte`.
+`uitheme-web` has no Svelte or Solid entry point. Svelte and Solid apps use
+`@ui-theme/svelte` and `@ui-theme/solid`.
 
 <Cards>
   <Card
@@ -42,7 +44,7 @@ Already on `uitheme-web`? It keeps working with the same imports. See
   <Card
     title="Install controls"
     href="/docs/components"
-    description="Preview Base UI, Radix, or UI SDK. Get Vue source with Reka or UI SDK, and Svelte source with UI SDK."
+    description="Preview Base UI, Radix, or UI SDK. Get Vue source with Reka or UI SDK, and Svelte or Solid source with UI SDK."
   />
   <Card
     title="Migrate from v1"

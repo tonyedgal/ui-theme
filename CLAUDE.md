@@ -289,7 +289,7 @@ height when the scroll limit changes.
 
 Use one `SiteThemeProvider` for the full website. It wraps `NextUIThemeProvider`
 from `@ui-theme/react/next`. Disable the Fumadocs appearance provider. Header controls
-and registry previews must consume the same UITheme state. Vue and Svelte previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
+and registry previews must consume the same UITheme state. Vue, Svelte, and Solid previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
 overrides on each control through its props. Other controls keep their own settings.
 
 Define default light and dark tokens in `apps/ui-theme-web/app/global.css`.

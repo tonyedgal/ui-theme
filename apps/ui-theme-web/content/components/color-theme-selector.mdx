@@ -103,6 +103,13 @@ Use this checklist when a coding agent adds the control.
 
 </RegistrySvelte>
 
+<RegistrySolid>
+
+- Use `@ui-theme/solid` for the runtime. Import the control from its installed local file. The runtime does not export styled controls.
+- Wrap the app in `UIThemeProvider` in the `render()` call of the entry. The controls need Solid 2. Follow the Solid guide.
+
+</RegistrySolid>
+
 - Before installation, select the framework, primitive base, Tailwind major version, and language. Run the CLI inside the app or pass `--cwd`.
 - Preview changes with `--dry-run`. Keep edited local files. Review the differences before using `--overwrite`.
 - Keep appearance and `colorTheme` separate. Use the palette action to change colors.

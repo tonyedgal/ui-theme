@@ -81,6 +81,13 @@ Describe Vue integration requirements.
 
 </RegistrySvelte>
 
+<RegistrySolid>
+
+- Use `@ui-theme/solid` for the runtime. Import the control from its installed local file. The runtime does not export styled controls.
+- Wrap the app in `UIThemeProvider` in the `render()` call of the entry. The controls need Solid 2. Follow the Solid guide.
+
+</RegistrySolid>
+
 Describe this section for the component.
 
 <RegistryAgentCopy />
