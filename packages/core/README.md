@@ -9,6 +9,7 @@ no-flash script, and the view transitions. The framework packages use it:
   Nuxt
 - [`@ui-theme/svelte`](https://www.npmjs.com/package/@ui-theme/svelte) for
   Svelte and SvelteKit
+- [`@ui-theme/solid`](https://www.npmjs.com/package/@ui-theme/solid) for Solid
 
 ## Install
 

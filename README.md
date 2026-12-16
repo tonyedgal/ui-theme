@@ -44,7 +44,8 @@ npm install @ui-theme/core @ui-theme/react
 ```
 
 For Vue or Nuxt, install `@ui-theme/vue` instead of `@ui-theme/react`. For
-Svelte or SvelteKit, install `@ui-theme/svelte`.
+Svelte or SvelteKit, install `@ui-theme/svelte`. For Solid, install
+`@ui-theme/solid`.
 
 **Ready-made controls.** The CLI sets everything up and copies the controls into
 your codebase:
@@ -81,6 +82,7 @@ to add the provider for each framework.
 | [`@ui-theme/react`](./packages/react)    | React, Next.js, and TanStack Start bindings       |
 | [`@ui-theme/vue`](./packages/vue)        | Vue and Nuxt bindings                             |
 | [`@ui-theme/svelte`](./packages/svelte)  | Svelte and SvelteKit bindings                     |
+| [`@ui-theme/solid`](./packages/solid)    | Solid bindings                                    |
 | [`uitheme-cli`](./packages/ui-theme-cli) | Adds ready-made controls to your app              |
 | [`uitheme-rn`](./packages/ui-theme-rn)   | Themes and screen transitions for React Native    |
 | [`uitheme-web`](./packages/ui-theme)     | The earlier single package, with the same imports |
