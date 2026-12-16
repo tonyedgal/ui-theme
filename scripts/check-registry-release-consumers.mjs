@@ -26,8 +26,10 @@ import {
 import {
   baseManifest,
   baseVariants,
+  coreRuntime,
   registryFrameworkLanguages,
   registryFrameworks,
+  runtimePackage,
 } from '../packages/ui-theme-cli/src/bases.ts';
 import { createRegistryClient } from '../packages/ui-theme-cli/src/registry.ts';
 
@@ -52,6 +54,8 @@ const webRequire = createRequire(join(root, 'packages/react/package.json'));
 const cssRequire = createRequire(join(root, 'apps/ui-theme-web/package.json'));
 
 const results = [];
+
+const versions = {};
 
 let browser;
 
@@ -156,14 +160,17 @@ function link(folder, name, source) {
   symlinkSync(source, target, 'dir');
 }
 
-function candidate(name, version) {
-  const original = join(
-    root,
-    'packages',
-    name === 'uitheme-web' ? 'ui-theme' : 'ui-theme-cli'
-  );
+const directories = {
+  '@ui-theme/core': 'core',
+  '@ui-theme/react': 'react',
+  '@ui-theme/vue': 'vue',
+  'uitheme-cli': 'ui-theme-cli',
+};
 
-  const staging = join(temporary, `${name}-candidate`);
+function candidate(name, version) {
+  const original = join(root, 'packages', directories[name]);
+  const label = name.replace('@', '').replace('/', '-');
+  const staging = join(temporary, `${label}-candidate`);
   mkdirSync(staging);
   cpSync(join(original, 'dist'), join(staging, 'dist'), { recursive: true });
 
@@ -173,6 +180,13 @@ function candidate(name, version) {
 
   manifest.version = version;
   delete manifest.scripts;
+
+  // npm pack keeps workspace ranges, so set the range that pnpm publishes
+  for (const field of ['dependencies', 'peerDependencies'])
+    for (const [dependency, range] of Object.entries(manifest[field] ?? {}))
+      if (range.startsWith('workspace:'))
+        manifest[field][dependency] = `^${versions[dependency]}`;
+
   write(staging, 'package.json', JSON.stringify(manifest));
 
   const packed = JSON.parse(
@@ -180,17 +194,17 @@ function candidate(name, version) {
       staging,
       'npm',
       ['pack', '--json', '--ignore-scripts'],
-      `${name}-pack`
+      `${label}-pack`
     )
   )[0];
 
-  const extracted = join(temporary, `${name}-extracted`);
+  const extracted = join(temporary, `${label}-extracted`);
   mkdirSync(extracted);
   command(
     extracted,
     'tar',
     ['-xzf', join(staging, packed.filename)],
-    `${name}-extract`
+    `${label}-extract`
   );
   cpSync(join(staging, packed.filename), join(evidence, packed.filename));
 
@@ -214,7 +228,7 @@ try {
     const manifestPath = join(
       root,
       'packages',
-      name === 'uitheme-web' ? 'ui-theme' : 'ui-theme-cli',
+      directories[name],
       'package.json'
     );
 
@@ -223,9 +237,20 @@ try {
     return selectReleaseVersion(name, manifest.version, plan.releases);
   };
 
-  const webVersion = version('uitheme-web');
-  const cliVersion = version('uitheme-cli');
-  const web = candidate('uitheme-web', webVersion);
+  const runtimeNames = [
+    coreRuntime,
+    ...registryFrameworks.map((framework) => runtimePackage(framework)),
+  ];
+
+  for (const name of [...runtimeNames, 'uitheme-cli'])
+    versions[name] = version(name);
+  const webVersion = versions[coreRuntime];
+  const cliVersion = versions['uitheme-cli'];
+
+  const runtime = Object.fromEntries(
+    runtimeNames.map((name) => [name, candidate(name, versions[name])])
+  );
+
   const cli = candidate('uitheme-cli', cliVersion);
 
   // Link every runtime dependency of the packed CLI, so that a new dependency
@@ -322,7 +347,7 @@ try {
       types: ['react', 'react-dom'],
       extension: (language) => (language === 'ts' ? 'tsx' : 'jsx'),
       files: (language, extension) => ({
-        [`src/main.${extension}`]: `import React from 'react'; import { createRoot } from 'react-dom/client'; import { UIThemeProvider, useUITheme } from 'uitheme-web/react'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={state.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} createRoot(document.getElementById('root')${language === 'ts' ? '!' : ''}).render(<UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>);`,
+        [`src/main.${extension}`]: `import React from 'react'; import { createRoot } from 'react-dom/client'; import { UIThemeProvider, useUITheme } from '@ui-theme/react'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={state.mounted}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} createRoot(document.getElementById('root')${language === 'ts' ? '!' : ''}).render(<UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>);`,
       }),
       typeTool: () => registryRequire.resolve('typescript/bin/tsc'),
       plugins: () => [],
@@ -334,8 +359,8 @@ try {
       types: [],
       extension: (language) => language,
       files: (language, extension) => ({
-        [`src/main.${extension}`]: `import {createApp} from 'vue'; import {createUITheme} from 'uitheme-web/vue'; import App from './App.vue'; createApp(App).use(createUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0})).mount('#root');`,
-        'src/App.vue': `<script setup${language === 'ts' ? ' lang="ts"' : ''}>import {useUITheme} from 'uitheme-web/vue'; import ThemeToggle from './components/ui/theme-toggle.vue'; import ThemeSelector from './components/ui/theme-selector.vue'; import ColorThemeSelector from './components/ui/color-theme-selector.vue'; import IconThemeToggle from './components/ui/icon-theme-toggle.vue'; import ThemeSwitcher from './components/ui/theme-switcher.vue'; import ThemeDisclosure from './components/ui/theme-disclosure.vue'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.vue'; const state=useUITheme();</script><template><div :data-ready="state.mounted.value"><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{{state.theme.value}}/{{state.colorTheme.value}}</output></div></template>`,
+        [`src/main.${extension}`]: `import {createApp} from 'vue'; import {createUITheme} from '@ui-theme/vue'; import App from './App.vue'; createApp(App).use(createUITheme({defaultTheme:'light',colorThemes:['default','ocean'],duration:0})).mount('#root');`,
+        'src/App.vue': `<script setup${language === 'ts' ? ' lang="ts"' : ''}>import {useUITheme} from '@ui-theme/vue'; import ThemeToggle from './components/ui/theme-toggle.vue'; import ThemeSelector from './components/ui/theme-selector.vue'; import ColorThemeSelector from './components/ui/color-theme-selector.vue'; import IconThemeToggle from './components/ui/icon-theme-toggle.vue'; import ThemeSwitcher from './components/ui/theme-switcher.vue'; import ThemeDisclosure from './components/ui/theme-disclosure.vue'; import ColorThemeDisclosure from './components/ui/color-theme-disclosure.vue'; const state=useUITheme();</script><template><div :data-ready="state.mounted.value"><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{{state.theme.value}}/{{state.colorTheme.value}}</output></div></template>`,
       }),
       typeTool: () =>
         join(packageDirectory(registryRequire, 'vue-tsc'), 'bin/vue-tsc.js'),
@@ -375,7 +400,10 @@ try {
 
               return [spec.slice(0, separator), spec.slice(separator + 1)];
             })
+            .filter(([name]) => !runtimeNames.includes(name))
         );
+
+        const packages = [coreRuntime, runtimePackage(framework)];
 
         const app = consumerApps[framework];
 
@@ -402,7 +430,9 @@ try {
             dependencies: {
               ...dependencies,
               ...frameworkDependencies,
-              'uitheme-web': webVersion,
+              ...Object.fromEntries(
+                packages.map((name) => [name, versions[name]])
+              ),
               vite: registryRequire('vite/package.json').version,
               tailwindcss:
                 tailwind === 3
@@ -411,9 +441,11 @@ try {
             },
           })
         );
-        cpSync(web, join(folder, 'node_modules/uitheme-web'), {
-          recursive: true,
-        });
+
+        for (const name of packages)
+          cpSync(runtime[name], join(folder, 'node_modules', name), {
+            recursive: true,
+          });
 
         for (const name of Object.keys(frameworkDependencies))
           link(folder, name, packageDirectory(registryRequire, name));
