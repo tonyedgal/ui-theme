@@ -53,6 +53,7 @@ export const adapters = [
     directory: 'packages/angular/',
     consumer: true,
     registry: true,
+    website: true,
   },
 ];
 

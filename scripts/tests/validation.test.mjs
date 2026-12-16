@@ -80,12 +80,12 @@ test('Solid sources select the Solid package, consumers, and website', () => {
   assert.equal(plan.website, true);
 });
 
-test('Angular sources select the Angular package and the registry consumers', () => {
+test('Angular sources select the Angular package, consumers, and website', () => {
   const plan = selectChecks(['packages/angular/src/ssr.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/angular']);
-  assert.deepEqual(plan.browsers, ['angular']);
+  assert.deepEqual(plan.browsers, ['angular', 'website']);
   assert.deepEqual(plan.consumers, ['angular', 'registry']);
-  assert.equal(plan.website, false);
+  assert.equal(plan.website, true);
 });
 
 test('CI global changes protect products without running browsers', () => {
