@@ -437,4 +437,96 @@ describe('the UI SDK base', () => {
     const css = await readFile(join(cwd, 'src/style.css'), 'utf8');
     expect(css.match(/@layer ui-sdk;/g)).toHaveLength(1);
   });
+  it('sets up a SvelteKit app with $lib paths, server hooks and a provider layout', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-sveltekit-')),
+      out = io();
+
+    roots.push(cwd);
+    await mkdir(join(cwd, 'src/routes'), { recursive: true });
+    await writeFile(
+      join(cwd, 'package.json'),
+      JSON.stringify({
+        name: 'consumer',
+        type: 'module',
+        devDependencies: {
+          '@sveltejs/kit': '2.70.4',
+          svelte: '^5.33.0',
+          vite: '7',
+          tailwindcss: '4.1.0',
+          '@ui-sdk/svelte': '0.1.0-beta.25',
+        },
+      })
+    );
+    await writeFile(join(cwd, 'src/app.css'), '@import "tailwindcss";\n');
+    await writeFile(
+      join(cwd, 'tsconfig.json'),
+      '{"extends":"./.svelte-kit/tsconfig.json"}'
+    );
+    const before = io();
+
+    expect(await runCli(['info', '--cwd', cwd], before)).toBe(1);
+    expect(before.output()).toContain('Run npx svelte-kit sync');
+
+    // svelte-kit sync writes this file when the app installs.
+    await mkdir(join(cwd, '.svelte-kit'));
+    await writeFile(
+      join(cwd, '.svelte-kit/tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          paths: { $lib: ['../src/lib'], '$lib/*': ['../src/lib/*'] },
+        },
+      })
+    );
+
+    expect(await runCli(['info', '--cwd', cwd], out)).toBe(0);
+    expect(JSON.parse(out.output())).toMatchObject({
+      framework: 'sveltekit',
+      base: 'ui-sdk',
+    });
+
+    const installed: string[] = [];
+
+    for (let run = 0; run < 2; run++)
+      expect(
+        await runCli(['init', '--cwd', cwd, '--yes'], {
+          ...io(),
+          runInstall: async (_profile, dependencies) => {
+            installed.push(...dependencies);
+          },
+        })
+      ).toBe(0);
+
+    const read = (path: string) => readFile(join(cwd, path), 'utf8');
+
+    expect(installed).toEqual(
+      expect.arrayContaining(['@ui-theme/core', '@ui-theme/svelte'])
+    );
+    expect(installed.some((name) => name.startsWith('uitheme-web'))).toBe(
+      false
+    );
+    expect(await read('src/hooks.server.ts')).toContain(
+      "import { uiThemeHandle } from '@ui-theme/svelte/sveltekit';"
+    );
+    expect(await read('src/hooks.server.ts')).toContain('uiThemeHandle(');
+    expect(await read('src/routes/+layout.server.ts')).toContain(
+      'readUITheme(cookies'
+    );
+    expect(await read('src/routes/+layout.svelte')).toContain(
+      'provideUITheme(() => ({ ...data.uiTheme, storage: cookieStorage }))'
+    );
+    expect(await read('src/routes/+layout.svelte')).toContain(
+      "import { provideUITheme } from '@ui-theme/svelte';"
+    );
+    expect(await read('src/routes/+layout.svelte')).not.toContain(
+      'svelte-ignore'
+    );
+    expect(await read('src/lib/utils.ts')).toContain('export function cn');
+    expect(JSON.parse(await read('uitheme.json'))).toMatchObject({
+      aliasPrefix: '$lib',
+      componentsDir: 'src/lib/components/ui',
+    });
+    expect((await read('src/app.css')).match(/@layer ui-sdk;/g)).toHaveLength(
+      1
+    );
+  });
 });
