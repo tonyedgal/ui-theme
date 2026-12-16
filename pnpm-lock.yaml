@@ -580,6 +580,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@lucide/solid':
+        specifier: ^1.61.0
+        version: 1.90.0(solid-js@2.0.5)
       '@lucide/svelte':
         specifier: ^1.61.0
         version: 1.90.0(svelte@5.60.2(@typescript-eslint/types@8.72.0))
@@ -589,6 +592,12 @@ importers:
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))
+      '@solidjs/web':
+        specifier: ^2.0.5
+        version: 2.0.5(solid-js@2.0.5)
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.0.0
         version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.72.0))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))
@@ -607,6 +616,9 @@ importers:
       '@ui-sdk/react':
         specifier: 0.1.0-beta.25
         version: 0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ui-sdk/solid':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.25)(solid-js@2.0.5)
       '@ui-sdk/svelte':
         specifier: 0.1.0-beta.25
         version: 0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)(svelte@5.60.2(@typescript-eslint/types@8.72.0))
@@ -619,6 +631,9 @@ importers:
       '@ui-theme/react':
         specifier: workspace:*
         version: link:../react
+      '@ui-theme/solid':
+        specifier: workspace:*
+        version: link:../solid
       '@ui-theme/svelte':
         specifier: workspace:*
         version: link:../svelte
@@ -658,6 +673,9 @@ importers:
       shadcn:
         specifier: 4.23.0
         version: 4.23.0(supports-color@10.2.2)
+      solid-js:
+        specifier: ^2.0.5
+        version: 2.0.5
       svelte:
         specifier: ^5.33.0
         version: 5.60.2(@typescript-eslint/types@8.72.0)
@@ -2096,6 +2114,11 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@lucide/solid@1.90.0':
+    resolution: {integrity: sha512-1Uvqowaec/BK9W/Zvqhc2KYGJZIcfEDSCpb7/G1eh/RkhVEn/qqJvagHic/MB4T8X8sXkp0WWy9B2PmMcEosrg==}
+    peerDependencies:
+      solid-js: ^2.0.0-rc.0
 
   '@lucide/svelte@1.90.0':
     resolution: {integrity: sha512-4qiHgjcqWSkh5EM3B9X1HvR5VJ/ni1f7T0GzMDoHY7hYA6nTwi+rMmT9QfZQCsqgbpriXPpcOYdT/4yWe+AXbA==}
@@ -4559,6 +4582,13 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  '@ui-sdk/solid@0.1.0-beta.25':
+    resolution: {integrity: sha512-i14FCV6qxYTUyC5GJdd32rNYm7ixmPwnq8yM4Ajkt7rc/26/YX0YxuGgqjFc8TGkhoNW55uWp8dUxcVx9nK5jw==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      '@ui-sdk/core': ^0.1.0-beta.25
+      solid-js: ^2.0.0
 
   '@ui-sdk/svelte@0.1.0-beta.25':
     resolution: {integrity: sha512-fqzDbWSZOjIqOz/bEMKee1BI2Ocsa/7/QTmBOdTYgg6EYjtgHvrrqeSBr6abRxOCLTfpk6DLM+X2BE5vGTqBmg==}
@@ -9231,12 +9261,6 @@ packages:
     resolution: {integrity: sha512-FqlEuoTq/zRmA4Lg6aOqyH3lCHbUtCB0bmHCeFniX2GBdDqMJM3FwdvEhlE5Pim1dlt2FfBdVPmUNNiGhhKqpw==}
     engines: {node: '>=20.0.0'}
 
-  seroval-plugins@1.7.2:
-    resolution: {integrity: sha512-ud8kMCGLHmGkW9YtVDluJtqTukSx/4YBqtmPAvAz/HxbIwhwMeZU52imxeyZ1zoAXtqBDiaLwSasbnK9DptrDg==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      seroval: ^1.0
-
   seroval-plugins@1.9.0:
     resolution: {integrity: sha512-ddtf+2TXibqr8vjqbRCgszdiXrP8Zj1J6Xp+oyJHSIAv2ug66FCjBlJfjYYZEs3UUn9J4QuKxlGMpaFS9+YsEg==}
     engines: {node: '>=20'}
@@ -12340,6 +12364,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lucide/solid@1.90.0(solid-js@2.0.5)':
+    dependencies:
+      solid-js: 2.0.5
 
   '@lucide/svelte@1.90.0(svelte@5.60.2(@typescript-eslint/types@8.72.0))':
     dependencies:
@@ -15669,6 +15697,19 @@ snapshots:
 
   '@solidjs/signals@2.0.5': {}
 
+  '@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))':
+    dependencies:
+      '@ampproject/remapping': 2.3.0
+      '@solidjs/compiler': 2.0.4
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      magic-string: 0.30.21
+      merge-anything: 5.1.7
+      solid-js: 2.0.5
+      vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)
+      vitefu: 1.1.4(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))
+    optionalDependencies:
+      '@babel/core': 7.29.7(supports-color@10.2.2)
+
   '@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.0(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@ampproject/remapping': 2.3.0
@@ -15832,7 +15873,7 @@ snapshots:
       '@tanstack/history': 1.162.5
       cookie-es: 3.1.1
       seroval: 1.8.2
-      seroval-plugins: 1.7.2(seroval@1.8.2)
+      seroval-plugins: 1.9.0(seroval@1.8.2)
     optional: true
 
   '@tanstack/store@0.11.2':
@@ -16065,6 +16106,12 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.0
+
+  '@ui-sdk/solid@0.1.0-beta.25(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.25)(solid-js@2.0.5)':
+    dependencies:
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@ui-sdk/core': 0.1.0-beta.25
+      solid-js: 2.0.5
 
   '@ui-sdk/svelte@0.1.0-beta.25(@ui-sdk/core@0.1.0-beta.25)(svelte@5.60.2(@typescript-eslint/types@8.72.0))':
     dependencies:
@@ -22667,11 +22714,6 @@ snapshots:
   serialize-error@2.1.0: {}
 
   serialize-javascript@7.1.4: {}
-
-  seroval-plugins@1.7.2(seroval@1.8.2):
-    dependencies:
-      seroval: 1.8.2
-    optional: true
 
   seroval-plugins@1.9.0(seroval@1.8.2):
     dependencies:
