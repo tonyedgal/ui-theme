@@ -18,10 +18,15 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // One item per control, base and framework pair, Tailwind major and language.
 const itemCount = controls.length * baseVariants().length * 2 * 2;
+
+const { version: coreVersion } = JSON.parse(
+  readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')
+);
 
 test('Vue JavaScript variants preserve public prop declarations and typed emits', async () => {
   const js = await javascriptSource(
@@ -82,7 +87,12 @@ test(`builds all ${itemCount} variants reproducibly from sources with only selec
       await writeFile(
         join(dir, 'metadata.json'),
         JSON.stringify({
-          dependencies: [dep, 'tailwind-merge@{{tailwindMergeVersion}}'],
+          dependencies: [
+            '@ui-theme/core@{{uiThemeVersion}}',
+            '@ui-theme/react@{{uiThemeVersion}}',
+            dep,
+            'tailwind-merge@{{tailwindMergeVersion}}',
+          ],
           compatibleDependencies: {
             'tailwind-merge': '>=2.0.0 <4.0.0',
             'not-installed': '^1.0.0',
@@ -175,7 +185,8 @@ test(`builds all ${itemCount} variants reproducibly from sources with only selec
         [
           findBase(base)?.frameworks.react?.packages[0],
           'tailwind-merge',
-          'uitheme-web@^2.0.0',
+          `@ui-theme/core@^${coreVersion}`,
+          `@ui-theme/react@^${coreVersion}`,
         ].toSorted(),
         style
       );

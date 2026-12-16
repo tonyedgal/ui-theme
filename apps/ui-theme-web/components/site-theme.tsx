@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { NextUIThemeProvider } from 'uitheme-web/next';
-import { ThemeAnimationType } from 'uitheme-web/react';
+import { NextUIThemeProvider } from '@ui-theme/react/next';
+import { ThemeAnimationType } from '@ui-theme/react';
 import { IconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/icon-theme-toggle';
 import { ColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/color-theme-selector';
 

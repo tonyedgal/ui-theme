@@ -1,6 +1,6 @@
 import '../app/global.css';
 import { createApp } from 'vue';
-import { createUITheme } from 'uitheme-web/vue';
+import { createUITheme } from '@ui-theme/vue';
 import {
   readPreviewTheme,
   type PreviewMessage,

@@ -23,8 +23,8 @@ import {
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
-import { useNextUITheme } from 'uitheme-web/next';
-import { ThemeAnimationType } from 'uitheme-web/react';
+import { useNextUITheme } from '@ui-theme/react/next';
+import { ThemeAnimationType } from '@ui-theme/react';
 import {
   readPreviewMessage,
   vuePreviewUrl,
