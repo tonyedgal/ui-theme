@@ -74,6 +74,13 @@ Describe Vue integration requirements.
 
 </RegistryVue>
 
+<RegistrySvelte>
+
+- Use `@ui-theme/svelte` for the runtime. Import the control from its installed local file. The runtime does not export styled controls.
+- Call `provideUITheme` in the root component. In SvelteKit, call it in the root `+layout.svelte` with the options from `readUITheme`, and add `uiThemeHandle` to `src/hooks.server.ts`. Follow the SvelteKit guide.
+
+</RegistrySvelte>
+
 Describe this section for the component.
 
 <RegistryAgentCopy />

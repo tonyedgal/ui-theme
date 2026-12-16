@@ -8,9 +8,10 @@ The `uitheme-cli` package provides the `uitheme` command. Run it with your packa
 runner. Use Node.js 22.18 or later and an existing app with Tailwind CSS 3.4 or 4.
 See [Installation](/docs/installation) for runtime and provider setup.
 
-The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue, and
-Nuxt 4. Registry controls import `@ui-theme/react` or `@ui-theme/vue`. `init`
-and `add` install `@ui-theme/core` and the package for your framework.
+The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue,
+Nuxt 4, Vite Svelte, and SvelteKit 2. Registry controls import
+`@ui-theme/react`, `@ui-theme/vue`, or `@ui-theme/svelte`. `init` and `add`
+install `@ui-theme/core` and the package for your framework.
 
 ## info
 
@@ -54,7 +55,7 @@ depends on `@base-ui/react`, and UI SDK when the app depends on
 `@ui-sdk/react`. If the app has more than one of these or none, the shadcn style
 in `components.json` decides: `base-*` styles select Base UI, `ui-sdk-*` styles
 select UI SDK, and other styles select Radix. Otherwise, the CLI uses Base UI. Set `--base` to choose another
-base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`.
+base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`. Svelte uses UI SDK.
 Interactive runs can ask for a framework or component base when a choice is needed.
 For unattended runs, provide explicit choices and `--yes`.
 
@@ -248,8 +249,8 @@ compatible component configuration, then automatic detection.
 | Option                              | Values and behavior                                                                                                                            |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--cwd <app>`                       | Select an existing app. Defaults to the current directory. The `-c` alias is available only for `migrate`.                                     |
-| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, or `nuxt`. Select a supported framework installed in the app.                                    |
-| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue.                                                                         |
+| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, `nuxt`, `vite-svelte`, or `sveltekit`. Select a supported framework installed in the app.        |
+| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue; `ui-sdk` for Svelte.                                                    |
 | `--language <name>`                 | `ts` or `js`. Select the language of the installed component source.                                                                           |
 | `--tailwind <major>`                | `3` or `4`. Match the Tailwind major already installed in the app.                                                                             |
 | `--package-manager <name>`          | `npm`, `pnpm`, `yarn`, or `bun`. Select the package manager for dependency installation.                                                       |

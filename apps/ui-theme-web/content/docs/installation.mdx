@@ -1,18 +1,18 @@
 ---
 title: Installation
-metaTitle: Install dark mode and themes for React and Vue
+metaTitle: Install dark mode and themes for React, Vue, and Svelte
 description: Install the UI-Theme packages, then add theme controls with the UI-Theme CLI or the shadcn registry.
 ---
 
 ## Choose an install path
 
 Each path uses `@ui-theme/core` and the package for your framework:
-`@ui-theme/react` or `@ui-theme/vue`. Pick one path.
+`@ui-theme/react`, `@ui-theme/vue`, or `@ui-theme/svelte`. Pick one path.
 
 | Path                                  | Use it when                                                                      |
 | ------------------------------------- | -------------------------------------------------------------------------------- |
 | Runtime only                          | You build your own controls with the hooks. Any CSS works, Tailwind is optional. |
-| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React or Vue, with Tailwind 3.4 or 4.                 |
+| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React, Vue, or Svelte, with Tailwind 3.4 or 4.        |
 | [shadcn](#install-with-shadcn)        | Your React app already uses shadcn with Tailwind 4.                              |
 
 For the runtime only, install the packages and add the provider for your
@@ -24,6 +24,9 @@ npm install @ui-theme/core @ui-theme/react
 
 # Vue or Nuxt
 npm install @ui-theme/core @ui-theme/vue
+
+# Svelte or SvelteKit
+npm install @ui-theme/core @ui-theme/svelte
 ```
 
 The runtime changes theme classes and CSS variables. Supply your own styles.
@@ -133,6 +136,33 @@ The module configures the Vue plugin, server bootstrap, and cookie persistence.
 Use `useUITheme()` or import it from `@ui-theme/vue`.
 Automatic setup supports Nuxt 4. The CLI rejects Nuxt 3 before changing files.
 
+## Svelte 5
+
+[Follow the Svelte guide](/docs/guides/svelte).
+
+```svelte title="src/App.svelte"
+<script lang="ts">
+  import { provideUITheme } from '@ui-theme/svelte';
+
+  provideUITheme({
+    defaultTheme: 'system',
+    colorThemes: ['default', 'caffeine'],
+  });
+</script>
+```
+
+Call `provideUITheme()` in the root component. Call `useUITheme()` from `@ui-theme/svelte` in a child component.
+Add the `themeScript()` Vite plugin from `@ui-theme/core/vite` to set the classes before the first paint.
+
+## SvelteKit
+
+[Follow the SvelteKit guide](/docs/guides/sveltekit).
+
+Add `uiThemeHandle()` from `@ui-theme/svelte/sveltekit` to `src/hooks.server.ts`.
+Return `readUITheme(cookies)` from the root `+layout.server.ts`.
+Pass that value and `cookieStorage` to `provideUITheme()` in the root `+layout.svelte`.
+The server then renders the saved theme from cookies.
+
 ## Tailwind and palettes
 
 Use the dark variant for the `.dark` class in your Tailwind configuration.
@@ -191,7 +221,7 @@ controls with `useUITheme()`.
 
 Use the [component catalog](/docs/components) to choose a control. The CLI copies
 editable source into your app. Set up the runtime, provider, and Tailwind first.
-React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK.
+React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK. Svelte supports UI SDK.
 Each installed component uses one base. It does not switch bases at runtime.
 
 ```sh

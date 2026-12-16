@@ -7,6 +7,8 @@
     "tanstack-start",
     "vue",
     "nuxt",
+    "svelte",
+    "sveltekit",
     "expo",
     "nativewind",
     "uniwind",

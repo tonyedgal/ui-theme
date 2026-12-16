@@ -1,0 +1,92 @@
+---
+title: Svelte
+metaTitle: Svelte 5 dark mode and themes
+description: Add shared theme state and dark mode to a Svelte 5 application. Use UI SDK controls.
+---
+
+## Install
+
+`@ui-theme/svelte` supports Svelte 5.33 and later.
+
+```sh
+npm install @ui-theme/core @ui-theme/svelte
+```
+
+## Import formats
+
+`@ui-theme/svelte` and `@ui-theme/svelte/sveltekit` are ES module only, because Svelte 5 and SvelteKit are ES module only. Each entry ships its own types.
+
+## Provide the theme
+
+Call `provideUITheme` in the root component. Svelte keeps the theme in the component context, so every component below the root can read it.
+
+```svelte title="src/App.svelte"
+<script lang="ts">
+  import { provideUITheme } from '@ui-theme/svelte';
+  import Page from './Page.svelte';
+
+  provideUITheme({
+    defaultTheme: 'system',
+    colorThemes: ['default', 'caffeine'],
+  });
+</script>
+
+<Page />
+```
+
+Call `provideUITheme` once, while the component initializes. It starts the theme when the component mounts and stops it when the component unmounts. To build the options from component props, pass a function, such as `provideUITheme(() => ({ defaultTheme }))`. Svelte then reads the props lazily and does not warn. Import your stylesheet from the app entry. Define styles for the registered palette keys and the light and dark appearances.
+
+## Use the theme
+
+```svelte
+<script lang="ts">
+  import { useUITheme } from '@ui-theme/svelte';
+
+  const theme = useUITheme();
+</script>
+
+<button onclick={(event) => theme.switchTheme('dark', event)}>
+  Use dark mode
+</button>
+<p>{theme.resolvedTheme}</p>
+```
+
+Call `useUITheme` while the component initializes. Read `theme.theme`, `theme.resolvedTheme`, `theme.colorTheme` and `theme.mounted` directly in the markup or in `$derived`. These values are reactive. Do not destructure them, because a destructured value does not update.
+
+Pass the click event to use the button as the transition origin. Use `setTheme` for an immediate change. To give a control its own transition settings, pass a function to `useUITheme`. The function keeps component props reactive:
+
+```ts
+const theme = useUITheme(() => ({ animationType, duration }));
+```
+
+[Theme transitions](/docs/transitions) lists the animation types and options.
+
+Do not name the result `state`. Svelte then reads `$state(...)` in the same component as a store, and the component fails.
+
+## Prevent the flash on load
+
+The theme starts when the root component mounts. Before that, the page shows the default appearance. Add the `themeScript()` Vite plugin to set the classes before the first paint:
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { themeScript } from '@ui-theme/core/vite';
+
+export default defineConfig({
+  plugins: [svelte(), themeScript({ colorThemes: ['default', 'caffeine'] })],
+});
+```
+
+Pass the same options to `themeScript()` and to `provideUITheme`. [Script options](/docs/guides/spa-build-tools#script-options) lists them. For SvelteKit, use the [SvelteKit guide](/docs/guides/sveltekit) instead.
+
+## Add editable controls
+
+The Svelte registry offers UI SDK. Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), then preview the CLI changes.
+
+```sh
+npx uitheme-cli init --dry-run
+npx uitheme-cli init
+npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+```
+
+`init` adds `provideUITheme` to `src/App.svelte`. If the app has no `src/App.svelte`, `init` prints the step instead.
