@@ -58,6 +58,9 @@ jobs:
       - name: Independent Vue and Nuxt release consumer
         run: node scripts/check-vue-release-consumer.mjs
 
+      - name: Independent Svelte and SvelteKit release consumer
+        run: node scripts/check-svelte-release-consumer.mjs
+
       - name: Independent emitted registry consumers
         run: node scripts/check-registry-release-consumers.mjs
 
@@ -72,6 +75,9 @@ jobs:
 
       - name: Vue and Nuxt browser matrix
         run: pnpm --filter @ui-theme/vue test:browser
+
+      - name: Svelte and SvelteKit browser matrix
+        run: pnpm --filter @ui-theme/svelte test:browser
 
       - name: Registry browser matrix
         run: pnpm --filter @ui-theme/registry test:browser
@@ -88,10 +94,12 @@ jobs:
           path: |
             packages/react/test-results
             packages/vue/tests/vue-browser/test-results
+            packages/svelte/tests/svelte-browser/test-results
             packages/ui-theme-registry/test-results
             apps/ui-theme-web/test-results
             test-results/release-consumers-native
             test-results/release-consumers-vue
+            test-results/release-consumers-svelte
             test-results/release-consumers-registry
             test-results/registry-shadcn
             test-results/registry-minimum-dependencies
