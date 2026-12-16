@@ -1,7 +1,7 @@
 ---
 title: Introduction
-metaTitle: Theming library for React, Vue, Svelte, Solid, and React Native
-description: UI-Theme adds dark mode, color themes, and view transitions to React, Vue, Svelte, Solid, Next.js, TanStack Start, Nuxt 4, and SvelteKit.
+metaTitle: Theming library for React, Vue, Svelte, Solid, Angular, and React Native
+description: UI-Theme adds dark mode, color themes, and view transitions to React, Vue, Svelte, Solid, Angular, Next.js, TanStack Start, Nuxt 4, and SvelteKit.
 ---
 
 Install `@ui-theme/core` and the package for your framework.
@@ -12,28 +12,30 @@ Styled controls are source files that you install separately with the UI-Theme C
 npm install @ui-theme/core @ui-theme/react
 ```
 
-| Environment                      | Package            | Import                        |
-| -------------------------------- | ------------------ | ----------------------------- |
-| Framework-neutral browser engine | `@ui-theme/core`   | `@ui-theme/core`              |
-| Vite plugin                      | `@ui-theme/core`   | `@ui-theme/core/vite`         |
-| React                            | `@ui-theme/react`  | `@ui-theme/react`             |
-| Next.js client provider          | `@ui-theme/react`  | `@ui-theme/react/next`        |
-| Next.js server bootstrap         | `@ui-theme/react`  | `@ui-theme/react/next/server` |
-| TanStack Start server helpers    | `@ui-theme/react`  | `@ui-theme/react/tanstack`    |
-| Vue 3                            | `@ui-theme/vue`    | `@ui-theme/vue`               |
-| Vue server bootstrap             | `@ui-theme/vue`    | `@ui-theme/vue/bootstrap`     |
-| Nuxt 4 module                    | `@ui-theme/vue`    | `@ui-theme/vue/nuxt`          |
-| Svelte 5                         | `@ui-theme/svelte` | `@ui-theme/svelte`            |
-| SvelteKit server helpers         | `@ui-theme/svelte` | `@ui-theme/svelte/sveltekit`  |
-| Solid 2                          | `@ui-theme/solid`  | `@ui-theme/solid`             |
+| Environment                      | Package             | Import                        |
+| -------------------------------- | ------------------- | ----------------------------- |
+| Framework-neutral browser engine | `@ui-theme/core`    | `@ui-theme/core`              |
+| Vite plugin                      | `@ui-theme/core`    | `@ui-theme/core/vite`         |
+| React                            | `@ui-theme/react`   | `@ui-theme/react`             |
+| Next.js client provider          | `@ui-theme/react`   | `@ui-theme/react/next`        |
+| Next.js server bootstrap         | `@ui-theme/react`   | `@ui-theme/react/next/server` |
+| TanStack Start server helpers    | `@ui-theme/react`   | `@ui-theme/react/tanstack`    |
+| Vue 3                            | `@ui-theme/vue`     | `@ui-theme/vue`               |
+| Vue server bootstrap             | `@ui-theme/vue`     | `@ui-theme/vue/bootstrap`     |
+| Nuxt 4 module                    | `@ui-theme/vue`     | `@ui-theme/vue/nuxt`          |
+| Svelte 5                         | `@ui-theme/svelte`  | `@ui-theme/svelte`            |
+| SvelteKit server helpers         | `@ui-theme/svelte`  | `@ui-theme/svelte/sveltekit`  |
+| Solid 2                          | `@ui-theme/solid`   | `@ui-theme/solid`             |
+| Angular 21 and 22                | `@ui-theme/angular` | `@ui-theme/angular`           |
+| Angular server rendering helpers | `@ui-theme/angular` | `@ui-theme/angular/ssr`       |
 
 The packages do not depend on UI primitives. Each framework package has
 `@ui-theme/core` and its framework as peer dependencies.
 
 Already on `uitheme-web`? It keeps working with the same imports. See
 [From uitheme-web](/docs/migration#from-uitheme-web) to move to the new packages.
-`uitheme-web` has no Svelte or Solid entry point. Svelte and Solid apps use
-`@ui-theme/svelte` and `@ui-theme/solid`.
+`uitheme-web` has no Svelte, Solid, or Angular entry point. Apps on those
+frameworks use `@ui-theme/svelte`, `@ui-theme/solid`, or `@ui-theme/angular`.
 
 <Cards>
   <Card
@@ -44,7 +46,7 @@ Already on `uitheme-web`? It keeps working with the same imports. See
   <Card
     title="Install controls"
     href="/docs/components"
-    description="Preview Base UI, Radix, or UI SDK. Get Vue source with Reka or UI SDK, and Svelte or Solid source with UI SDK."
+    description="Preview Base UI, Radix, or UI SDK. Get Vue source with Reka or UI SDK, and Svelte, Solid, or Angular source with UI SDK."
   />
   <Card
     title="Migrate from v1"
