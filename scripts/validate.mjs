@@ -59,6 +59,7 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
     for (const name of [
       '@ui-theme/core',
       '@ui-theme/react',
+      '@ui-theme/solid',
       '@ui-theme/svelte',
       '@ui-theme/vue',
       'uitheme-cli',
