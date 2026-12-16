@@ -9,7 +9,7 @@ description: Add dark mode, theme state, and theme controls to a client-rendered
 Install the runtime in your existing React app. Keep your current styling system.
 
 ```sh
-npm install uitheme-web@latest
+npm install @ui-theme/core @ui-theme/react
 ```
 
 ## Add the provider
@@ -17,7 +17,7 @@ npm install uitheme-web@latest
 Wrap the part of your app that needs theme state. Register every palette key that your CSS defines.
 
 ```tsx
-import { UIThemeProvider } from 'uitheme-web/react';
+import { UIThemeProvider } from '@ui-theme/react';
 
 export function App() {
   return (
@@ -53,7 +53,7 @@ export function App() {
 Call the hook inside the provider. Pass the clicked element to anchor an animated transition.
 
 ```tsx
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 
 export function DarkModeButton() {
   const { switchTheme } = useUITheme();

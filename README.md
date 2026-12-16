@@ -3,8 +3,8 @@
 https://github.com/user-attachments/assets/2819cf70-c474-478e-b821-6b26457c8d4a
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/uitheme-web">
-    <img alt="npm" src="https://img.shields.io/npm/v/uitheme-web/latest"/>
+  <a href="https://www.npmjs.com/package/@ui-theme/core">
+    <img alt="npm" src="https://img.shields.io/npm/v/@ui-theme/core/latest"/>
   </a>
   <a href="https://github.com/tonyedgal/ui-theme/stargazers">
     <img src="https://badgen.net/github/stars/tonyedgal/ui-theme" alt="GitHub Stars"/>
@@ -34,14 +34,16 @@ React Native are ready now, and more are coming.
 
 ## Get started
 
-Pick the path that suits your app. They all run on the same `uitheme-web`
-runtime.
+Pick the path that suits your app. They all run on `@ui-theme/core` and the
+package for your framework.
 
 **Just the runtime.** Bring your own buttons, and use the hooks:
 
 ```sh
-npm install uitheme-web
+npm install @ui-theme/core @ui-theme/react
 ```
+
+For Vue or Nuxt, install `@ui-theme/vue` instead of `@ui-theme/react`.
 
 **Ready-made controls.** The CLI sets everything up and copies the controls into
 your codebase:
@@ -72,11 +74,14 @@ to add the provider for each framework.
 
 ## Packages
 
-| Package                                  | Purpose                                        |
-| ---------------------------------------- | ---------------------------------------------- |
-| [`uitheme-web`](./packages/ui-theme)     | Themes and transitions for the web             |
-| [`uitheme-cli`](./packages/ui-theme-cli) | Adds ready-made controls to your app           |
-| [`uitheme-rn`](./packages/ui-theme-rn)   | Themes and screen transitions for React Native |
+| Package                                  | Purpose                                           |
+| ---------------------------------------- | ------------------------------------------------- |
+| [`@ui-theme/core`](./packages/core)      | Theme state, storage, and transitions for the web |
+| [`@ui-theme/react`](./packages/react)    | React, Next.js, and TanStack Start bindings       |
+| [`@ui-theme/vue`](./packages/vue)        | Vue and Nuxt bindings                             |
+| [`uitheme-cli`](./packages/ui-theme-cli) | Adds ready-made controls to your app              |
+| [`uitheme-rn`](./packages/ui-theme-rn)   | Themes and screen transitions for React Native    |
+| [`uitheme-web`](./packages/ui-theme)     | The earlier single package, with the same imports |
 
 ## Contributing
 

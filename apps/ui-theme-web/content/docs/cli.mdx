@@ -9,8 +9,8 @@ runner. Use Node.js 22.18 or later and an existing app with Tailwind CSS 3.4 or 
 See [Installation](/docs/installation) for runtime and provider setup.
 
 The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue, and
-Nuxt 4. Registry controls require `uitheme-web` 2.x. Install the current runtime
-with `npm install uitheme-web@latest`.
+Nuxt 4. Registry controls import `@ui-theme/react` or `@ui-theme/vue`. `init`
+and `add` install `@ui-theme/core` and the package for your framework.
 
 ## info
 
@@ -135,8 +135,9 @@ If the app has no `uitheme.json`, `add` asks whether to run `init` first. Withou
 a terminal, `add` stops and tells you to run `uitheme init`.
 
 If your app uses another theme library, run `add` with `--no-runtime`. The CLI
-copies the controls without `init`, without `uitheme-web`, and without
-`uitheme.json`. The controls still import `uitheme-web`. Replace those imports
+copies the controls without `init`, without the `@ui-theme` packages, and without
+`uitheme.json`. The controls still import `@ui-theme/react` or `@ui-theme/vue`.
+Replace those imports
 with your library's hook, as
 [Use with another theme library](/docs/guides/other-theme-library) shows.
 
@@ -145,7 +146,7 @@ npx uitheme-cli add theme-toggle --no-runtime
 ```
 
 To keep `uitheme.json` out of your app, run `init` and `add` with `--no-config`.
-The CLI still installs `uitheme-web` and the provider. Without `uitheme.json`,
+The CLI still installs the `@ui-theme` packages and the provider. Without `uitheme.json`,
 `add` does not ask for `init`, and `diff` cannot compare your files with the
 registry. The CLI detects your project settings on each run.
 
@@ -160,6 +161,17 @@ is compatible with the controls. Otherwise, the plan shows an update, for exampl
 can change other imports from that package in your app. Review the plan before
 you confirm it. An older `uitheme-web` major is not updated; run
 [`migrate`](#migrate) first.
+
+The registry items list the runtime packages that the controls import, for
+example `@ui-theme/core` and `@ui-theme/react`. The CLI installs them like the
+other dependencies.
+
+If the app uses `uitheme-web`, `init` and `add` change nothing. They print the
+command that moves the app to the `@ui-theme` packages, and exit with `2`. Run
+[`migrate packages`](#migrate-packages), then run the command again. An older
+registry revision, selected with `--revision`, installs `uitheme-web`. The CLI
+refuses such a revision in an app that uses the `@ui-theme` packages, because a
+provider and a control from different packages do not share the theme state.
 
 If dependency installation fails, the CLI restores the touched source files,
 package manifests, and lockfiles.
@@ -180,8 +192,9 @@ JSON output contains the installation plan rather than the text diff.
 
 ## migrate
 
-Preview supported legacy imports and dependency declarations before moving to v2.
-Migration previews changes by default. Add `--yes` to apply a safe plan.
+Move an app from UI-Theme 1 to `uitheme-web` 2. Preview supported legacy
+imports and dependency declarations first. Migration previews changes by default.
+Add `--yes` to apply a safe plan. Then run [`migrate packages`](#migrate-packages).
 
 ```sh
 npx uitheme-cli migrate
@@ -205,6 +218,24 @@ do not apply.
 | `--yes`, `-y`             | Apply a safe migration plan. Without this flag, migration stays in preview mode. |
 | `--json`                  | Print a structured migration report. This does not authorize writes.             |
 | `--help`, `-h`            | Show migration help.                                                             |
+
+### migrate packages
+
+Move an app from `uitheme-web` to the `@ui-theme` packages. The command changes
+each `uitheme-web` import to the matching `@ui-theme` entry point, for example
+`uitheme-web/next` to `@ui-theme/react/next`. It adds `@ui-theme/core` and the
+package for the framework that the imports use. It removes `uitheme-web` from
+`package.json` only when no file imports it anymore. Otherwise it lists the files
+that still import `uitheme-web` and exits with `2`.
+
+```sh
+npx uitheme-cli migrate packages
+npx uitheme-cli migrate packages apps/web --yes
+```
+
+The command previews changes by default and writes them with `--yes`. A second
+run reports that nothing is left to migrate. It does not run the package manager:
+install the new packages after it writes the changes.
 
 ## Project options
 
@@ -238,7 +269,7 @@ compatible component configuration, then automatic detection.
 | `--yes`, `-y`            | Apply an `init` or `add` plan without questions. Files that differ from the uitheme version are kept.                                                        |
 | `--overwrite`            | Replace files that differ from the uitheme version, without a question.                                                                                      |
 | `--json`                 | Print structured output for `list` or a plan for `init`, `add`, and `diff`. `info` always prints JSON. This flag does not enable preview mode.               |
-| `--no-runtime`           | Copy controls with `add` without running `init`, installing `uitheme-web`, or writing `uitheme.json`.                                                        |
+| `--no-runtime`           | Copy controls with `add` without running `init`, installing the `@ui-theme` packages, or writing `uitheme.json`.                                             |
 | `--no-config`            | Run `init` or `add` without writing `uitheme.json`.                                                                                                          |
 | `--existing <choice>`    | `convert`, `alongside`, or `manual`. Choose what `init` does with an existing theme setup. See [Existing theme setup](/docs/migration/existing-theme-setup). |
 | `--help`, `-h`           | Show help without running the selected command.                                                                                                              |
@@ -251,20 +282,20 @@ npx uitheme-cli add theme-toggle --json --dry-run
 
 ## Environment variables
 
-| Variable               | Behavior                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `UITHEME_REGISTRY_URL` | Use another registry for every command. `--registry` wins when you set both.                                    |
-| `UITHEME_WEB_VERSION`  | Install `uitheme-web` from a dist-tag, a version, or a packed `.tgz` file. The default is `uitheme-web@latest`. |
+| Variable               | Behavior                                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UITHEME_REGISTRY_URL` | Use another registry for every command. `--registry` wins when you set both.                                                                                         |
+| `UITHEME_PACKAGES`     | Install runtime packages from a dist-tag, a version, or a packed `.tgz` file. Use a comma-separated list of `name@value` entries for `@ui-theme/*` or `uitheme-web`. |
 
 The CLI prints the registry URL and the runtime when you change them.
 
 ```sh
-UITHEME_WEB_VERSION=next npx uitheme-cli init
+UITHEME_PACKAGES=@ui-theme/core@next,@ui-theme/react@next npx uitheme-cli init
 UITHEME_REGISTRY_URL=http://127.0.0.1:4000/r npx uitheme-cli add theme-toggle
 ```
 
-The CLI always installs the `UITHEME_WEB_VERSION` value, even when the app
-already has `uitheme-web`. A `.tgz` path records a `file:` path in
+The CLI always installs the `UITHEME_PACKAGES` values, even when the app
+already has the packages. A `.tgz` path records a `file:` path in
 `package.json`. Use it only for local tests, and keep the variable set for
 later commands in that app.
 
