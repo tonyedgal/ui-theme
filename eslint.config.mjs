@@ -30,6 +30,7 @@ export default defineConfig([
     '**/.nuxt/**',
     '**/.svelte-kit/**',
     'apps/ui-theme-web/public/vue-preview/**',
+    'apps/ui-theme-web/public/svelte-preview/**',
     '**/expo-env.d.ts',
     '**/.source/**',
     '**/.output/**',

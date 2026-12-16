@@ -3,9 +3,9 @@ import {
   type BaseDefinition,
   type RegistryFramework,
 } from '../../../packages/ui-theme-cli/src/bases';
-import { vuePreviewNote } from './vue-preview-protocol';
+import { framePreviewNote } from './preview-protocol';
 
-export interface FrameworkDocs {
+interface FrameworkSyntax {
   label: string;
   // the mdx wrapper, such as <RegistryVue>, that shows content for this framework.
   tag: string;
@@ -19,12 +19,19 @@ export interface FrameworkDocs {
   indent: string;
   usage: (
     control: { name: string; exportName: string },
-    props: string
+    setup: { animation: boolean; colorThemes?: readonly string[] }
   ) => string;
-  // frame previews render in an isolated iframe instead of the site react tree.
-  preview: 'live' | 'frame';
-  previewNote?: string;
 }
+
+// frame previews render the app built from preview-<previewApp> in an iframe.
+type PreviewMode =
+  | { preview: 'live'; previewNote?: undefined }
+  | { preview: 'frame'; previewApp: string; previewNote: string };
+
+export type FrameworkDocs = FrameworkSyntax & PreviewMode;
+
+const list = (values: readonly string[]) =>
+  `[${values.map((value) => `'${value}'`).join(', ')}]`;
 
 const kebab = (name: string) =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -46,8 +53,8 @@ export const frameworkDocs: Record<
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
     indent: '      ',
-    usage: (control, props) =>
-      `'use client';\n\nimport { UIThemeProvider } from '@ui-theme/react';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${props}>\n      <${control.exportName} />\n    </UIThemeProvider>\n  );\n}`,
+    usage: (control, setup) =>
+      `'use client';\n\nimport { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/react';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${setup.colorThemes ? ` colorThemes={${list(setup.colorThemes)}}` : ''}>\n      <${control.exportName} />\n    </UIThemeProvider>\n  );\n}`,
     preview: 'live',
   },
   vue: {
@@ -61,12 +68,29 @@ export const frameworkDocs: Record<
     attribute: (name, value) => `${kebab(name)}="${value}"`,
     binding: (name, expression) => `:${kebab(name)}="${expression}"`,
     indent: '    ',
-    usage: (control, props) =>
-      `<script setup lang="ts">\nimport { UIThemeProvider } from '@ui-theme/vue';\nimport ${control.exportName} from '@/components/ui/${control.name}.vue';\n</script>\n\n<template>\n  <UIThemeProvider${props}>\n    <${control.exportName} />\n  </UIThemeProvider>\n</template>`,
+    usage: (control, setup) =>
+      `<script setup lang="ts">\nimport { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/vue';\nimport ${control.exportName} from '@/components/ui/${control.name}.vue';\n</script>\n\n<template>\n  <UIThemeProvider${setup.colorThemes ? ` :color-themes="${list(setup.colorThemes)}"` : ''}>\n    <${control.exportName} />\n  </UIThemeProvider>\n</template>`,
     preview: 'frame',
-    previewNote: vuePreviewNote,
+    previewApp: 'vue',
+    previewNote: framePreviewNote,
   },
-  svelte: undefined,
+  svelte: {
+    label: frameworkLabels.svelte,
+    tag: 'Svelte',
+    title: (base) => `${frameworkLabels.svelte} / ${base.shortName}`,
+    codeLanguage: () => 'svelte',
+    exampleFile: () => 'Example.svelte',
+    classProp: 'class',
+    openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    attribute: (name, value) => `${name}="${value}"`,
+    binding: (name, expression) => `${name}={${expression}}`,
+    indent: '',
+    usage: (control, setup) =>
+      `<script lang="ts">\n  import { provideUITheme${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/svelte';\n  import ${control.exportName} from '$lib/components/ui/${control.name}.svelte';\n\n  provideUITheme(${setup.colorThemes ? `{ colorThemes: ${list(setup.colorThemes)} }` : ''});\n</script>\n\n<${control.exportName} />`,
+    preview: 'frame',
+    previewApp: 'svelte',
+    previewNote: framePreviewNote,
+  },
 };
 
 export function frameworkFor(framework: RegistryFramework): FrameworkDocs {
