@@ -37,6 +37,12 @@ const registryFrameworkDefinitions = [
     languages: ['ts', 'js'],
     runtime: '@ui-theme/svelte',
   },
+  {
+    id: 'solid',
+    label: 'Solid',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/solid',
+  },
 ] as const satisfies readonly RegistryFrameworkDefinition[];
 
 export type RegistryFramework =
@@ -95,6 +101,7 @@ const appFrameworkDefinitions = [
     package: '@sveltejs/kit',
     alias: { prefix: '$lib', directory: 'src/lib' },
   },
+  { id: 'vite-solid', registry: 'solid', package: 'vite', vite: 'solid-js' },
 ] as const satisfies readonly AppFrameworkDefinition[];
 
 export type Framework = (typeof appFrameworkDefinitions)[number]['id'];
@@ -257,6 +264,16 @@ const builtInBases = [
           package: 'svelte',
           range: '>=5.33',
           note: 'Upgrade Svelte to 5.33 or later.',
+        },
+        css: { layer: 'ui-sdk' },
+      },
+      solid: {
+        templates: 'solid/ui-sdk',
+        packages: ['@ui-sdk/solid'],
+        requires: {
+          package: 'solid-js',
+          range: '>=2',
+          note: 'Upgrade Solid to 2.0 or later.',
         },
         css: { layer: 'ui-sdk' },
       },

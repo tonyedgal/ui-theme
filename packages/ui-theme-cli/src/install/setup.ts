@@ -931,6 +931,68 @@ async function svelteProvider(
   files.push(await planFile(profile, entry.path, content));
 }
 
+// wrap the element that render() from @solidjs/web mounts in the provider.
+async function solidProvider(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const entry = await firstFile(
+    ['src/index.tsx', 'src/index.jsx', 'src/main.tsx', 'src/main.jsx'].map(
+      (path) => join(profile.cwd, path)
+    )
+  );
+
+  if (!entry) {
+    manual.push(
+      'Wrap the app in <UIThemeProvider> from @ui-theme/solid in the render() call of the Solid entry.'
+    );
+
+    return;
+  }
+
+  if (
+    /<UIThemeProvider\b/.test(entry.content) &&
+    /from\s*['"]@ui-theme\/solid['"]/.test(entry.content)
+  )
+    return;
+  const file = sourceFile(profile.cwd, entry.path, entry.content);
+  const elements: t.Node[] = [];
+  walk(file, (node) => {
+    if (
+      !isCall(node) ||
+      node.callee.type !== 'Identifier' ||
+      node.callee.name !== 'render'
+    )
+      return;
+
+    const [view] = node.arguments;
+
+    if (view?.type !== 'ArrowFunctionExpression') return;
+
+    let body: t.Node = view.body;
+
+    while (body.type === 'ParenthesizedExpression') body = body.expression;
+
+    if (body.type === 'JSXElement' || body.type === 'JSXFragment')
+      elements.push(body);
+  });
+
+  if (elements.length !== 1) {
+    manual.push(
+      `Wrap the app in <UIThemeProvider> from @ui-theme/solid in ${displayPath(profile.cwd, entry.path)}. The entry has no single render(() => <App />) call.`
+    );
+
+    return;
+  }
+
+  const [element] = elements;
+  const start = element!.start!;
+  const end = element!.end!;
+  const content = `import { UIThemeProvider } from '@ui-theme/solid';\n${entry.content.slice(0, start)}<UIThemeProvider defaultTheme="system" defaultColorTheme="default" colorThemes={['default']}>${entry.content.slice(start, end)}</UIThemeProvider>${entry.content.slice(end)}`;
+  files.push(await planFile(profile, entry.path, content));
+}
+
 async function svelteKitSetup(
   profile: ProjectProfile,
   files: PlannedFile[],
@@ -1080,6 +1142,8 @@ export async function planInit(
       await svelteProvider(profile, files, manualSteps);
     else if (profile.framework === 'sveltekit')
       await svelteKitSetup(profile, files, manualSteps);
+    else if (profile.framework === 'vite-solid')
+      await solidProvider(profile, files, manualSteps);
     else if (choice === 'alongside') {
       const separate = await separateProvider(profile);
       files.push(separate);
