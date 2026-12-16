@@ -20,16 +20,26 @@ test('native changes do not select browser suites', () => {
   assert.deepEqual(plan.browsers, []);
 });
 
-test('shared core changes protect both bindings and the website', () => {
+test('shared core changes protect every binding and the website', () => {
   const plan = selectChecks(['packages/core/src/animations.ts']);
   assert.deepEqual(plan.packages, [
     '@ui-theme/core',
     '@ui-theme/react',
+    '@ui-theme/svelte',
     '@ui-theme/vue',
     'uitheme-web',
   ]);
-  assert.deepEqual(plan.browsers, ['react', 'vue', 'website']);
+  assert.deepEqual(plan.browsers, ['react', 'svelte', 'vue', 'website']);
+  assert.deepEqual(plan.consumers, ['registry', 'svelte', 'vue']);
   assert.equal(plan.website, true);
+});
+
+test('Svelte sources select only the Svelte package and consumer', () => {
+  const plan = selectChecks(['packages/svelte/src/sveltekit.ts']);
+  assert.deepEqual(plan.packages, ['@ui-theme/svelte']);
+  assert.deepEqual(plan.browsers, ['svelte']);
+  assert.deepEqual(plan.consumers, ['svelte']);
+  assert.equal(plan.website, false);
 });
 
 test('React sources also rebuild the compatibility package', () => {
@@ -49,7 +59,7 @@ test('Vue browser fixtures select the Vue browser suite', () => {
 
 test('CI global changes protect products without running browsers', () => {
   const plan = selectChecks(['pnpm-lock.yaml'], { ci: true });
-  assert.equal(plan.packages.length, 7);
+  assert.equal(plan.packages.length, 8);
   assert.equal(plan.website, true);
   assert.deepEqual(plan.browsers, []);
 });
@@ -68,8 +78,8 @@ test('Nuxt public configuration selects the independent consumer', () => {
 
 test('unknown runtime paths fail conservatively to full local validation', () => {
   const plan = selectChecks(['new-runtime/bridge.ts']);
-  assert.equal(plan.packages.length, 7);
-  assert.equal(plan.consumers.length, 3);
+  assert.equal(plan.packages.length, 8);
+  assert.equal(plan.consumers.length, 4);
 });
 
 test('website content selects its production browser smoke', () => {

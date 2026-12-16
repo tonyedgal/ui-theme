@@ -2,25 +2,36 @@ const products = [
   '@ui-theme/core',
   '@ui-theme/react',
   '@ui-theme/registry',
+  '@ui-theme/svelte',
   '@ui-theme/vue',
   'uitheme-cli',
   'uitheme-rn',
   'uitheme-web',
 ];
 
-// framework packages built on @ui-theme/core. each has its own browser suite,
-// and uitheme-web bundles them for existing users.
+// framework packages built on @ui-theme/core. each has its own browser suite.
+// compat: uitheme-web bundles it. registry: registry controls install it.
 export const adapters = [
   {
     name: 'react',
     package: '@ui-theme/react',
     directory: 'packages/react/',
+    compat: true,
+    registry: true,
   },
   {
     name: 'vue',
     package: '@ui-theme/vue',
     directory: 'packages/vue/',
     legacyPackage: 'packages/ui-theme-vue/',
+    consumer: true,
+    compat: true,
+    registry: true,
+  },
+  {
+    name: 'svelte',
+    package: '@ui-theme/svelte',
+    directory: 'packages/svelte/',
     consumer: true,
   },
 ];
@@ -61,9 +72,11 @@ export function selectChecks(files, { ci = false } = {}) {
 
   function binding(adapter) {
     packages.add(adapter.package);
-    packages.add('uitheme-web');
-    consumers.add('registry');
     browsers.add(adapter.name);
+
+    if (adapter.compat) packages.add('uitheme-web');
+
+    if (adapter.registry) consumers.add('registry');
   }
 
   function native() {
@@ -98,7 +111,8 @@ export function selectChecks(files, { ci = false } = {}) {
       browsers.add(adapter.name);
     } else if (adapter && sources(adapter).test(file)) {
       binding(adapter);
-      web();
+
+      if (adapter.compat) web();
 
       if (adapter.consumer) consumers.add(adapter.name);
     } else if (adapter && file.startsWith(adapter.directory)) {
