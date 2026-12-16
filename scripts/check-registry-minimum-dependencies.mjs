@@ -47,6 +47,7 @@ const tsc = join(
 const frameworks = {
   react: { peer: 'react', versions: ['18.0.0', '19.0.0'] },
   vue: { peer: 'vue', versions: ['3.5.0'] },
+  svelte: { peer: 'svelte', versions: ['5.33.0'] },
 };
 
 const temporary = realpathSync(
@@ -70,7 +71,7 @@ function namedImports(folder, name) {
   const names = new Set();
 
   for (const file of sources(folder).filter((path) =>
-    /\.(tsx?|vue)$/.test(path)
+    /\.(tsx?|vue|svelte)$/.test(path)
   ))
     for (const match of readFileSync(file, 'utf8').matchAll(pattern))
       for (const part of match[1].split(','))
