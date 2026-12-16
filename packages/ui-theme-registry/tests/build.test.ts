@@ -6,7 +6,11 @@ import {
   javascriptSource,
   shadcnStyles,
 } from '../src/build.ts';
-import { baseVariants, findBase } from '../../ui-theme-cli/src/bases.ts';
+import {
+  baseVariants,
+  findBase,
+  registryFrameworkLanguages,
+} from '../../ui-theme-cli/src/bases.ts';
 
 import {
   mkdtemp,
@@ -22,7 +26,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // One item per control, base and framework pair, Tailwind major and language.
-const itemCount = controls.length * baseVariants().length * 2 * 2;
+// two tailwind majors for every language a framework emits
+const itemCount = baseVariants().reduce(
+  (total, { framework }) =>
+    total + controls.length * 2 * registryFrameworkLanguages(framework).length,
+  0
+);
 
 const { version: coreVersion } = JSON.parse(
   readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')

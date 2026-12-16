@@ -993,6 +993,63 @@ async function solidProvider(
   files.push(await planFile(profile, entry.path, content));
 }
 
+// add provideUITheme() to the providers of the application config.
+async function angularProvider(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const entry = await firstFile([join(profile.cwd, 'src/app/app.config.ts')]);
+
+  const server = await firstFile([
+    join(profile.cwd, 'src/app/app.config.server.ts'),
+  ]);
+
+  if (server)
+    manual.push(
+      'For server rendering, pass the response of angularApp.handle() in src/server.ts through withUITheme() from @ui-theme/angular/ssr. Give provideUITheme() the options from readUITheme(inject(REQUEST)) and cookieStorage. Follow the Angular guide.'
+    );
+
+  if (!entry) {
+    manual.push(
+      'Add provideUITheme() from @ui-theme/angular to the providers of the application config.'
+    );
+
+    return;
+  }
+
+  if (
+    /provideUITheme\(/.test(entry.content) &&
+    /from\s*['"]@ui-theme\/angular['"]/.test(entry.content)
+  )
+    return;
+  const file = sourceFile(profile.cwd, entry.path, entry.content);
+  const arrays: t.ArrayExpression[] = [];
+  walk(file, (node) => {
+    if (
+      node.type === 'ObjectProperty' &&
+      !node.computed &&
+      node.key.type === 'Identifier' &&
+      node.key.name === 'providers' &&
+      node.value.type === 'ArrayExpression'
+    )
+      arrays.push(node.value);
+  });
+
+  if (arrays.length !== 1) {
+    manual.push(
+      `Add provideUITheme() from @ui-theme/angular to the providers in ${displayPath(profile.cwd, entry.path)}. The file has no single providers array.`
+    );
+
+    return;
+  }
+
+  const at = arrays[0]!.start! + 1;
+  const setup = `provideUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }),`;
+  const content = `import { provideUITheme } from '@ui-theme/angular';\n${entry.content.slice(0, at)}\n    ${setup}${entry.content.slice(at)}`;
+  files.push(await planFile(profile, entry.path, content));
+}
+
 async function svelteKitSetup(
   profile: ProjectProfile,
   files: PlannedFile[],
@@ -1144,6 +1201,8 @@ export async function planInit(
       await svelteKitSetup(profile, files, manualSteps);
     else if (profile.framework === 'vite-solid')
       await solidProvider(profile, files, manualSteps);
+    else if (profile.framework === 'angular')
+      await angularProvider(profile, files, manualSteps);
     else if (choice === 'alongside') {
       const separate = await separateProvider(profile);
       files.push(separate);

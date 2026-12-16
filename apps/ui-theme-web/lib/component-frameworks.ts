@@ -109,6 +109,7 @@ export const frameworkDocs: Record<
     previewApp: 'solid',
     previewNote: framePreviewNote,
   },
+  angular: undefined,
 };
 
 export function frameworkFor(framework: RegistryFramework): FrameworkDocs {
