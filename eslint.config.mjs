@@ -28,6 +28,7 @@ export default defineConfig([
     '**/.next/**',
     '**/.expo/**',
     '**/.nuxt/**',
+    '**/.svelte-kit/**',
     'apps/ui-theme-web/public/vue-preview/**',
     '**/expo-env.d.ts',
     '**/.source/**',

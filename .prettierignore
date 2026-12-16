@@ -16,6 +16,7 @@ pnpm-lock.yaml
 **/playwright-report
 
 **/.nuxt/
+**/.svelte-kit/
 
 # Immutable generated registry releases
 packages/ui-theme-registry/releases/
