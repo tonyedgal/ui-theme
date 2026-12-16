@@ -64,11 +64,11 @@ test('Vue browser fixtures select the Vue browser suite', () => {
   assert.deepEqual(plan.browsers, ['vue']);
 });
 
-test('Solid sources select only the Solid package and consumer', () => {
+test('Solid sources select the Solid package and the registry consumers', () => {
   const plan = selectChecks(['packages/solid/src/context.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/solid']);
   assert.deepEqual(plan.browsers, ['solid']);
-  assert.deepEqual(plan.consumers, ['solid']);
+  assert.deepEqual(plan.consumers, ['registry', 'solid']);
   assert.equal(plan.website, false);
 });
 

@@ -43,6 +43,7 @@ export const adapters = [
     package: '@ui-theme/solid',
     directory: 'packages/solid/',
     consumer: true,
+    registry: true,
   },
 ];
 
