@@ -27,3 +27,4 @@ next-env.d.ts
 /public/r/
 /.generated/
 /public/vue-preview/
+/public/svelte-preview/

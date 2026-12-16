@@ -26,11 +26,11 @@ import Link from 'next/link';
 import { useNextUITheme } from '@ui-theme/react/next';
 import { ThemeAnimationType } from '@ui-theme/react';
 import {
+  previewUrl,
   readPreviewMessage,
-  vuePreviewUrl,
   type PreviewMessage,
   type PreviewState,
-} from '@/lib/vue-preview-protocol';
+} from '@/lib/preview-protocol';
 import { SourceDisclosure } from './docs/source-disclosure';
 import { frameworkFor } from '@/lib/component-frameworks';
 import {
@@ -133,13 +133,15 @@ function reactPreview(entry: ComponentBaseEntry) {
   return preview;
 }
 
-function VueFrame({
+function PreviewFrame({
+  app,
   base,
   component,
   example,
   title,
   reserved,
 }: {
+  app: string;
   base: string;
   component: string;
   example: string;
@@ -224,7 +226,8 @@ function VueFrame({
         title={title}
         src={
           start
-            ? vuePreviewUrl({
+            ? previewUrl({
+                app,
                 base,
                 component,
                 example,
@@ -347,8 +350,11 @@ function RegistryContent({
         }
       : {};
 
-    return frameworkFor(entry.framework).preview === 'frame' ? (
-      <VueFrame
+    const docs = frameworkFor(entry.framework);
+
+    return docs.preview === 'frame' ? (
+      <PreviewFrame
+        app={docs.previewApp}
         base={entry.name}
         component={component}
         example={example?.id ?? 'default'}
@@ -736,6 +742,10 @@ export function RegistryReact({ children }: { children: ReactNode }) {
 
 export function RegistryVue({ children }: { children: ReactNode }) {
   return <FrameworkOnly tag="Vue">{children}</FrameworkOnly>;
+}
+
+export function RegistrySvelte({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Svelte">{children}</FrameworkOnly>;
 }
 
 export function RegistryShadcn({ children }: { children: ReactNode }) {

@@ -276,7 +276,12 @@ export function componentUsage(
   base: ComponentBase,
   example?: ComponentExample
 ) {
-  let source = defaultComponentUsage(doc, base);
+  let source = defaultComponentUsage(
+    doc,
+    base,
+    Boolean(example?.animationType)
+  );
+
   const attributes: string[] = [];
   const framework = syntax(base);
 
@@ -293,11 +298,6 @@ export function componentUsage(
     attributes.push(framework.attribute('effect', example.effect));
 
   if (example?.animationType) {
-    source = source.replace(
-      'UIThemeProvider }',
-      'UIThemeProvider, ThemeAnimationType }'
-    );
-
     if (example.slideDirection)
       attributes.push(
         framework.attribute('slideDirection', example.slideDirection)
@@ -325,12 +325,15 @@ export function componentUsage(
   return source;
 }
 
-function defaultComponentUsage(doc: ComponentDoc, base: ComponentBase) {
-  const framework = syntax(base);
-
-  const options = doc.name.startsWith('color-theme-')
-    ? ` ${framework.binding('colorThemes', "['default', 'caffeine']")}`
-    : '';
-
-  return framework.usage(doc, options);
+function defaultComponentUsage(
+  doc: ComponentDoc,
+  base: ComponentBase,
+  animation: boolean
+) {
+  return syntax(base).usage(doc, {
+    animation,
+    colorThemes: doc.name.startsWith('color-theme-')
+      ? ['default', 'caffeine']
+      : undefined,
+  });
 }

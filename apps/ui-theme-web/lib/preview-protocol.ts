@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const vuePreviewPath = '/vue-preview/index.html';
+// each frame preview app builds to public/<app>-preview.
+export const previewPath = (app: string) => `/${app}-preview/index.html`;
 
 const themeSchema = z.enum(['light', 'dark', 'system']);
 
@@ -38,7 +39,8 @@ export function readPreviewMessage(data: MessageEvent['data']) {
   return parsed.success ? parsed.data : null;
 }
 
-export function vuePreviewUrl(options: {
+export function previewUrl(options: {
+  app: string;
   base: string;
   component: string;
   example: string;
@@ -54,9 +56,9 @@ export function vuePreviewUrl(options: {
     palettes: options.palettes.join(','),
   });
 
-  return `${vuePreviewPath}?${query}`;
+  return `${previewPath(options.app)}?${query}`;
 }
 
-// shown under every Vue preview and repeated in the Markdown copy
-export const vuePreviewNote =
+// shown under every frame preview and repeated in the Markdown copy
+export const framePreviewNote =
   'This preview runs in an iframe. The theme transition stays in the preview frame. In your app, the transition covers the full page.';

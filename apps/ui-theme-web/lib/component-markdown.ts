@@ -71,9 +71,14 @@ export function componentMarkdown({
     .flatMap((item) => (item ? [item.tag] : []))
     .join('|');
 
+  // a hidden block drops its trailing blank line, so new frameworks add no gaps.
   const visibleMarkdown = markdownSource.replace(
-    new RegExp(`<Registry(${tags})>\\s*([\\s\\S]*?)\\s*<\\/Registry\\1>`, 'g'),
-    (_, tag: string, body: string) => (tag === framework.tag ? body : '')
+    new RegExp(
+      `<Registry(${tags})>\\s*([\\s\\S]*?)\\s*<\\/Registry\\1>(\\n\\n)?`,
+      'g'
+    ),
+    (_, tag: string, body: string, after = '') =>
+      tag === framework.tag ? `${body}${after}` : ''
   );
 
   const shadcnMarkdown = visibleMarkdown.replace(
