@@ -14,13 +14,16 @@ requests. For a new component or a large change, open a
 
 | Path                         | Workspace            | Contents                                    |
 | ---------------------------- | -------------------- | ------------------------------------------- |
-| `packages/ui-theme`          | `uitheme-web`        | Web runtime and framework adapters          |
+| `packages/core`              | `@ui-theme/core`     | Framework-free web runtime                  |
+| `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings |
+| `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                       |
+| `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of the packages above  |
 | `packages/ui-theme-cli`      | `uitheme-cli`        | CLI that sets up apps and installs controls |
 | `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build    |
 | `packages/ui-theme-rn`       | `uitheme-rn`         | React Native runtime                        |
 | `apps/ui-theme-web`          | `ui-theme-web`       | Website and documentation                   |
 
-`uitheme-web` is the library. `ui-theme-web` is the website.
+`@ui-theme/*` and `uitheme-web` are libraries. `ui-theme-web` is the website.
 
 ## Development
 
@@ -151,8 +154,9 @@ The documentation is MDX in `apps/ui-theme-web/content`. Follow the
 ## Before you open a pull request
 
 - Run `pnpm lint:check` and `pnpm format:check`.
-- For a change to `uitheme-web`, `uitheme-cli`, or `uitheme-rn`, add a
-  changeset with `pnpm changeset`.
+- For a change to a published package, such as `@ui-theme/react`,
+  `uitheme-cli`, or `uitheme-rn`, add a changeset with `pnpm changeset`. The
+  `@ui-theme` runtime packages and `uitheme-web` release together.
 
 ## Commit convention
 

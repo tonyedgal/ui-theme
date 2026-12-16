@@ -82,7 +82,9 @@ testing a consumer: the browser fixtures import the published entry points from
 `uitheme-web` must keep the exports, formats, and names of 2.3.0.
 `packages/ui-theme/tests/uitheme-web-2.3.0.json` records them, and
 `test:package` compares the build with that record. Add new frameworks to the
-`@ui-theme/*` packages only.
+`@ui-theme/*` packages only. Registry controls, the CLI, and the website use the
+`@ui-theme/*` packages. Never mix them with `uitheme-web` in one app: the
+providers do not share state.
 
 ## Theme and animation contracts
 
@@ -259,7 +261,7 @@ Keep each registry control and its small icon renderer in one main component
 file. Icon Theme Toggle also installs Theme Toggle as a registry dependency.
 Reuse the configured shared `cn` utility. Do not add copied transition, border,
 icon, class, or disclosure helpers. Import `ThemeControlTransitionProps` from
-`uitheme-web/react` or `uitheme-web/vue`. Pass settings to the runtime directly;
+`@ui-theme/react` or `@ui-theme/vue`. Pass settings to the runtime directly;
 undefined settings preserve the provider defaults. Only slide controls accept
 `slideDirection`.
 
@@ -279,7 +281,7 @@ height when the scroll limit changes.
 ## Website theme tokens
 
 Use one `SiteThemeProvider` for the full website. It wraps `NextUIThemeProvider`
-from `uitheme-web/next`. Disable the Fumadocs appearance provider. Header controls
+from `@ui-theme/react/next`. Disable the Fumadocs appearance provider. Header controls
 and registry previews must consume the same UITheme state. Vue previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
 overrides on each control through its props. Other controls keep their own settings.
 

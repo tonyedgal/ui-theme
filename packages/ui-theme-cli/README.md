@@ -22,8 +22,9 @@ npx uitheme-cli info
 
 Use the `init` command to set up UI-Theme in your app.
 
-The `init` command installs `uitheme-web`, adds the theme provider, and adds the
-theme CSS.
+The `init` command installs `@ui-theme/core` and the package for your framework,
+adds the theme provider, and adds the theme CSS. In an app on `uitheme-web`, run
+`npx uitheme-cli migrate packages` first.
 
 ```bash
 npx uitheme-cli init

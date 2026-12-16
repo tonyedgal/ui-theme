@@ -7,25 +7,25 @@ description: Add shared theme state and dark mode to a Vue 3 application. Use Re
 ## Install
 
 ```sh
-npm install uitheme-web@latest
+npm install @ui-theme/core @ui-theme/vue
 ```
 
 ## Import formats
 
-`uitheme-web/vue` and `uitheme-web/vue/bootstrap` ship ES module and CommonJS entries, each with matching types. Use `import` in an ES module project. Use `require` in a CommonJS file:
+`@ui-theme/vue` and `@ui-theme/vue/bootstrap` ship ES module and CommonJS entries, each with matching types. Use `import` in an ES module project. Use `require` in a CommonJS file:
 
 ```js
-const { createUITheme, useUITheme } = require('uitheme-web/vue');
-const { getThemeScript } = require('uitheme-web/vue/bootstrap');
+const { createUITheme, useUITheme } = require('@ui-theme/vue');
+const { getThemeScript } = require('@ui-theme/vue/bootstrap');
 ```
 
-`uitheme-web/nuxt` is ES module only, because Nuxt 4 is ES module only.
+`@ui-theme/vue/nuxt` is ES module only, because Nuxt 4 is ES module only.
 
 ## Register the plugin
 
 ```ts title="src/main.ts"
 import { createApp } from 'vue';
-import { createUITheme } from 'uitheme-web/vue';
+import { createUITheme } from '@ui-theme/vue';
 import App from './App.vue';
 
 createApp(App)
@@ -44,7 +44,7 @@ Import your stylesheet from the app entry. Define styles for the registered pale
 
 ```vue
 <script setup lang="ts">
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 const theme = useUITheme();
 </script>
 

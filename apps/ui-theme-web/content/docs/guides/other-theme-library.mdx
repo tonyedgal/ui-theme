@@ -3,9 +3,9 @@ title: Use with another theme library
 description: Use UI-Theme components in an app that already uses a different theme library.
 ---
 
-The UI-Theme components read and change the theme through `uitheme-web`. If your app already has a theme library, keep that library. Add the component files and replace the `uitheme-web` imports with your library's hook.
+The UI-Theme components read and change the theme through `@ui-theme/react` or `@ui-theme/vue`. If your app already has a theme library, keep that library. Add the component files and replace the `@ui-theme/*` imports with your library's hook.
 
-Do not run `uitheme-cli init` in this app. It installs `uitheme-web` and its provider. The shadcn command also installs `uitheme-web`.
+Do not run `uitheme-cli init` in this app. It installs the `@ui-theme/*` packages and their provider. The shadcn command also installs the `@ui-theme/*` packages.
 
 ## Add the files with the CLI
 
@@ -15,7 +15,7 @@ Run `add` with `--no-runtime`:
 npx uitheme-cli add theme-toggle --no-runtime
 ```
 
-The CLI copies the component files and the `cn` utility. It installs the packages that the files import, except `uitheme-web`. It does not run `init` and does not write `uitheme.json`.
+The CLI copies the component files and the `cn` utility. It installs the packages that the files import, except the `@ui-theme/*` packages. It does not run `init` and does not write `uitheme.json`.
 
 Without `uitheme.json`, `uitheme-cli diff` cannot compare these files with the registry. The CLI detects the base, Tailwind version, and language on each run. Set `--base`, `--tailwind`, or `--language` if the detected values are wrong.
 
@@ -24,7 +24,7 @@ Without `uitheme.json`, `uitheme-cli diff` cannot compare these files with the r
 1. Open the component page, for example [Theme Toggle](/docs/components/base-ui/theme-toggle).
 2. Add `.mdx` to the URL: `https://www.ui-theme.dev/docs/components/base-ui/theme-toggle.mdx`. This page is the Markdown copy of the component page.
 3. Copy the files from the **Source** section into your app.
-4. Install the packages that the files import, except `uitheme-web`. For example, the Base UI Theme Toggle imports `@base-ui/react` and `lucide-react`.
+4. Install the packages that the files import, except the `@ui-theme/*` packages. For example, the Base UI Theme Toggle imports `@base-ui/react` and `lucide-react`.
 
 The files import `cn` from `@/lib/utils`. If your app does not have this utility, the [shadcn installation](https://ui.shadcn.com/docs/installation) adds it.
 
@@ -84,6 +84,6 @@ void switchTheme(target, {
 
 ## Check the result
 
-1. Search the copied files for `uitheme-web`. Replace any import that remains. Then run your type check.
+1. Search the copied files for `@ui-theme/`. Replace any import that remains. Then run your type check.
 2. Click the control. The page changes to the other appearance, with your library's transition.
 3. Reload the page. The page keeps the selected appearance.
