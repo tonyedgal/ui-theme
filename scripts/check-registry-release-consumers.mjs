@@ -47,7 +47,7 @@ const cliRequire = createRequire(
   join(root, 'packages/ui-theme-cli/package.json')
 );
 
-const webRequire = createRequire(join(root, 'packages/ui-theme/package.json'));
+const webRequire = createRequire(join(root, 'packages/react/package.json'));
 
 const cssRequire = createRequire(join(root, 'apps/ui-theme-web/package.json'));
 
