@@ -49,6 +49,7 @@ const frameworks = {
   vue: { peer: 'vue', versions: ['3.5.0'] },
   svelte: { peer: 'svelte', versions: ['5.33.0'] },
   solid: { peer: 'solid-js', versions: ['2.0.0'] },
+  angular: { peer: '@angular/core', versions: ['21.0.0', '22.0.0'] },
 };
 
 const temporary = realpathSync(
