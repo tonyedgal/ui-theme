@@ -139,6 +139,25 @@ export async function javascriptSource(
   if (path.endsWith('.vue'))
     return transform(content, path, { prettierOptions: null });
 
+  if (path.endsWith('.svelte')) {
+    const script =
+      /<script\b([^>]*?)\s+lang="ts"([^>]*)>([\s\S]*?)<\/script>/.exec(content);
+
+    if (!script) return content;
+
+    // markup uses imports that babel cannot see, so keep every value import.
+    const code = await transform(script[3], path.replace(/\.svelte$/, '.ts'), {
+      prettierOptions: null,
+      customizeBabelConfig: (config) => {
+        config.presets = [
+          [config.presets?.[0], { onlyRemoveTypeImports: true }],
+        ];
+      },
+    });
+
+    return `${content.slice(0, script.index)}<script${script[1]}${script[2]}>\n${code}</script>${content.slice(script.index + script[0].length)}`;
+  }
+
   return ts.transpileModule(content, {
     compilerOptions: {
       target: ts.ScriptTarget.ES2022,
