@@ -9,7 +9,8 @@
       "@ui-theme/react",
       "@ui-theme/vue",
       "@ui-theme/svelte",
-      "@ui-theme/solid"
+      "@ui-theme/solid",
+      "@ui-theme/angular"
     ]
   ],
   "linked": [],
