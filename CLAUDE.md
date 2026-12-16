@@ -17,6 +17,10 @@ to different packages. Reserve `@ui-theme/web` for future Web Components.
 - Runtime: TypeScript, a framework-free core with one package per framework, tsup, Vitest, and Playwright. UI primitives belong to copied registry controls.
 - Framework packages have `@ui-theme/core` and their framework as peer
   dependencies. They import only the core entry points, never core source files.
+- `@ui-theme/core/internal` is private to the `@ui-theme` packages, but
+  append-only within a major version: add exports, but never remove them or
+  change them incompatibly. Breaking changes wait for a major release. Peers use
+  `^` ranges, so an older framework package can run with a newer core.
 - Website: Next.js App Router, React, Fumadocs with MDX, Tailwind CSS v4,
   shadcn components, and Hugeicons.
 - ESLint uses the root flat configuration. Prettier controls formatting.

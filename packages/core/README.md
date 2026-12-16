@@ -24,8 +24,11 @@ npm install @ui-theme/core @ui-theme/react
 | `@ui-theme/core/server` | `getThemeScript` and `resolveThemeForServer` for servers     |
 | `@ui-theme/core/vite`   | The `themeScript()` Vite plugin for the no-flash script      |
 
-`@ui-theme/core/internal` is for the UI-Theme framework packages. It is not a
-public API and can change in any release.
+`@ui-theme/core/internal` is private to the `@ui-theme` framework packages. Do
+not import it in an app. It is append-only within a major version: new exports
+can come in any release, but exports are never removed or changed incompatibly.
+Breaking changes wait for a major release, because the framework packages accept
+any newer core of the same major.
 
 ## Documentation
 
