@@ -127,6 +127,15 @@ async function asynchronousCommand(folder, args, label) {
   }
 }
 
+// @solidjs/web does not export its package.json, so read it from the folder.
+const packageVersion = (name) =>
+  JSON.parse(
+    readFileSync(
+      join(packageDirectory(registryRequire, name), 'package.json'),
+      'utf8'
+    )
+  ).version;
+
 function packageDirectory(require, name) {
   let path;
 
@@ -163,6 +172,7 @@ function link(folder, name, source) {
 const directories = {
   '@ui-theme/core': 'core',
   '@ui-theme/react': 'react',
+  '@ui-theme/solid': 'solid',
   '@ui-theme/svelte': 'svelte',
   '@ui-theme/vue': 'vue',
   'uitheme-cli': 'ui-theme-cli',
@@ -342,6 +352,12 @@ try {
     pathToFileURL(registryRequire.resolve('@sveltejs/vite-plugin-svelte')).href
   );
 
+  const solidPlugin = (
+    await import(
+      pathToFileURL(registryRequire.resolve('@solidjs/vite-plugin')).href
+    )
+  ).default;
+
   const { chromium } = webRequire('@playwright/test');
   browser = await chromium.launch();
 
@@ -400,6 +416,23 @@ try {
       plugins: () => [sveltePlugin()],
       toggleLabel: 'Toggle theme',
     },
+    solid: {
+      dependencies: ['solid-js', '@solidjs/web'],
+      devDependencies: [],
+      types: [],
+      compilerOptions: { jsx: 'preserve', jsxImportSource: '@solidjs/web' },
+      extension: (language) => (language === 'ts' ? 'tsx' : 'jsx'),
+      files: (language, extension) => ({
+        [`src/main.${extension}`]: `import { render } from '@solidjs/web'; import { UIThemeProvider, useUITheme } from '@ui-theme/solid'; import {ThemeToggle} from './components/ui/theme-toggle'; import {ThemeSelector} from './components/ui/theme-selector'; import {ColorThemeSelector} from './components/ui/color-theme-selector'; import {IconThemeToggle} from './components/ui/icon-theme-toggle'; import {ThemeSwitcher} from './components/ui/theme-switcher'; import {ThemeDisclosure} from './components/ui/theme-disclosure'; import {ColorThemeDisclosure} from './components/ui/color-theme-disclosure'; function Controls(){const state=useUITheme(); return <div data-ready={String(state.mounted)}><ThemeToggle/><ThemeSelector/><ColorThemeSelector/><IconThemeToggle/><ThemeSwitcher/><ThemeDisclosure label="Inline theme"/><ColorThemeDisclosure label="Inline color theme"/><output id="state">{state.theme}/{state.colorTheme}</output></div>;} render(() => <UIThemeProvider defaultTheme="light" colorThemes={['default','ocean']} duration={0}><Controls/></UIThemeProvider>, document.getElementById('root')${language === 'ts' ? '!' : ''});`,
+      }),
+      typeCheck: () => [
+        registryRequire.resolve('typescript/bin/tsc'),
+        '-p',
+        'tsconfig.json',
+      ],
+      plugins: () => [solidPlugin()],
+      toggleLabel: 'Toggle theme',
+    },
   };
 
   for (const framework of registryFrameworks)
@@ -441,10 +474,7 @@ try {
         const app = consumerApps[framework];
 
         const frameworkDependencies = Object.fromEntries(
-          app.dependencies.map((name) => [
-            name,
-            registryRequire(`${name}/package.json`).version,
-          ])
+          app.dependencies.map((name) => [name, packageVersion(name)])
         );
 
         write(
@@ -455,10 +485,7 @@ try {
             private: true,
             type: 'module',
             devDependencies: Object.fromEntries(
-              app.devDependencies.map((name) => [
-                name,
-                registryRequire(`${name}/package.json`).version,
-              ])
+              app.devDependencies.map((name) => [name, packageVersion(name)])
             ),
             dependencies: {
               ...dependencies,
@@ -569,6 +596,7 @@ try {
               lib: ['DOM', 'ES2022'],
               types: app.types,
               paths: { '@/*': ['./src/*'] },
+              ...app.compilerOptions,
             },
             include: ['src/**/*'],
           })

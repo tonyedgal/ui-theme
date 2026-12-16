@@ -91,6 +91,7 @@ export const frameworkDocs: Record<
     previewApp: 'svelte',
     previewNote: framePreviewNote,
   },
+  solid: undefined,
 };
 
 export function frameworkFor(framework: RegistryFramework): FrameworkDocs {

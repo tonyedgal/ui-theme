@@ -10,6 +10,7 @@ const providers: Record<RegistryFramework, readonly string[]> = {
   react: ['ui', 'next', 'vite', 'tanstack'],
   vue: [],
   svelte: [],
+  solid: [],
 };
 
 const queries = registryFrameworks.flatMap((framework) =>
