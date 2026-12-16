@@ -748,6 +748,10 @@ export function RegistrySvelte({ children }: { children: ReactNode }) {
   return <FrameworkOnly tag="Svelte">{children}</FrameworkOnly>;
 }
 
+export function RegistrySolid({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Solid">{children}</FrameworkOnly>;
+}
+
 export function RegistryShadcn({ children }: { children: ReactNode }) {
   return componentBase(useRegistryBlocks().base).shadcn ? children : null;
 }

@@ -25,3 +25,4 @@ apps/ui-theme-web/public/r/
 apps/ui-theme-web/.generated/
 apps/ui-theme-web/public/vue-preview/
 apps/ui-theme-web/public/svelte-preview/
+apps/ui-theme-web/public/solid-preview/
