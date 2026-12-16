@@ -2,6 +2,7 @@ const products = [
   '@ui-theme/core',
   '@ui-theme/react',
   '@ui-theme/registry',
+  '@ui-theme/solid',
   '@ui-theme/svelte',
   '@ui-theme/vue',
   'uitheme-cli',
@@ -36,6 +37,12 @@ export const adapters = [
     consumer: true,
     registry: true,
     website: true,
+  },
+  {
+    name: 'solid',
+    package: '@ui-theme/solid',
+    directory: 'packages/solid/',
+    consumer: true,
   },
 ];
 
