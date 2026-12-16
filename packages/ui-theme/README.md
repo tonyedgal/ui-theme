@@ -18,6 +18,13 @@ CLI).
 
 Try it on [ui-theme.dev](https://www.ui-theme.dev).
 
+> UI-Theme now ships one package for each framework:
+> [`@ui-theme/react`](https://www.npmjs.com/package/@ui-theme/react) and
+> [`@ui-theme/vue`](https://www.npmjs.com/package/@ui-theme/vue), on
+> [`@ui-theme/core`](https://www.npmjs.com/package/@ui-theme/core). New projects
+> use them. `uitheme-web` contains the same code with the same imports, so
+> existing projects keep working without a change.
+
 ## Install
 
 ```sh

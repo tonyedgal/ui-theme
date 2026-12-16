@@ -53,7 +53,7 @@ Use `pnpm --filter <workspace>` to run a script in one workspace. For example:
 
 ```sh
 pnpm --filter ui-theme-web dev
-pnpm --filter uitheme-web test
+pnpm --filter @ui-theme/react test
 pnpm --filter uitheme-cli test
 ```
 
