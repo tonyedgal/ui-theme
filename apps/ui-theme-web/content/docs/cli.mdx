@@ -9,9 +9,10 @@ runner. Use Node.js 22.18 or later and an existing app with Tailwind CSS 3.4 or 
 See [Installation](/docs/installation) for runtime and provider setup.
 
 The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue,
-Nuxt 4, Vite Svelte, and SvelteKit 2. Registry controls import
-`@ui-theme/react`, `@ui-theme/vue`, or `@ui-theme/svelte`. `init` and `add`
-install `@ui-theme/core` and the package for your framework.
+Nuxt 4, Vite Svelte, SvelteKit 2, and Vite Solid with Solid 2. Registry
+controls import `@ui-theme/react`, `@ui-theme/vue`, `@ui-theme/svelte`, or
+`@ui-theme/solid`. `init` and `add` install `@ui-theme/core` and the package
+for your framework.
 
 ## info
 
@@ -55,7 +56,7 @@ depends on `@base-ui/react`, and UI SDK when the app depends on
 `@ui-sdk/react`. If the app has more than one of these or none, the shadcn style
 in `components.json` decides: `base-*` styles select Base UI, `ui-sdk-*` styles
 select UI SDK, and other styles select Radix. Otherwise, the CLI uses Base UI. Set `--base` to choose another
-base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`. Svelte uses UI SDK.
+base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`. Svelte and Solid use UI SDK.
 Interactive runs can ask for a framework or component base when a choice is needed.
 For unattended runs, provide explicit choices and `--yes`.
 
@@ -246,19 +247,19 @@ Values can use `--option value` or `--option=value`.
 Explicit flags override saved `uitheme.json` choices. Saved choices override
 compatible component configuration, then automatic detection.
 
-| Option                              | Values and behavior                                                                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <app>`                       | Select an existing app. Defaults to the current directory. The `-c` alias is available only for `migrate`.                                     |
-| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, `nuxt`, `vite-svelte`, or `sveltekit`. Select a supported framework installed in the app.        |
-| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue; `ui-sdk` for Svelte.                                                    |
-| `--language <name>`                 | `ts` or `js`. Select the language of the installed component source.                                                                           |
-| `--tailwind <major>`                | `3` or `4`. Match the Tailwind major already installed in the app.                                                                             |
-| `--package-manager <name>`          | `npm`, `pnpm`, `yarn`, or `bun`. Select the package manager for dependency installation.                                                       |
-| `--css <file>`, `--css-file <file>` | Select the global theme stylesheet. Both names set the same option.                                                                            |
-| `--tailwind-config <file>`          | Select the Tailwind configuration file, such as the config used by Tailwind 3.4.                                                               |
-| `--components-dir <dir>`            | Select where the CLI writes component source. Shared destinations must stay inside the detected workspace and have an owning package manifest. |
-| `--alias-prefix <alias>`            | Set the import prefix used for installed controls.                                                                                             |
-| `--color-format <format>`           | `css` for complete CSS colors; `hsl-channels` for HSL channel tokens.                                                                          |
+| Option                              | Values and behavior                                                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <app>`                       | Select an existing app. Defaults to the current directory. The `-c` alias is available only for `migrate`.                                            |
+| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, `nuxt`, `vite-svelte`, `sveltekit`, or `vite-solid`. Select a supported framework installed in the app. |
+| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue; `ui-sdk` for Svelte and Solid.                                                 |
+| `--language <name>`                 | `ts` or `js`. Select the language of the installed component source.                                                                                  |
+| `--tailwind <major>`                | `3` or `4`. Match the Tailwind major already installed in the app.                                                                                    |
+| `--package-manager <name>`          | `npm`, `pnpm`, `yarn`, or `bun`. Select the package manager for dependency installation.                                                              |
+| `--css <file>`, `--css-file <file>` | Select the global theme stylesheet. Both names set the same option.                                                                                   |
+| `--tailwind-config <file>`          | Select the Tailwind configuration file, such as the config used by Tailwind 3.4.                                                                      |
+| `--components-dir <dir>`            | Select where the CLI writes component source. Shared destinations must stay inside the detected workspace and have an owning package manifest.        |
+| `--alias-prefix <alias>`            | Set the import prefix used for installed controls.                                                                                                    |
+| `--color-format <format>`           | `css` for complete CSS colors; `hsl-channels` for HSL channel tokens.                                                                                 |
 
 ## Registry and output options
 
