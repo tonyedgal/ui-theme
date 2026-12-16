@@ -52,6 +52,7 @@ export const adapters = [
     package: '@ui-theme/angular',
     directory: 'packages/angular/',
     consumer: true,
+    registry: true,
   },
 ];
 

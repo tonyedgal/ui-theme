@@ -80,11 +80,11 @@ test('Solid sources select the Solid package, consumers, and website', () => {
   assert.equal(plan.website, true);
 });
 
-test('Angular sources select only the Angular package and consumer', () => {
+test('Angular sources select the Angular package and the registry consumers', () => {
   const plan = selectChecks(['packages/angular/src/ssr.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/angular']);
   assert.deepEqual(plan.browsers, ['angular']);
-  assert.deepEqual(plan.consumers, ['angular']);
+  assert.deepEqual(plan.consumers, ['angular', 'registry']);
   assert.equal(plan.website, false);
 });
 
