@@ -95,6 +95,7 @@ test('base selection keeps the preview, installation command and copied source a
     'Vue / UI SDK',
     'Svelte / UI SDK',
     'Solid / UI SDK',
+    'Angular / UI SDK',
   ]);
   await expect(page.getByTestId('install-command')).toContainText(
     '--base base-ui'
@@ -349,6 +350,75 @@ test('Solid keeps the Tailwind and language choices and shows Solid usage', asyn
   );
   await expect(page.locator('article')).toContainText(
     'Wrap the app in UIThemeProvider'
+  );
+});
+
+test('UI SDK Angular pages install Angular source and run the control in the preview frame', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  for (const component of components) {
+    await page.goto(`/docs/components/ui-sdk-angular/${component}`);
+    await expect(
+      page.getByRole('link', { name: 'Angular / UI SDK', exact: true })
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('install-command')).toContainText(
+      `add ${component} --base ui-sdk`
+    );
+    await expect(page.getByTestId('shadcn-install-command')).toHaveCount(0);
+    await expect(page.getByTestId('registry-source')).toContainText(
+      '@ui-sdk/angular'
+    );
+    await expect(page.locator('article')).toContainText('@ui-theme/angular');
+    await expect(
+      page
+        .frameLocator('iframe')
+        .first()
+        .getByRole('region', { name: 'Default preview (UI SDK)', exact: true })
+    ).toBeVisible();
+  }
+
+  await page.goto('/docs/components/ui-sdk-angular/theme-toggle');
+
+  const frame = page.frameLocator('iframe').first();
+
+  const toggle = frame
+    .getByRole('region', { name: 'Default preview (UI SDK)', exact: true })
+    .getByRole('button', { name: 'Toggle theme', exact: true });
+
+  await expect(toggle).toBeEnabled();
+  const pressed = await toggle.getAttribute('aria-pressed');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute(
+    'aria-pressed',
+    pressed === 'true' ? 'false' : 'true'
+  );
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', pressed ?? 'false');
+  expect(errors).toEqual([]);
+});
+
+test('Angular shows TypeScript source only and keeps the Tailwind choice', async ({
+  page,
+}) => {
+  await page.goto(
+    '/docs/components/ui-sdk-solid/theme-toggle?tailwind=3&language=js'
+  );
+  await selectBase(page, 'Angular / UI SDK', 'ui-sdk-angular');
+  await expect(page.getByTestId('install-command')).toContainText(
+    '--base ui-sdk --tailwind 3 --language ts'
+  );
+  await expect(
+    page.getByRole('combobox', { name: 'Source language' })
+  ).toHaveCount(0);
+  await expect(page.getByTestId('registry-source')).toContainText(
+    '@Component({'
+  );
+  await expect(page.locator('article')).toContainText(
+    'Add provideUITheme() to the application providers'
   );
 });
 

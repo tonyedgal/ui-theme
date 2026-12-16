@@ -33,6 +33,7 @@ import {
 } from '@/lib/preview-protocol';
 import { SourceDisclosure } from './docs/source-disclosure';
 import { frameworkFor } from '@/lib/component-frameworks';
+import { registryFrameworkLanguages } from '../../../packages/ui-theme-cli/src/bases';
 import {
   getDocsPagination,
   type NavigationSection,
@@ -538,15 +539,18 @@ function RegistryContent({
                     { value: '3', label: '3.4' },
                   ]}
                 />
-                <DocsSelect
-                  label="Source language"
-                  value={language}
-                  onValueChange={(next) => changeVariant('language', next)}
-                  options={[
-                    { value: 'ts', label: 'TypeScript' },
-                    { value: 'js', label: 'JavaScript' },
-                  ]}
-                />
+                {registryFrameworkLanguages(componentBase(base).framework)
+                  .length > 1 && (
+                  <DocsSelect
+                    label="Source language"
+                    value={language}
+                    onValueChange={(next) => changeVariant('language', next)}
+                    options={[
+                      { value: 'ts', label: 'TypeScript' },
+                      { value: 'js', label: 'JavaScript' },
+                    ]}
+                  />
+                )}
               </div>
               <InstallTabs
                 command={command}
@@ -636,12 +640,18 @@ export function RegistryPreview(props: RegistryPreviewProps) {
   );
 
   const params = new URLSearchParams(search);
+  const requested = params.get('language') === 'js' ? 'js' : 'ts';
+
+  // a framework without a javascript variant shows its typescript source
+  const languages = registryFrameworkLanguages(
+    componentBase(props.base).framework
+  );
 
   return (
     <RegistryContent
       {...props}
       tailwind={params.get('tailwind') === '3' ? '3' : '4'}
-      language={params.get('language') === 'js' ? 'js' : 'ts'}
+      language={languages.includes(requested) ? requested : languages[0]!}
     />
   );
 }
@@ -750,6 +760,10 @@ export function RegistrySvelte({ children }: { children: ReactNode }) {
 
 export function RegistrySolid({ children }: { children: ReactNode }) {
   return <FrameworkOnly tag="Solid">{children}</FrameworkOnly>;
+}
+
+export function RegistryAngular({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Angular">{children}</FrameworkOnly>;
 }
 
 export function RegistryShadcn({ children }: { children: ReactNode }) {
