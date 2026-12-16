@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import { SunIcon, MoonIcon } from 'lucide-react';
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 import { ThemeToggle, type ThemeToggleProps } from './theme-toggle';
 import { cn } from '@/lib/utils';
-import type { ThemeControlTransitionProps } from 'uitheme-web/react';
+import type { ThemeControlTransitionProps } from '@ui-theme/react';
 
 export type IconThemeToggleProps = Omit<
   ThemeToggleProps,

@@ -59,8 +59,8 @@ const structuredData = {
     {
       '@type': 'SoftwareSourceCode',
       '@id': `${siteUrl}/#library`,
-      name: 'uitheme-web',
-      alternateName: siteName,
+      name: '@ui-theme/core',
+      alternateName: [siteName, 'uitheme-web'],
       description: siteDescription,
       url: siteUrl,
       codeRepository: siteRepository,
@@ -153,10 +153,10 @@ export default function HomePage() {
           </div>
           <div className="mt-6 inline-flex max-w-full items-center gap-2 rounded-md bg-muted/60 py-1 pr-1 pl-3">
             <code className="min-w-0 font-mono text-[11px] text-muted-foreground sm:text-xs">
-              npm install uitheme-web@latest
+              npm install @ui-theme/core @ui-theme/react
             </code>
             <CopyButton
-              value="npm install uitheme-web@latest"
+              value="npm install @ui-theme/core @ui-theme/react"
               label="Copy install command"
             />
           </div>

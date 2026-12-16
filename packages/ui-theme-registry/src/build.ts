@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,6 +87,16 @@ export function shadcnStylesFor(bases: readonly BaseDefinition[]) {
 export const shadcnStyles = shadcnStylesFor(baseManifest());
 
 const installationDocs = 'https://www.ui-theme.dev/docs/installation';
+
+// older CLIs install uitheme-web, which cannot run controls that import @ui-theme/*
+const cliVersion = '^1.5.0';
+
+// the @ui-theme packages release as one fixed version group
+const uiThemeVersion = `^${
+  JSON.parse(
+    readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')
+  ).version
+}`;
 
 const digest = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -335,10 +346,12 @@ export async function buildRegistry(
                 ...(metadata.dependencies ?? []),
                 ...(meta.dependencies ?? []),
               ].map((dep) =>
-                dep.replaceAll(
-                  '{{tailwindMergeVersion}}',
-                  tailwind === 3 ? '^2.6.0' : '^3.0.0'
-                )
+                dep
+                  .replaceAll(
+                    '{{tailwindMergeVersion}}',
+                    tailwind === 3 ? '^2.6.0' : '^3.0.0'
+                  )
+                  .replaceAll('{{uiThemeVersion}}', uiThemeVersion)
               )
             ),
           ];
@@ -361,7 +374,7 @@ export async function buildRegistry(
                 tailwind,
                 language,
                 webVersion: '^2.0.0',
-                cliVersion: '^1.0.0',
+                cliVersion,
                 ...compatibleRanges(metadata, dependencies),
               },
             },
@@ -405,7 +418,7 @@ export async function buildRegistry(
       revision,
       index: `${origin}/v1/${revision}/registry.json`,
       webVersion: '^2.0.0',
-      cliVersion: '^1.0.0',
+      cliVersion,
     },
   };
 
@@ -500,12 +513,10 @@ async function writeShadcnStyles(
         title: item.title,
         description: item.description,
         // shadcn overwrites an app's declared version with every versioned
-        // spec, so shared libraries use bare names. The controls need the v2
-        // runtime, so uitheme-web keeps its range.
-        dependencies: [
-          ...item.dependencies.map((spec) => packageName(spec)),
-          'uitheme-web@^2.0.0',
-        ],
+        // spec, so shared libraries use bare names. The runtime keeps its range.
+        dependencies: item.dependencies.map((spec) =>
+          spec.startsWith('@ui-theme/') ? spec : packageName(spec)
+        ),
         registryDependencies: ['utils', ...dependencies],
         files: item.files,
         docs: `${item.title} needs the UI-Theme provider in your app. See ${installationDocs}.`,

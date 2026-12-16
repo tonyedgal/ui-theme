@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+
+// the registry installs the @ui-theme packages at the version of their group
+const { version: coreVersion } = JSON.parse(
+  readFileSync(resolve('../../packages/core/package.json'), 'utf8')
+);
 
 // A click right after `load` can land before hydration and do nothing.
 // Repeat it until the client navigation reaches the base page.
@@ -51,7 +58,12 @@ test('the site serves shadcn records only for supported styles', async ({
     const response = await request.get(`/r/${style}/theme-toggle.json`);
     expect(response.ok()).toBe(true);
     const record = await response.json();
-    expect(record.dependencies).toContain('uitheme-web@^2.0.0');
+    expect(record.dependencies).toEqual(
+      expect.arrayContaining([
+        `@ui-theme/core@^${coreVersion}`,
+        `@ui-theme/react@^${coreVersion}`,
+      ])
+    );
 
     const index = await (await request.get(`/r/${style}/registry.json`)).json();
     expect(index.items.map((item: { name: string }) => item.name)).toContain(
