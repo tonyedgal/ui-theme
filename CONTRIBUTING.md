@@ -69,12 +69,14 @@ The website opens at `http://localhost:3000`.
 
 The control templates are in `packages/ui-theme-registry/src/templates`, with
 one folder for each primitive base and framework: `react/base-ui`,
-`react/radix`, `react/ui-sdk`, `vue/reka`, `vue/ui-sdk`, `svelte/ui-sdk`, and
-`solid/ui-sdk`. Write TypeScript for Tailwind 4. The build creates the other
+`react/radix`, `react/ui-sdk`, `vue/reka`, `vue/ui-sdk`, `svelte/ui-sdk`,
+`solid/ui-sdk`, and `angular/ui-sdk`. Write TypeScript for Tailwind 4. The build creates the other
 variants. In Svelte templates, keep TypeScript in the `<script lang="ts">`
 block. The build removes the types from that block only, so the markup must be
 plain JavaScript. Solid templates use Solid 2 JSX: `class`, not `className`.
 Import their icons from `@lucide/solid`, not `lucide-solid`, which is for Solid 1.
+Angular templates are standalone components with inline templates. They have
+no JavaScript variant, so the build emits TypeScript only.
 
 When you add or change a control:
 
