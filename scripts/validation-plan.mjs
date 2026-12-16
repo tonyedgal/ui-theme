@@ -1,28 +1,38 @@
 const products = [
+  '@ui-theme/core',
+  '@ui-theme/react',
   '@ui-theme/registry',
+  '@ui-theme/vue',
   'uitheme-cli',
   'uitheme-rn',
   'uitheme-web',
 ];
 
-// framework adapters of uitheme-web that have their own browser suite and
-// release consumer. react is the default web suite.
+// framework packages built on @ui-theme/core. each has its own browser suite,
+// and uitheme-web bundles them for existing users.
 export const adapters = [
   {
+    name: 'react',
+    package: '@ui-theme/react',
+    directory: 'packages/react/',
+  },
+  {
     name: 'vue',
-    sources: /^packages\/ui-theme\/src\/(vue\/|nuxt\.ts)/,
-    browserTests:
-      /^packages\/ui-theme\/(tests\/vue-browser\/|playwright\.vue\.config\.ts$)/,
+    package: '@ui-theme/vue',
+    directory: 'packages/vue/',
     legacyPackage: 'packages/ui-theme-vue/',
-    browserScript: 'test:browser:vue',
+    consumer: true,
   },
 ];
 
-export function browserScript(suite) {
-  return (
-    adapters.find((adapter) => adapter.name === suite)?.browserScript ??
-    'test:browser'
-  );
+const sources = (adapter) =>
+  new RegExp(`^${adapter.directory}(src/|package\\.json$|tsup\\.config)`);
+
+const browserTests = (adapter) =>
+  new RegExp(`^${adapter.directory}(tests/|playwright\\.config\\.ts$)`);
+
+export function browserPackage(suite) {
+  return adapters.find((adapter) => adapter.name === suite)?.package;
 }
 
 export function selectChecks(files, { ci = false } = {}) {
@@ -31,17 +41,26 @@ export function selectChecks(files, { ci = false } = {}) {
   const consumers = new Set();
   let website = false;
 
-  function web(shared = false) {
+  function web() {
     packages.add('uitheme-web');
     consumers.add('registry');
-    browsers.add('web');
     website = true;
     browsers.add('website');
+  }
 
-    if (shared) for (const adapter of adapters) binding(adapter);
+  function core() {
+    packages.add('@ui-theme/core');
+    web();
+
+    for (const adapter of adapters) {
+      binding(adapter);
+
+      if (adapter.consumer) consumers.add(adapter.name);
+    }
   }
 
   function binding(adapter) {
+    packages.add(adapter.package);
     packages.add('uitheme-web');
     consumers.add('registry');
     browsers.add(adapter.name);
@@ -52,22 +71,19 @@ export function selectChecks(files, { ci = false } = {}) {
   }
 
   function all() {
-    web(true);
+    core();
     native();
     packages.add('uitheme-cli');
     packages.add('@ui-theme/registry');
     browsers.add('registry');
     consumers.add('rn');
-
-    for (const adapter of adapters) consumers.add(adapter.name);
   }
 
   for (const file of files) {
     const adapter = adapters.find(
       (item) =>
-        item.browserTests.test(file) ||
-        item.sources.test(file) ||
-        file.startsWith(item.legacyPackage)
+        file.startsWith(item.directory) ||
+        (item.legacyPackage && file.startsWith(item.legacyPackage))
     );
 
     if (file.startsWith('apps/ui-theme-web/')) {
@@ -75,21 +91,18 @@ export function selectChecks(files, { ci = false } = {}) {
       browsers.add('website');
     } else if (/^(docs\/|\.changeset\/)|\.(md|txt)$/.test(file)) {
       continue;
-    } else if (
-      /^(packages\/ui-theme\/src\/core\/|packages\/ui-theme\/package\.json$)/.test(
-        file
-      )
-    ) {
-      web(true);
+    } else if (file.startsWith('packages/core/')) {
+      core();
+    } else if (adapter && browserTests(adapter).test(file)) {
+      packages.add(adapter.package);
+      browsers.add(adapter.name);
+    } else if (adapter && sources(adapter).test(file)) {
+      binding(adapter);
+      web();
 
-      for (const item of adapters) consumers.add(item.name);
-    } else if (adapter?.browserTests.test(file)) {
-      binding(adapter);
-    } else if (adapter?.sources.test(file)) {
-      binding(adapter);
-      website = true;
-      browsers.add('website');
-      consumers.add(adapter.name);
+      if (adapter.consumer) consumers.add(adapter.name);
+    } else if (adapter && file.startsWith(adapter.directory)) {
+      packages.add(adapter.package);
     } else if (file.startsWith('packages/ui-theme-cli/')) {
       packages.add('uitheme-cli');
       consumers.add('registry');
@@ -102,7 +115,7 @@ export function selectChecks(files, { ci = false } = {}) {
       browsers.add('registry');
     } else if (file.startsWith('packages/ui-theme/')) {
       web();
-    } else if (adapter && file.startsWith(adapter.legacyPackage)) {
+    } else if (adapter) {
       binding(adapter);
       consumers.add(adapter.name);
     } else if (file.startsWith('packages/ui-theme-rn/')) {

@@ -67,11 +67,11 @@ jobs:
       - name: Minimum versions of compatible dependencies
         run: node scripts/check-registry-minimum-dependencies.mjs
 
-      - name: Full web browser matrix
-        run: pnpm --filter uitheme-web test:browser
+      - name: React browser matrix
+        run: pnpm --filter @ui-theme/react test:browser
 
       - name: Vue and Nuxt browser matrix
-        run: pnpm --filter uitheme-web test:browser:vue
+        run: pnpm --filter @ui-theme/vue test:browser
 
       - name: Registry browser matrix
         run: pnpm --filter @ui-theme/registry test:browser
@@ -86,8 +86,8 @@ jobs:
           name: full-validation-evidence
           retention-days: 7
           path: |
-            packages/ui-theme/test-results
-            packages/ui-theme/tests/vue-browser/test-results
+            packages/react/test-results
+            packages/vue/tests/vue-browser/test-results
             packages/ui-theme-registry/test-results
             apps/ui-theme-web/test-results
             test-results/release-consumers-native
