@@ -1,0 +1,156 @@
+---
+title: Angular
+metaTitle: Angular dark mode and themes
+description: Add shared theme state and dark mode to an Angular 21 or 22 application, with server rendering. Use UI SDK controls.
+---
+
+## Install
+
+`@ui-theme/angular` supports Angular 21 and 22.
+
+```sh
+npm install @ui-theme/core @ui-theme/angular
+```
+
+## Import formats
+
+`@ui-theme/angular` and `@ui-theme/angular/ssr` are ES module only, because Angular packages are ES module only. Each entry ships its own types. The adapter uses no decorators, so it needs no Angular compiler step.
+
+## Provide the theme
+
+Add `provideUITheme` to the application providers.
+
+```ts title="src/app/app.config.ts"
+import type { ApplicationConfig } from '@angular/core';
+import { provideUITheme } from '@ui-theme/angular';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideUITheme({
+      defaultTheme: 'system',
+      colorThemes: ['default', 'caffeine'],
+    }),
+  ],
+};
+```
+
+`provideUITheme` accepts the options, or a function that returns them. The function runs in an injection context, so it can call `inject()`. You can also add `provideUITheme` to the `providers` of a route. That route then has its own theme state. The theme starts after the first render in the browser and stops when the application is destroyed. Define styles for the registered palette keys and the light and dark appearances in your global stylesheet.
+
+## Use the theme
+
+```ts
+import { Component } from '@angular/core';
+import { injectUITheme } from '@ui-theme/angular';
+
+@Component({
+  selector: 'app-dark-mode-button',
+  template: `
+    <button type="button" (click)="theme.switchTheme('dark', $event)">
+      Use dark mode
+    </button>
+    <p>{{ theme.resolvedTheme() }}</p>
+  `,
+})
+export class DarkModeButton {
+  protected readonly theme = injectUITheme();
+}
+```
+
+Call `injectUITheme` in an injection context, such as a field initializer or a constructor. Without `provideUITheme`, it throws `injectUITheme requires provideUITheme() in the application providers.` `theme`, `resolvedTheme`, `colorTheme`, `mounted`, `themes` and `colorThemes` are signals. Read them as functions in templates and in `computed`.
+
+Pass the click event to use the button as the transition origin. Use `setTheme` for an immediate change. To give a control its own transition settings, pass a function to `injectUITheme`. The function reads the current input values:
+
+```ts
+readonly duration = input<number>();
+readonly theme = injectUITheme(() => ({ duration: this.duration() }));
+```
+
+[Theme transitions](/docs/transitions) lists the animation types and options.
+
+## Prevent the flash on load
+
+Without server rendering, the theme starts after the first render, so the page shows the default appearance first. Put the no-flash script at the start of `<head>` in `src/index.html`. Print it once with the same options as the provider:
+
+```sh
+node --input-type=module -e "import { getThemeScript } from '@ui-theme/angular'; console.log(getThemeScript({ colorThemes: ['default', 'caffeine'] }))"
+```
+
+```html title="src/index.html"
+<head>
+  <script>
+    /* the printed script */
+  </script>
+</head>
+```
+
+Print it again when you change the options. [Script options](/docs/guides/spa-build-tools#script-options) lists them. With server rendering, use `withUITheme` instead.
+
+## Server rendering
+
+With `@angular/ssr`, keep the choice in cookies. The server then renders the saved theme, and the first browser render matches it.
+
+```ts title="src/app/app.config.ts"
+import { REQUEST, inject, type ApplicationConfig } from '@angular/core';
+import { provideUITheme } from '@ui-theme/angular';
+import { cookieStorage, readUITheme } from '@ui-theme/angular/ssr';
+
+const options = { colorThemes: ['default', 'caffeine'] };
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideUITheme(() => ({
+      ...readUITheme(inject(REQUEST, { optional: true }), options),
+      storage: cookieStorage,
+    })),
+  ],
+};
+```
+
+`readUITheme` reads the theme cookies from the request on the server, and from `document.cookie` in the browser, where `REQUEST` is `null`. Invalid cookie values fall back to the defaults.
+
+```ts title="src/server.ts"
+import express from 'express';
+import {
+  AngularNodeAppEngine,
+  createWebRequestFromNodeRequest,
+  writeResponseToNodeResponse,
+} from '@angular/ssr/node';
+import { withUITheme } from '@ui-theme/angular/ssr';
+
+const app = express();
+const angularApp = new AngularNodeAppEngine();
+
+app.use((req, res, next) => {
+  angularApp
+    .handle(req)
+    .then((response) =>
+      withUITheme(response, createWebRequestFromNodeRequest(req), {
+        colorThemes: ['default', 'caffeine'],
+      })
+    )
+    .then((response) =>
+      response ? writeResponseToNodeResponse(response, res) : next()
+    )
+    .catch(next);
+});
+```
+
+`withUITheme` adds the theme classes to `<html>` and the no-flash script at the start of `<head>`. It changes HTML responses only. Pass the same options as to `readUITheme`.
+
+For a Content Security Policy, set `ngCspNonce` on the root element with a nonce for each request. `withUITheme` gives its script the same nonce. Angular's `autoCsp` option does not work with server rendering.
+
+Cookies do not synchronize the theme between open tabs. A reload shows the current choice.
+
+## Add editable controls
+
+The Angular registry offers UI SDK. The controls are standalone components and are TypeScript only. `@ui-sdk/angular` is experimental, so its API can change before 1.0.
+
+Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), and add an `@/*` path to `tsconfig.json`, such as `"paths": { "@/*": ["./src/*"] }`. Then preview the CLI changes.
+
+```sh
+npx uitheme-cli init --dry-run
+npx uitheme-cli init
+npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+```
+
+`init` adds `provideUITheme` to the providers in `src/app/app.config.ts`. If the app has server rendering, `init` also prints the server step. Import a control into the `imports` of a component, and use its element, such as `<theme-toggle />`. The selector is local code, so you can rename it to match your angular-eslint `component-selector` prefix, such as `app-theme-toggle`.
