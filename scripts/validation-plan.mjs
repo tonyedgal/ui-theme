@@ -1,4 +1,5 @@
 const products = [
+  '@ui-theme/angular',
   '@ui-theme/core',
   '@ui-theme/react',
   '@ui-theme/registry',
@@ -45,6 +46,12 @@ export const adapters = [
     consumer: true,
     registry: true,
     website: true,
+  },
+  {
+    name: 'angular',
+    package: '@ui-theme/angular',
+    directory: 'packages/angular/',
+    consumer: true,
   },
 ];
 

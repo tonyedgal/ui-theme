@@ -20,6 +20,9 @@ on:
       - 'packages/solid/src/**'
       - 'packages/solid/tests/solid-browser/**'
       - 'packages/solid/playwright.config.ts'
+      - 'packages/angular/src/**'
+      - 'packages/angular/tests/angular-browser/**'
+      - 'packages/angular/playwright.config.ts'
       - 'packages/ui-theme-registry/**'
       - '.github/workflows/browser-tests.yml'
 
@@ -69,22 +72,25 @@ jobs:
           vue=false
           svelte=false
           solid=false
+          angular=false
           registry=false
           if echo "$files" | grep -qE '^(packages/(core|react)/|\.github/workflows/browser-tests\.yml$)'; then react=true; fi
           if echo "$files" | grep -qE '^(packages/(core|vue)/|\.github/workflows/browser-tests\.yml$)'; then vue=true; fi
           if echo "$files" | grep -qE '^(packages/(core|svelte)/|\.github/workflows/browser-tests\.yml$)'; then svelte=true; fi
           if echo "$files" | grep -qE '^(packages/(core|solid)/|\.github/workflows/browser-tests\.yml$)'; then solid=true; fi
+          if echo "$files" | grep -qE '^(packages/(core|angular)/|\.github/workflows/browser-tests\.yml$)'; then angular=true; fi
           if echo "$files" | grep -qE '^(packages/ui-theme-registry/|\.github/workflows/browser-tests\.yml$)'; then registry=true; fi
           echo "react=$react" >> "$GITHUB_OUTPUT"
           echo "vue=$vue" >> "$GITHUB_OUTPUT"
           echo "svelte=$svelte" >> "$GITHUB_OUTPUT"
           echo "solid=$solid" >> "$GITHUB_OUTPUT"
+          echo "angular=$angular" >> "$GITHUB_OUTPUT"
           echo "registry=$registry" >> "$GITHUB_OUTPUT"
 
       - name: Build packages
         run: |
           pnpm --filter @ui-theme/core build
-          pnpm --filter @ui-theme/react --filter @ui-theme/vue --filter @ui-theme/svelte --filter @ui-theme/solid --filter uitheme-web build
+          pnpm --filter @ui-theme/react --filter @ui-theme/vue --filter @ui-theme/svelte --filter @ui-theme/solid --filter @ui-theme/angular --filter uitheme-web build
 
       - name: React runtime
         if: steps.suites.outputs.react == 'true'
@@ -102,6 +108,10 @@ jobs:
         if: steps.suites.outputs.solid == 'true'
         run: pnpm --filter @ui-theme/solid exec playwright test --project=chromium
 
+      - name: Angular and Angular SSR runtime
+        if: steps.suites.outputs.angular == 'true'
+        run: pnpm --filter @ui-theme/angular exec playwright test --project=chromium
+
       - name: Registry controls
         if: steps.suites.outputs.registry == 'true'
         run: pnpm --filter @ui-theme/registry exec playwright test --project=chromium
@@ -117,4 +127,5 @@ jobs:
             packages/vue/tests/vue-browser/test-results
             packages/svelte/tests/svelte-browser/test-results
             packages/solid/tests/solid-browser/test-results
+            packages/angular/tests/angular-browser/test-results
             packages/ui-theme-registry/test-results
