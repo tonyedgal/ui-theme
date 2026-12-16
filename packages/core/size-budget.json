@@ -1,0 +1,10 @@
+{
+  "dist/index.cjs": 8501,
+  "dist/index.js": 8435,
+  "dist/internal.cjs": 2348,
+  "dist/internal.js": 2255,
+  "dist/server.cjs": 3647,
+  "dist/server.js": 3585,
+  "dist/vite.cjs": 1107,
+  "dist/vite.js": 1090
+}
