@@ -40,7 +40,10 @@ packages/react/                # @ui-theme/react: hooks and providers
 packages/vue/                  # @ui-theme/vue: plugin, provider, and composables
   src/nuxt-module.ts           # Nuxt 4 module (./nuxt)
   tests/vue-browser/           # Vue and Nuxt browser fixtures
-packages/ui-theme/             # uitheme-web: compatibility bundle of the packages above
+packages/svelte/               # @ui-theme/svelte: context provider and SvelteKit hooks (ESM only)
+  src/sveltekit.ts             # SvelteKit handle and cookie storage (./sveltekit)
+  tests/svelte-browser/        # Svelte and SvelteKit browser fixtures
+packages/ui-theme/             # uitheme-web: compatibility bundle of core, React, and Vue
 packages/ui-theme-cli/         # Optional installation and migration CLI
 packages/ui-theme-registry/    # Private templates, builder, and immutable release archives
 apps/ui-theme-web/             # Website and documentation
@@ -64,6 +67,7 @@ pnpm --filter @ui-theme/react test
 pnpm --filter @ui-theme/react test:types
 pnpm --filter @ui-theme/react test:browser
 pnpm --filter @ui-theme/vue test:browser
+pnpm --filter @ui-theme/svelte test:browser
 pnpm --filter uitheme-web build
 pnpm --filter uitheme-web test:package
 pnpm --filter ui-theme-web dev

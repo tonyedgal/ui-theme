@@ -12,16 +12,17 @@ requests. For a new component or a large change, open a
 
 ## Structure
 
-| Path                         | Workspace            | Contents                                    |
-| ---------------------------- | -------------------- | ------------------------------------------- |
-| `packages/core`              | `@ui-theme/core`     | Framework-free web runtime                  |
-| `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings |
-| `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                       |
-| `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of the packages above  |
-| `packages/ui-theme-cli`      | `uitheme-cli`        | CLI that sets up apps and installs controls |
-| `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build    |
-| `packages/ui-theme-rn`       | `uitheme-rn`         | React Native runtime                        |
-| `apps/ui-theme-web`          | `ui-theme-web`       | Website and documentation                   |
+| Path                         | Workspace            | Contents                                     |
+| ---------------------------- | -------------------- | -------------------------------------------- |
+| `packages/core`              | `@ui-theme/core`     | Framework-free web runtime                   |
+| `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings  |
+| `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                        |
+| `packages/svelte`            | `@ui-theme/svelte`   | Svelte and SvelteKit bindings                |
+| `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of core, React, and Vue |
+| `packages/ui-theme-cli`      | `uitheme-cli`        | CLI that sets up apps and installs controls  |
+| `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build     |
+| `packages/ui-theme-rn`       | `uitheme-rn`         | React Native runtime                         |
+| `apps/ui-theme-web`          | `ui-theme-web`       | Website and documentation                    |
 
 `@ui-theme/*` and `uitheme-web` are libraries. `ui-theme-web` is the website.
 
