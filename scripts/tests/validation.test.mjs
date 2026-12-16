@@ -34,12 +34,12 @@ test('shared core changes protect every binding and the website', () => {
   assert.equal(plan.website, true);
 });
 
-test('Svelte sources select the Svelte package and the registry consumers', () => {
+test('Svelte sources select the Svelte package, consumers, and website', () => {
   const plan = selectChecks(['packages/svelte/src/sveltekit.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/svelte']);
-  assert.deepEqual(plan.browsers, ['svelte']);
+  assert.deepEqual(plan.browsers, ['svelte', 'website']);
   assert.deepEqual(plan.consumers, ['registry', 'svelte']);
-  assert.equal(plan.website, false);
+  assert.equal(plan.website, true);
 });
 
 test('React sources also rebuild the compatibility package', () => {
