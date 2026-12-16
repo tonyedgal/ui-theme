@@ -56,7 +56,12 @@ const stacks: StackItem[][] = [
     { name: 'CSS', logo: 'css' },
   ],
   [
-    { name: 'Svelte', logo: 'svelte', planned: true },
+    { name: 'Svelte', logo: 'svelte' },
+    { name: 'SvelteKit', logo: 'svelte' },
+    { name: 'Vite', logo: 'vite' },
+    { name: 'Tailwind CSS', logo: 'tailwind' },
+  ],
+  [
     { name: 'Astro', logo: 'astro', planned: true },
     { name: 'Angular', logo: 'angular', planned: true },
     { name: 'Solid', logo: 'solid', planned: true },
@@ -109,8 +114,8 @@ export function StackCarousel() {
           Works with your stack
         </h2>
         <p className="mt-2 text-sm text-pretty text-muted-foreground">
-          React, Vue, and React Native today. Grayed-out frameworks are on the
-          roadmap.
+          React, Vue, Svelte, and React Native today. Grayed-out frameworks are
+          on the roadmap.
         </p>
       </div>
 
