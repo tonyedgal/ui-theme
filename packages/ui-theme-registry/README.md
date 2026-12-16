@@ -7,8 +7,9 @@ the website all serve what it builds. It is private and not published to npm.
 
 - `src/templates/react/radix/`, `src/templates/react/base-ui/`,
   `src/templates/react/ui-sdk/`, `src/templates/vue/reka/`,
-  `src/templates/vue/ui-sdk/` and `src/templates/svelte/ui-sdk/`: one file per
-  control, plus a `metadata.json` with its title, description and dependencies.
+  `src/templates/vue/ui-sdk/`, `src/templates/svelte/ui-sdk/` and
+  `src/templates/solid/ui-sdk/`: one file per control, plus a `metadata.json`
+  with its title, description and dependencies.
 - `src/build.ts`: turns the templates into registry records and lists the
   shadcn styles.
 
