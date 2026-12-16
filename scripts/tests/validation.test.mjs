@@ -64,12 +64,12 @@ test('Vue browser fixtures select the Vue browser suite', () => {
   assert.deepEqual(plan.browsers, ['vue']);
 });
 
-test('Solid sources select the Solid package and the registry consumers', () => {
+test('Solid sources select the Solid package, consumers, and website', () => {
   const plan = selectChecks(['packages/solid/src/context.ts']);
   assert.deepEqual(plan.packages, ['@ui-theme/solid']);
-  assert.deepEqual(plan.browsers, ['solid']);
+  assert.deepEqual(plan.browsers, ['solid', 'website']);
   assert.deepEqual(plan.consumers, ['registry', 'solid']);
-  assert.equal(plan.website, false);
+  assert.equal(plan.website, true);
 });
 
 test('CI global changes protect products without running browsers', () => {

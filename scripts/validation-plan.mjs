@@ -44,6 +44,7 @@ export const adapters = [
     directory: 'packages/solid/',
     consumer: true,
     registry: true,
+    website: true,
   },
 ];
 
