@@ -1,16 +1,17 @@
 ---
 title: CLI
 metaTitle: Theme CLI to add toggles from the terminal
-description: Use uitheme-cli to set up your app, install theme control source, and review changes from the terminal.
+description: Use @ui-theme/cli to set up your app, install theme control source, and review changes from the terminal.
 ---
 
-The `uitheme-cli` package provides the `uitheme` command. Run it with your package
+The `@ui-theme/cli` package provides the `uitheme` command. Run it with your package
 runner. Use Node.js 22.18 or later and an existing app with Tailwind CSS 3.4 or 4.
 See [Installation](/docs/installation) for runtime and provider setup.
 
-The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue, and
-Nuxt 4. Registry controls import `@ui-theme/react` or `@ui-theme/vue`. `init`
-and `add` install `@ui-theme/core` and the package for your framework.
+The CLI supports Next.js App Router, TanStack Start, Vite React, Vite Vue,
+Nuxt 4, Vite Svelte, SvelteKit 2, Vite Solid with Solid 2, and Angular 21 and 22. Registry controls import `@ui-theme/react`, `@ui-theme/vue`,
+`@ui-theme/svelte`, `@ui-theme/solid`, or `@ui-theme/angular`. `init` and `add`
+install `@ui-theme/core` and the package for your framework.
 
 ## info
 
@@ -18,8 +19,8 @@ Show the detected framework, language, package manager, Tailwind version,
 component base, and file paths. This command prints JSON and does not change files.
 
 ```sh
-npx uitheme-cli info
-npx uitheme-cli info --cwd apps/web
+npx @ui-theme/cli info
+npx @ui-theme/cli info --cwd apps/web
 ```
 
 Use the [project options](#project-options) to resolve an ambiguous result.
@@ -44,8 +45,8 @@ resolve an import, fix that import before replacing the file.
 Review the plan before applying changes.
 
 ```sh
-npx uitheme-cli init --dry-run
-npx uitheme-cli init
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
 ```
 
 For React, the CLI selects the base that the app already uses. It selects Radix
@@ -54,12 +55,12 @@ depends on `@base-ui/react`, and UI SDK when the app depends on
 `@ui-sdk/react`. If the app has more than one of these or none, the shadcn style
 in `components.json` decides: `base-*` styles select Base UI, `ui-sdk-*` styles
 select UI SDK, and other styles select Radix. Otherwise, the CLI uses Base UI. Set `--base` to choose another
-base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`.
+base. Vue uses Reka, unless the app depends on `@ui-sdk/vue`. Svelte, Solid, and Angular use UI SDK. Angular controls are TypeScript only.
 Interactive runs can ask for a framework or component base when a choice is needed.
 For unattended runs, provide explicit choices and `--yes`.
 
 ```sh
-npx uitheme-cli init --cwd apps/web --base radix --yes
+npx @ui-theme/cli init --cwd apps/web --base radix --yes
 ```
 
 ### Existing theme setup
@@ -93,8 +94,8 @@ List the available components for the detected or selected base, Tailwind major,
 and source language. This command reads the registry and does not install files.
 
 ```sh
-npx uitheme-cli list
-npx uitheme-cli list --base radix --language js --json
+npx @ui-theme/cli list
+npx @ui-theme/cli list --base radix --language js --json
 ```
 
 JSON output contains each component's name, title, and description.
@@ -106,14 +107,14 @@ Install one or more components and their required helpers and dependencies.
 The source belongs to your app after installation.
 
 ```sh
-npx uitheme-cli add theme-toggle theme-selector --dry-run
-npx uitheme-cli add theme-toggle theme-selector
+npx @ui-theme/cli add theme-toggle theme-selector --dry-run
+npx @ui-theme/cli add theme-toggle theme-selector
 ```
 
 Select the output when the detected defaults do not match your app:
 
 ```sh
-npx uitheme-cli add color-theme-selector --base radix --tailwind 4 --language ts
+npx @ui-theme/cli add color-theme-selector --base radix --tailwind 4 --language ts
 ```
 
 The CLI uses one immutable registry revision for the component and its dependencies.
@@ -142,7 +143,7 @@ with your library's hook, as
 [Use with another theme library](/docs/guides/other-theme-library) shows.
 
 ```sh
-npx uitheme-cli add theme-toggle --no-runtime
+npx @ui-theme/cli add theme-toggle --no-runtime
 ```
 
 To keep `uitheme.json` out of your app, run `init` and `add` with `--no-config`.
@@ -151,8 +152,8 @@ The CLI still installs the `@ui-theme` packages and the provider. Without `uithe
 registry. The CLI detects your project settings on each run.
 
 ```sh
-npx uitheme-cli add theme-toggle --overwrite --dry-run
-npx uitheme-cli add theme-toggle --overwrite --yes
+npx @ui-theme/cli add theme-toggle --overwrite --dry-run
+npx @ui-theme/cli add theme-toggle --overwrite --yes
 ```
 
 The CLI keeps a dependency that your app already has when its version range
@@ -168,10 +169,9 @@ other dependencies.
 
 If the app uses `uitheme-web`, `init` and `add` change nothing. They print the
 command that moves the app to the `@ui-theme` packages, and exit with `2`. Run
-[`migrate packages`](#migrate-packages), then run the command again. An older
-registry revision, selected with `--revision`, installs `uitheme-web`. The CLI
-refuses such a revision in an app that uses the `@ui-theme` packages, because a
-provider and a control from different packages do not share the theme state.
+[`migrate packages`](#migrate-packages), then run the command again. A registry
+revision from before the `@ui-theme` packages, selected with `--revision`, needs
+`uitheme-cli` 1.4.0. `@ui-theme/cli` refuses it and prints the command to use.
 
 If dependency installation fails, the CLI restores the touched source files,
 package manifests, and lockfiles.
@@ -182,9 +182,9 @@ Show source differences without writing files or installing dependencies.
 Pass component names or omit them to review the components recorded in `uitheme.json`.
 
 ```sh
-npx uitheme-cli diff theme-toggle
-npx uitheme-cli diff
-npx uitheme-cli diff --json
+npx @ui-theme/cli diff theme-toggle
+npx @ui-theme/cli diff
+npx @ui-theme/cli diff --json
 ```
 
 This command stays read-only with `--yes` or `--overwrite`.
@@ -192,14 +192,15 @@ JSON output contains the installation plan rather than the text diff.
 
 ## migrate
 
-Move an app from UI-Theme 1 to `uitheme-web` 2. Preview supported legacy
+Move an app from UI-Theme 1 to the `@ui-theme` packages. Preview supported legacy
 imports and dependency declarations first. Migration previews changes by default.
-Add `--yes` to apply a safe plan. Then run [`migrate packages`](#migrate-packages).
+Add `--yes` to apply a safe plan. The command adds `@ui-theme/core` and the
+package for your framework to `package.json`.
 
 ```sh
-npx uitheme-cli migrate
-npx uitheme-cli migrate --cwd apps/web --json
-npx uitheme-cli migrate --yes
+npx @ui-theme/cli migrate
+npx @ui-theme/cli migrate --cwd apps/web --json
+npx @ui-theme/cli migrate --yes
 ```
 
 Custom control props and unknown provider contexts require manual changes.
@@ -229,8 +230,8 @@ package for the framework that the imports use. It removes `uitheme-web` from
 that still import `uitheme-web` and exits with `2`.
 
 ```sh
-npx uitheme-cli migrate packages
-npx uitheme-cli migrate packages apps/web --yes
+npx @ui-theme/cli migrate packages
+npx @ui-theme/cli migrate packages apps/web --yes
 ```
 
 The command previews changes by default and writes them with `--yes`. A second
@@ -245,19 +246,19 @@ Values can use `--option value` or `--option=value`.
 Explicit flags override saved `uitheme.json` choices. Saved choices override
 compatible component configuration, then automatic detection.
 
-| Option                              | Values and behavior                                                                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <app>`                       | Select an existing app. Defaults to the current directory. The `-c` alias is available only for `migrate`.                                     |
-| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, or `nuxt`. Select a supported framework installed in the app.                                    |
-| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue.                                                                         |
-| `--language <name>`                 | `ts` or `js`. Select the language of the installed component source.                                                                           |
-| `--tailwind <major>`                | `3` or `4`. Match the Tailwind major already installed in the app.                                                                             |
-| `--package-manager <name>`          | `npm`, `pnpm`, `yarn`, or `bun`. Select the package manager for dependency installation.                                                       |
-| `--css <file>`, `--css-file <file>` | Select the global theme stylesheet. Both names set the same option.                                                                            |
-| `--tailwind-config <file>`          | Select the Tailwind configuration file, such as the config used by Tailwind 3.4.                                                               |
-| `--components-dir <dir>`            | Select where the CLI writes component source. Shared destinations must stay inside the detected workspace and have an owning package manifest. |
-| `--alias-prefix <alias>`            | Set the import prefix used for installed controls.                                                                                             |
-| `--color-format <format>`           | `css` for complete CSS colors; `hsl-channels` for HSL channel tokens.                                                                          |
+| Option                              | Values and behavior                                                                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <app>`                       | Select an existing app. Defaults to the current directory. The `-c` alias is available only for `migrate`.                                                       |
+| `--framework <name>`                | `vite-react`, `vite-vue`, `next`, `tanstack`, `nuxt`, `vite-svelte`, `sveltekit`, `vite-solid`, or `angular`. Select a supported framework installed in the app. |
+| `--base <name>`                     | `base-ui`, `radix`, or `ui-sdk` for React; `reka` or `ui-sdk` for Vue; `ui-sdk` for Svelte, Solid, and Angular.                                                  |
+| `--language <name>`                 | `ts` or `js`. Select the language of the installed component source.                                                                                             |
+| `--tailwind <major>`                | `3` or `4`. Match the Tailwind major already installed in the app.                                                                                               |
+| `--package-manager <name>`          | `npm`, `pnpm`, `yarn`, or `bun`. Select the package manager for dependency installation.                                                                         |
+| `--css <file>`, `--css-file <file>` | Select the global theme stylesheet. Both names set the same option.                                                                                              |
+| `--tailwind-config <file>`          | Select the Tailwind configuration file, such as the config used by Tailwind 3.4.                                                                                 |
+| `--components-dir <dir>`            | Select where the CLI writes component source. Shared destinations must stay inside the detected workspace and have an owning package manifest.                   |
+| `--alias-prefix <alias>`            | Set the import prefix used for installed controls.                                                                                                               |
+| `--color-format <format>`           | `css` for complete CSS colors; `hsl-channels` for HSL channel tokens.                                                                                            |
 
 ## Registry and output options
 
@@ -277,7 +278,7 @@ compatible component configuration, then automatic detection.
 Combine JSON output with a preview when you need a plan without writes:
 
 ```sh
-npx uitheme-cli add theme-toggle --json --dry-run
+npx @ui-theme/cli add theme-toggle --json --dry-run
 ```
 
 ## Environment variables
@@ -290,8 +291,8 @@ npx uitheme-cli add theme-toggle --json --dry-run
 The CLI prints the registry URL and the runtime when you change them.
 
 ```sh
-UITHEME_PACKAGES=@ui-theme/core@next,@ui-theme/react@next npx uitheme-cli init
-UITHEME_REGISTRY_URL=http://127.0.0.1:4000/r npx uitheme-cli add theme-toggle
+UITHEME_PACKAGES=@ui-theme/core@next,@ui-theme/react@next npx @ui-theme/cli init
+UITHEME_REGISTRY_URL=http://127.0.0.1:4000/r npx @ui-theme/cli add theme-toggle
 ```
 
 The CLI always installs the `UITHEME_PACKAGES` values, even when the app
@@ -302,10 +303,10 @@ later commands in that app.
 ## Help and version
 
 ```sh
-npx uitheme-cli --help
-npx uitheme-cli add --help
-npx uitheme-cli migrate --help
-npx uitheme-cli --version
+npx @ui-theme/cli --help
+npx @ui-theme/cli add --help
+npx @ui-theme/cli migrate --help
+npx @ui-theme/cli --version
 ```
 
 `-h` is an alias for `--help`. `-v` is an alias for the top-level `--version`.
