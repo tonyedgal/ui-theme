@@ -1098,7 +1098,7 @@ describe('apps on uitheme-web', () => {
         registry: registryWith(),
       })
     ).toBe(2);
-    expect(out.output()).toContain(`npx uitheme-cli migrate packages ${cwd}`);
+    expect(out.output()).toContain(`npx @ui-theme/cli migrate packages ${cwd}`);
     expect(out.output()).toContain('Nothing changed.');
     expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toBe(provider);
     expect(record.installed).toEqual([]);

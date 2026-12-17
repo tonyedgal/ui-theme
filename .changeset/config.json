@@ -10,7 +10,8 @@
       "@ui-theme/vue",
       "@ui-theme/svelte",
       "@ui-theme/solid",
-      "@ui-theme/angular"
+      "@ui-theme/angular",
+      "@ui-theme/cli"
     ]
   ],
   "linked": [],
