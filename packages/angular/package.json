@@ -1,0 +1,80 @@
+{
+  "name": "@ui-theme/angular",
+  "version": "2.3.0",
+  "description": "Dark mode, color themes, and view transitions for Angular and Angular SSR",
+  "keywords": [
+    "uitheme",
+    "ui-theme",
+    "theme",
+    "theming",
+    "dark-mode",
+    "light-mode",
+    "color-mode",
+    "color-theme",
+    "view-transitions",
+    "angular",
+    "angular-ssr",
+    "typescript"
+  ],
+  "type": "module",
+  "author": "Tony Edgal (https://github.com/tonyedgal)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonyedgal/ui-theme.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://www.ui-theme.dev/docs",
+  "bugs": "https://github.com/tonyedgal/ui-theme/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ssr": {
+      "types": "./dist/ssr.d.ts",
+      "import": "./dist/ssr.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build",
+    "lint": "eslint .",
+    "test:browser": "playwright test",
+    "test:types": "tsc --noEmit -p tests/types/tsconfig.json",
+    "test:package": "node scripts/smoke-package.mjs && node ../../scripts/check-size-budget.mjs"
+  },
+  "peerDependencies": {
+    "@angular/core": "^21.0.0 || ^22.0.0",
+    "@ui-theme/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/platform-server": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@angular/ssr": "^22.0.0",
+    "@playwright/test": "1.64.1",
+    "@ui-theme/core": "workspace:^",
+    "rxjs": "^7.8.0"
+  }
+}

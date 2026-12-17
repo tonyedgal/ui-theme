@@ -73,6 +73,7 @@ const structuredData = {
         'Svelte',
         'SvelteKit',
         'Solid',
+        'Angular',
         'React Native',
       ],
       license: 'https://opensource.org/licenses/MIT',

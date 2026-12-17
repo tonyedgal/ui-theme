@@ -9,7 +9,7 @@ const source = fileURLToPath(
 );
 
 const manifest = JSON.parse(
-  await readFile(join(source, 'manifest.json'), 'utf8')
+  await readFile(join(source, 'v2/manifest.json'), 'utf8')
 );
 
 const revision = manifest.stable?.revision;
