@@ -6,7 +6,7 @@ export const siteTitle =
   'UI-Theme — Dark mode and view transitions for React and Vue';
 
 export const siteDescription =
-  'Open-source theming library, shadcn registry, and CLI. Add dark mode, color themes, and view transitions to React, Next.js, Vue, Nuxt, Svelte, SvelteKit, and React Native.';
+  'Open-source theming library, shadcn registry, and CLI. Add dark mode, color themes, and view transitions to React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Solid, Angular, and React Native.';
 
 export const siteKeywords = [
   'UI-Theme',
@@ -17,6 +17,8 @@ export const siteKeywords = [
   '@ui-theme/react',
   '@ui-theme/vue',
   '@ui-theme/svelte',
+  '@ui-theme/solid',
+  '@ui-theme/angular',
   'theming library',
   'theme library',
   'theme switcher',
@@ -54,6 +56,10 @@ export const siteKeywords = [
   'Svelte dark mode',
   'Svelte theme',
   'SvelteKit dark mode',
+  'Solid dark mode',
+  'SolidJS theme',
+  'Angular dark mode',
+  'Angular theme',
   'React Native dark mode',
   'Expo dark mode',
   'NativeWind dark mode',

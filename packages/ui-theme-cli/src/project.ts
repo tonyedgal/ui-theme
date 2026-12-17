@@ -11,7 +11,9 @@ import {
   frameworkPackage,
   detectBase,
   findBase,
+  frameworkLabels,
   registryFramework,
+  registryFrameworkLanguages,
   supportsFramework,
   unmetRequirement,
 } from './bases.ts';
@@ -375,15 +377,24 @@ export async function detectProject(
       file === componentsDir && explicitComponents ? workspaceRoot : cwd
     );
 
+  const language =
+    overrides.language ??
+    saved?.language ??
+    (hasTypeScriptConfig ? 'ts' : 'js');
+
+  if (
+    !registryFrameworkLanguages(registryFramework(framework)).includes(language)
+  )
+    throw new Error(
+      `${frameworkLabels[registryFramework(framework)]} controls are available in TypeScript only. Add a tsconfig.json or pass --language ts.`
+    );
+
   return {
     cwd,
     workspaceRoot,
     framework,
     frameworkVersion,
-    language:
-      overrides.language ??
-      saved?.language ??
-      (hasTypeScriptConfig ? 'ts' : 'js'),
+    language,
     packageManager:
       overrides.packageManager ?? saved?.packageManager ?? packageManager,
     tailwind,

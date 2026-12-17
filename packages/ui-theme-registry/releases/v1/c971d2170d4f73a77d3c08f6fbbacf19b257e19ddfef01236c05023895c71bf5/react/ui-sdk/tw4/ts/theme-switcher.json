@@ -1,0 +1,35 @@
+{
+  "name": "theme-switcher",
+  "type": "registry:ui",
+  "title": "Theme Switcher",
+  "description": "Choose system, light, or dark with a sliding selection surface.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.2",
+    "@ui-sdk/core@0.1.0-beta.2",
+    "lucide-react@^1.61.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "theme-switcher.tsx",
+      "content": "'use client';\n\nimport * as React from 'react';\nimport { useUITheme, type Theme } from 'uitheme-web/react';\nimport { SunIcon, MoonIcon, MonitorIcon } from 'lucide-react';\nimport { cn } from '@/lib/utils';\nimport type { ThemeControlTransitionProps } from 'uitheme-web/react';\nimport {\n  SegmentedControl,\n  SegmentedControlIndicator,\n  SegmentedControlItem,\n} from '@ui-sdk/react/segmented-control';\n\nexport type ThemeSwitcherProps = ThemeControlTransitionProps & {\n  label?: string;\n  disabled?: boolean;\n  borderStyle?: 'solid' | 'shadow';\n  className?: string;\n  classes?: {\n    root?: string;\n    item?: string;\n    indicator?: string;\n  };\n};\n\nconst choices: readonly Theme[] = ['system', 'light', 'dark'];\n\nexport function ThemeSwitcher({\n  label = 'Theme',\n  disabled = false,\n  animationType,\n  duration,\n  slideDirection,\n  borderStyle = 'solid',\n  className,\n  classes,\n}: ThemeSwitcherProps) {\n  const { theme, themes, mounted, switchTheme } = useUITheme();\n  const [keyboard, setKeyboard] = React.useState(false);\n  const rootRef = React.useRef<HTMLDivElement>(null);\n\n  return (\n    <SegmentedControl\n      ref={rootRef}\n      aria-label={label}\n      value={theme}\n      disabled={disabled || !mounted}\n      onValueChange={(value) => {\n        const next = choices.find((choice) => choice === value);\n\n        if (next)\n          void switchTheme(next, {\n            animationType,\n            duration,\n            slideDirection,\n            animationOff: keyboard,\n            element:\n              rootRef.current?.querySelectorAll(\n                '[data-slot=\"segmented-control-item\"]'\n              )[choices.indexOf(next)] ?? null,\n          });\n      }}\n      onKeyDownCapture={() => setKeyboard(true)}\n      onPointerDownCapture={() => setKeyboard(false)}\n      className={cn(\n        'relative isolate inline-grid h-8 shrink-0 grid-cols-3 items-stretch rounded-[var(--radius)] border border-border bg-muted p-[var(--switcher-pad)] [--switcher-pad:calc(var(--spacing,0.25rem)/2)] [--switcher-inner-radius:max(0px,calc(var(--radius)-var(--switcher-pad)-1px))] [@media(pointer:coarse)]:h-11',\n        'data-[border-style=shadow]:[--shadow-border-edge:theme(colors.border)] data-[border-style=shadow]:[--shadow-border-focus:theme(colors.ring)] data-[border-style=shadow]:border-transparent data-[border-style=shadow]:focus-visible:border-transparent data-[border-style=shadow]:ring-0 data-[border-style=shadow]:focus-visible:ring-0 data-[border-style=shadow]:shadow-[0_0_4px_rgb(0_0_0_/_0.25),inset_0_0_0_1px_var(--shadow-border-edge)] data-[border-style=shadow]:forced-colors:outline data-[border-style=shadow]:forced-colors:outline-1 data-[border-style=shadow]:forced-colors:outline-[CanvasText] data-[border-style=shadow]:forced-colors:focus-visible:outline-2 data-[border-style=shadow]:forced-colors:focus-visible:outline-[Highlight]',\n        classes?.root,\n        className\n      )}\n      data-border-style={borderStyle}\n    >\n      <SegmentedControlIndicator\n        aria-hidden=\"true\"\n        className={cn(\n          'pointer-events-none absolute bottom-[var(--switcher-pad)] left-[var(--segmented-control-indicator-left)] top-[var(--switcher-pad)] -z-10 w-[var(--segmented-control-indicator-width)] rounded-[var(--switcher-inner-radius)] bg-card border border-border motion-reduce:transition-none',\n          keyboard\n            ? 'transition-none'\n            : 'transition-[left,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',\n          classes?.indicator\n        )}\n      />\n      {choices.map((value) => (\n        <SegmentedControlItem\n          key={value}\n          value={value}\n          disabled={!themes.includes(value)}\n          className={cn(\n            'relative flex min-w-8 cursor-pointer items-center justify-center rounded-[var(--switcher-inner-radius)] px-2 text-muted-foreground outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[checked]:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground [@media(pointer:coarse)]:min-w-11',\n            keyboard\n              ? 'transition-none'\n              : 'transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',\n            classes?.item\n          )}\n        >\n          {React.createElement(\n            value === 'light'\n              ? SunIcon\n              : value === 'dark'\n                ? MoonIcon\n                : MonitorIcon,\n            { 'aria-hidden': true, className: 'size-4 shrink-0' }\n          )}\n          <span className=\"sr-only\">\n            {`${value[0]!.toUpperCase() + value.slice(1)} theme`}\n          </span>\n        </SegmentedControlItem>\n      ))}\n    </SegmentedControl>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uiTheme": {
+      "schemaVersion": 1,
+      "revision": "c971d2170d4f73a77d3c08f6fbbacf19b257e19ddfef01236c05023895c71bf5",
+      "component": "theme-switcher",
+      "framework": "react",
+      "base": "ui-sdk",
+      "tailwind": 4,
+      "language": "ts",
+      "webVersion": "^2.0.0",
+      "cliVersion": "^1.0.0",
+      "compatibleDependencies": {
+        "lucide-react": ">=0.397.0 <2.0.0"
+      }
+    }
+  }
+}

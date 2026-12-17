@@ -44,7 +44,7 @@ const item = (name: string, deps: string[] = []) => ({
       component: name,
       ...variant,
       webVersion: '^2.0.0',
-      cliVersion: '^1.0.0',
+      cliVersion: '^2.4.0',
     },
   },
 });
@@ -66,7 +66,7 @@ test('pins manifest once, resolves dependencies, rejects cycles and unsafe file 
                 revision,
                 index: `${origin}/v1/${revision}/registry.json`,
                 webVersion: '^2.0.0',
-                cliVersion: '^1.0.0',
+                cliVersion: '^2.4.0',
               },
             })
           : records[u],
@@ -96,7 +96,7 @@ test('rejects foreign revision graph and incompatible version before exposing an
       revision,
       index: `${origin}/v1/${revision}/registry.json`,
       webVersion: '^2.0.0',
-      cliVersion: '^1.0.0',
+      cliVersion: '^2.4.0',
     },
   };
 
@@ -117,6 +117,12 @@ test('rejects foreign revision graph and incompatible version before exposing an
     createRegistryClient({ http, cliVersion: '2.0.0' }).resolve(['a'], variant),
     /compatibility/i
   );
+  manifest.stable.cliVersion = '^1.0.0';
+  await assert.rejects(
+    createRegistryClient({ http }).resolve(['a'], variant),
+    /npx uitheme-cli@1\.4\.0/
+  );
+  manifest.stable.cliVersion = '^2.4.0';
   records[url('a')] = item('a');
 
   const invalid = {
@@ -185,7 +191,7 @@ test('names the URL and the cause when the registry cannot be reached', async ()
   await assert.rejects(
     createRegistryClient({ origin: `http://127.0.0.1:${port}/r` }).manifest(),
     {
-      message: `Registry request failed (ECONNREFUSED): http://127.0.0.1:${port}/r/manifest.json`,
+      message: `Registry request failed (ECONNREFUSED): http://127.0.0.1:${port}/r/v2/manifest.json`,
     }
   );
 });
@@ -273,7 +279,7 @@ const rangeClient = (ranges: CompatibleRanges) =>
                 revision,
                 index: `${origin}/v1/${revision}/registry.json`,
                 webVersion: '^2.0.0',
-                cliVersion: '^1.0.0',
+                cliVersion: '^2.4.0',
               },
             }
           : withRanges(ranges),

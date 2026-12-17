@@ -1,0 +1,90 @@
+---
+title: React
+metaTitle: React dark mode and theme toggle
+description: Add dark mode, theme state, and theme controls to a client-rendered React app.
+---
+
+## Install
+
+Install the runtime in your existing React app. Keep your current styling system.
+
+```sh
+npm install uitheme-web@latest
+```
+
+## Add the provider
+
+Wrap the part of your app that needs theme state. Register every palette key that your CSS defines.
+
+```tsx
+import { UIThemeProvider } from 'uitheme-web/react';
+
+export function App() {
+  return (
+    <UIThemeProvider
+      defaultTheme="system"
+      colorThemes={['default', 'caffeine']}
+    >
+      <YourApp />
+    </UIThemeProvider>
+  );
+}
+```
+
+## Provider options
+
+`UIThemeProvider` accepts these options.
+
+| Prop                        | Default    | Behavior                                                                                                                                  |
+| --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `disableTransitionOnChange` | `false`    | When `true`, `setTheme` and `setColorTheme` switch off CSS transitions for the change. The provider restores them right after the change. |
+| `nonce`                     | none       | Sets the `nonce` on every `<style>` element that the library injects. Use it with a `style-src 'nonce-…'` Content Security Policy.        |
+| `globalClassName`           | `'dark'`   | The class on `<html>` for the dark theme.                                                                                                 |
+| `colorThemePrefix`          | `'theme-'` | The prefix of the palette class on `<html>`. The palette `ocean` gives the class `theme-ocean`.                                           |
+
+```tsx
+<UIThemeProvider nonce={nonce} disableTransitionOnChange>
+  <YourApp />
+</UIThemeProvider>
+```
+
+## Change the theme
+
+Call the hook inside the provider. Pass the clicked element to anchor an animated transition.
+
+```tsx
+import { useUITheme } from 'uitheme-web/react';
+
+export function DarkModeButton() {
+  const { switchTheme } = useUITheme();
+  return (
+    <button
+      onClick={(event) =>
+        void switchTheme('dark', { element: event.currentTarget })
+      }
+    >
+      Use dark mode
+    </button>
+  );
+}
+```
+
+Use `setTheme` for an immediate change. [Theme transitions](/docs/transitions) lists the animation types and options. Use `switchColorTheme` to change a registered palette. `theme` stores the preference; `resolvedTheme` is light or dark.
+
+## Add styles and controls
+
+Define your light, `.dark`, and `.theme-caffeine` styles. Follow [Tailwind and palette setup](/docs/installation#tailwind-and-palettes) when using registry controls.
+
+For editable controls, preview the installation first:
+
+```sh
+npx uitheme-cli init --dry-run
+npx uitheme-cli init
+npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+```
+
+For Vite, Farm, Rsbuild, Rspack, webpack, Parcel, Bun, Ionify, or esbuild, follow [React SPA build tools](/docs/guides/spa-build-tools). That guide adds the script that prevents a light flash on load. For server rendering, use the [Next.js](/docs/guides/nextjs) or [TanStack Start](/docs/guides/tanstack-start) guide.
+
+## Example
+
+See the [React controls in the Next.js example](https://github.com/tonyedgal/uitheme-framework-guides/tree/main/apps/example-next/components/theme). These controls use the same React hook. The complete app uses the Next.js provider described in its guide.
