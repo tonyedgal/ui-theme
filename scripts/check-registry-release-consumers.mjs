@@ -177,7 +177,7 @@ const directories = {
   '@ui-theme/solid': 'solid',
   '@ui-theme/svelte': 'svelte',
   '@ui-theme/vue': 'vue',
-  'uitheme-cli': 'ui-theme-cli',
+  '@ui-theme/cli': 'ui-theme-cli',
 };
 
 function candidate(name, version) {
@@ -255,16 +255,16 @@ try {
     ...registryFrameworks.map((framework) => runtimePackage(framework)),
   ];
 
-  for (const name of [...runtimeNames, 'uitheme-cli'])
+  for (const name of [...runtimeNames, '@ui-theme/cli'])
     versions[name] = version(name);
   const webVersion = versions[coreRuntime];
-  const cliVersion = versions['uitheme-cli'];
+  const cliVersion = versions['@ui-theme/cli'];
 
   const runtime = Object.fromEntries(
     runtimeNames.map((name) => [name, candidate(name, versions[name])])
   );
 
-  const cli = candidate('uitheme-cli', cliVersion);
+  const cli = candidate('@ui-theme/cli', cliVersion);
 
   // Link every runtime dependency of the packed CLI, so that a new dependency
   // cannot be missing from this check.

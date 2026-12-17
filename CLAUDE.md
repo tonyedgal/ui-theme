@@ -90,6 +90,12 @@ Build `@ui-theme/core` before a framework package, and build a package before
 testing a consumer: the browser fixtures import the published entry points from
 `dist`, rather than importing source files directly.
 
+`uitheme-web` 2.3.0 and `uitheme-cli` 1.4.0 are frozen: they stay public on npm
+and never release again. `@ui-theme/cli` releases in the same fixed group as the
+runtime packages. `uitheme-cli` 1.4.0 reads `/r/manifest.json`, so that file
+stays frozen in `packages/ui-theme-registry/releases/manifest.json`.
+`@ui-theme/cli` reads `/r/v2/manifest.json`.
+
 `uitheme-web` must keep the exports, formats, and names of 2.3.0.
 `packages/ui-theme/tests/uitheme-web-2.3.0.json` records them, and
 `test:package` compares the build with that record. Add new frameworks to the
@@ -293,7 +299,7 @@ height when the scroll limit changes.
 
 Use one `SiteThemeProvider` for the full website. It wraps `NextUIThemeProvider`
 from `@ui-theme/react/next`. Disable the Fumadocs appearance provider. Header controls
-and registry previews must consume the same UITheme state. Vue, Svelte, and Solid previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
+and registry previews must consume the same UITheme state. Vue, Svelte, Solid, and Angular previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
 overrides on each control through its props. Other controls keep their own settings.
 
 Define default light and dark tokens in `apps/ui-theme-web/app/global.css`.

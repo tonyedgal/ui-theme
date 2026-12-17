@@ -1,0 +1,11 @@
+{
+  "title": "UI-Theme",
+  "pages": [
+    "index",
+    "installation",
+    "transitions",
+    "cli",
+    "guides",
+    "migration"
+  ]
+}

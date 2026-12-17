@@ -39,6 +39,7 @@ export default defineConfig([
     'apps/ui-theme-web/public/vue-preview/**',
     'apps/ui-theme-web/public/svelte-preview/**',
     'apps/ui-theme-web/public/solid-preview/**',
+    'apps/ui-theme-web/public/angular-preview/**',
     '**/expo-env.d.ts',
     '**/.source/**',
     '**/.output/**',

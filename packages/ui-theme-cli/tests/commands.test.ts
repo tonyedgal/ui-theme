@@ -547,7 +547,7 @@ function registryWith(
         revision: 'abc12345',
         index: '/r/v1/abc12345/registry.json',
         webVersion: '^2.0.0',
-        cliVersion: '^1.0.0',
+        cliVersion: '^2.4.0',
       },
     },
     items: [
@@ -569,7 +569,7 @@ function registryWith(
             tailwind: 4,
             language: 'ts',
             webVersion: '^2.0.0',
-            cliVersion: '^1.0.0',
+            cliVersion: '^2.4.0',
           },
         },
       },
@@ -1098,7 +1098,7 @@ describe('apps on uitheme-web', () => {
         registry: registryWith(),
       })
     ).toBe(2);
-    expect(out.output()).toContain(`npx uitheme-cli migrate packages ${cwd}`);
+    expect(out.output()).toContain(`npx @ui-theme/cli migrate packages ${cwd}`);
     expect(out.output()).toContain('Nothing changed.');
     expect(await readFile(join(cwd, 'src/main.tsx'), 'utf8')).toBe(provider);
     expect(record.installed).toEqual([]);

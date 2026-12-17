@@ -27,7 +27,7 @@ function tool(command, args, options) {
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-const directory = mkdtempSync(join(tmpdir(), 'uitheme-cli-consumer-'));
+const directory = mkdtempSync(join(tmpdir(), 'ui-theme-cli-consumer-'));
 
 try {
   tool('pnpm', ['pack', '--pack-destination', directory], {
@@ -41,7 +41,7 @@ try {
     join(directory, 'package.json'),
     JSON.stringify({
       private: true,
-      dependencies: { 'uitheme-cli': `file:${join(directory, archive)}` },
+      dependencies: { '@ui-theme/cli': `file:${join(directory, archive)}` },
     })
   );
   tool('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], {
@@ -49,7 +49,7 @@ try {
     stdio: 'pipe',
     timeout: 120_000,
   });
-  const binary = join(directory, 'node_modules/uitheme-cli/dist/index.js');
+  const binary = join(directory, 'node_modules/@ui-theme/cli/dist/index.js');
 
   const run = (...args) =>
     execFileSync(process.execPath, [binary, ...args], {
@@ -92,7 +92,7 @@ try {
       ),
     ].sort();
 
-  assert.equal(run('--version').trim(), `uitheme-cli ${manifest.version}`);
+  assert.equal(run('--version').trim(), `@ui-theme/cli ${manifest.version}`);
   assert.match(run('--help'), /info\|init\|list\|add\|diff\|migrate/);
   assert.deepEqual(loadedParsers('--help'), []);
   assert.deepEqual(loadedParsers('--version'), []);
@@ -119,7 +119,7 @@ try {
     "import { useTheme } from '@ui-theme/web/react';\n"
   );
   const before = readFileSync(join(app, 'legacy.ts'), 'utf8');
-  assert.match(run('migrate', '--cwd', app, '--dry-run'), /uitheme-web\/react/);
+  assert.match(run('migrate', '--cwd', app, '--dry-run'), /'@ui-theme\/react'/);
   assert.equal(readFileSync(join(app, 'legacy.ts'), 'utf8'), before);
   writeFileSync(
     join(app, 'current.ts'),
@@ -133,7 +133,7 @@ try {
     !Object.keys(
       JSON.parse(
         readFileSync(
-          join(directory, 'node_modules/uitheme-cli/package.json'),
+          join(directory, 'node_modules/@ui-theme/cli/package.json'),
           'utf8'
         )
       ).dependencies
