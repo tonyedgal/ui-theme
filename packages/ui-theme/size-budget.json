@@ -1,0 +1,19 @@
+{
+  "dist/core/index.js": 8454,
+  "dist/core/index.cjs": 8552,
+  "dist/react/index.js": 10797,
+  "dist/react/index.cjs": 10889,
+  "dist/next/index.js": 9487,
+  "dist/next/index.cjs": 9527,
+  "dist/server/index.js": 3501,
+  "dist/server/index.cjs": 3573,
+  "dist/tanstack/index.js": 8216,
+  "dist/tanstack/index.cjs": 8190,
+  "dist/vue/index.js": 2127,
+  "dist/vue/index.cjs": 2182,
+  "dist/vue/bootstrap.js": 901,
+  "dist/vue/bootstrap.cjs": 928,
+  "dist/vite/index.js": 1120,
+  "dist/vite/index.cjs": 1120,
+  "dist/nuxt.js": 1777
+}

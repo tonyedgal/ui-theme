@@ -4,14 +4,23 @@
 human communication, and commits. This file describes the project.
 
 UI-Theme is a TypeScript monorepo for a theme library, its website and
-reference applications. The published library is `uitheme-web`. The website
-workspace is `ui-theme-web`; these names refer to different packages.
+reference applications. The published runtime is `@ui-theme/core` and one
+package for each framework, such as `@ui-theme/react` and `@ui-theme/vue`.
+`uitheme-web` is the compatibility package: it bundles their sources with the
+2.3.0 entry points. The website workspace is `ui-theme-web`; these names refer
+to different packages. Reserve `@ui-theme/web` for future Web Components.
 
 ## Stack
 
 - pnpm workspaces and Turborepo; Node.js >=22.18.0. Use the pnpm version in
   the root `packageManager` field.
-- Runtime: TypeScript, optional React/Vue/Nuxt adapters, tsup, Vitest, and Playwright. UI primitives belong to copied registry controls.
+- Runtime: TypeScript, a framework-free core with one package per framework, tsup, Vitest, and Playwright. UI primitives belong to copied registry controls.
+- Framework packages have `@ui-theme/core` and their framework as peer
+  dependencies. They import only the core entry points, never core source files.
+- `@ui-theme/core/internal` is private to the `@ui-theme` packages, but
+  append-only within a major version: add exports, but never remove them or
+  change them incompatibly. Breaking changes wait for a major release. Peers use
+  `^` ranges, so an older framework package can run with a newer core.
 - Website: Next.js App Router, React, Fumadocs with MDX, Tailwind CSS v4,
   shadcn components, and Hugeicons.
 - ESLint uses the root flat configuration. Prettier controls formatting.
@@ -19,17 +28,29 @@ workspace is `ui-theme-web`; these names refer to different packages.
 ## Project structure
 
 ```text
-packages/ui-theme/             # Published uitheme-web library
-  src/core/                    # Animation, transition, storage, and shared types
-  src/react/                   # Hooks and providers
-  src/vue/                     # Vue plugin, provider, and composables
-  src/nuxt.ts                  # Nuxt 4 module
-  src/tanstack/                # TanStack server helpers
+packages/core/                 # @ui-theme/core: state, storage, scripts, transitions
+  src/server.ts                # Server helpers (./server)
+  src/vite.ts                  # Vite plugin (./vite)
+  src/internal.ts              # Helpers for the framework packages only
+packages/react/                # @ui-theme/react: hooks and providers
+  src/next.ts                  # Next.js provider (./next)
+  src/tanstack.ts              # TanStack server helpers (./tanstack)
+  tests/browser/               # React browser fixture and Playwright tests
+  tests/types/                 # Consumer type contracts
+packages/vue/                  # @ui-theme/vue: plugin, provider, and composables
+  src/nuxt-module.ts           # Nuxt 4 module (./nuxt)
+  tests/vue-browser/           # Vue and Nuxt browser fixtures
+packages/svelte/               # @ui-theme/svelte: context provider and SvelteKit hooks (ESM only)
+  src/sveltekit.ts             # SvelteKit handle and cookie storage (./sveltekit)
+  tests/svelte-browser/        # Svelte and SvelteKit browser fixtures
+packages/solid/                # @ui-theme/solid: provider and useUITheme for Solid 2 (ESM only)
+  tests/solid-browser/         # Solid and Solid SSR browser fixtures
+packages/angular/              # @ui-theme/angular: providers and signals for Angular 21 and 22 (ESM only)
+  src/ssr.ts                   # Angular SSR response helpers (./ssr)
+  tests/angular-browser/       # Angular SSR browser fixture
+packages/ui-theme/             # uitheme-web: compatibility bundle of core, React, and Vue
 packages/ui-theme-cli/         # Optional installation and migration CLI
 packages/ui-theme-registry/    # Private templates, builder, and immutable release archives
-  tests/browser/               # Browser fixture and Playwright tests
-  tests/types/                 # Consumer type contracts
-  scripts/smoke-v2-package.mjs     # Packed package verification
 apps/ui-theme-web/             # Website and documentation
   app/(home)/                  # Home page
   app/docs/                    # Documentation routes
@@ -45,11 +66,16 @@ Run these from the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm --filter @ui-theme/core build
+pnpm --filter @ui-theme/react build
+pnpm --filter @ui-theme/react test
+pnpm --filter @ui-theme/react test:types
+pnpm --filter @ui-theme/react test:browser
+pnpm --filter @ui-theme/vue test:browser
+pnpm --filter @ui-theme/svelte test:browser
+pnpm --filter @ui-theme/solid test:browser
+pnpm --filter @ui-theme/angular test:browser
 pnpm --filter uitheme-web build
-pnpm --filter uitheme-web typecheck
-pnpm --filter uitheme-web test
-pnpm --filter uitheme-web test:types
-pnpm --filter uitheme-web test:browser
 pnpm --filter uitheme-web test:package
 pnpm --filter ui-theme-web dev
 pnpm --filter ui-theme-web typecheck
@@ -58,10 +84,24 @@ pnpm lint:check
 pnpm format:check
 ```
 
-The library browser fixture uses `http://127.0.0.1:4179`. The website normally
+The React browser fixture uses `http://127.0.0.1:4179`. The website normally
 uses port 3000. Check for an existing server before starting another server.
-Build the library before testing a consumer: the browser fixture imports the
-published entry points from `dist`, rather than importing source files directly.
+Build `@ui-theme/core` before a framework package, and build a package before
+testing a consumer: the browser fixtures import the published entry points from
+`dist`, rather than importing source files directly.
+
+`uitheme-web` 2.3.0 and `uitheme-cli` 1.4.0 are frozen: they stay public on npm
+and never release again. `@ui-theme/cli` releases in the same fixed group as the
+runtime packages. `uitheme-cli` 1.4.0 reads `/r/manifest.json`, so that file
+stays frozen in `packages/ui-theme-registry/releases/manifest.json`.
+`@ui-theme/cli` reads `/r/v2/manifest.json`.
+
+`uitheme-web` must keep the exports, formats, and names of 2.3.0.
+`packages/ui-theme/tests/uitheme-web-2.3.0.json` records them, and
+`test:package` compares the build with that record. Add new frameworks to the
+`@ui-theme/*` packages only. Registry controls, the CLI, and the website use the
+`@ui-theme/*` packages. Never mix them with `uitheme-web` in one app: the
+providers do not share state.
 
 ## Theme and animation contracts
 
@@ -238,7 +278,7 @@ Keep each registry control and its small icon renderer in one main component
 file. Icon Theme Toggle also installs Theme Toggle as a registry dependency.
 Reuse the configured shared `cn` utility. Do not add copied transition, border,
 icon, class, or disclosure helpers. Import `ThemeControlTransitionProps` from
-`uitheme-web/react` or `uitheme-web/vue`. Pass settings to the runtime directly;
+`@ui-theme/react` or `@ui-theme/vue`. Pass settings to the runtime directly;
 undefined settings preserve the provider defaults. Only slide controls accept
 `slideDirection`.
 
@@ -258,8 +298,8 @@ height when the scroll limit changes.
 ## Website theme tokens
 
 Use one `SiteThemeProvider` for the full website. It wraps `NextUIThemeProvider`
-from `uitheme-web/next`. Disable the Fumadocs appearance provider. Header controls
-and registry previews must consume the same UITheme state. Vue previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
+from `@ui-theme/react/next`. Disable the Fumadocs appearance provider. Header controls
+and registry previews must consume the same UITheme state. Vue, Svelte, Solid, and Angular previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
 overrides on each control through its props. Other controls keep their own settings.
 
 Define default light and dark tokens in `apps/ui-theme-web/app/global.css`.

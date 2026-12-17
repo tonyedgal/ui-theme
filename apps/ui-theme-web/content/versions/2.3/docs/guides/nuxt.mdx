@@ -1,0 +1,51 @@
+---
+title: Nuxt
+metaTitle: Nuxt 4 dark mode and themes
+description: Use the UI-Theme module in a Nuxt 4 application.
+---
+
+## Install
+
+The module supports Nuxt 4. The CLI rejects Nuxt 3 automatic setup before changing files.
+
+```sh
+npm install uitheme-web@latest
+```
+
+## Register the module
+
+```ts title="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ['uitheme-web/nuxt'],
+  uiTheme: {
+    defaultTheme: 'system',
+    colorThemes: ['default', 'caffeine'],
+  },
+});
+```
+
+`uitheme-web/nuxt` is ES module only, because Nuxt 4 is ES module only. Import `uitheme-web/vue` from a component as usual. The Vue entries also have a [CommonJS form](/docs/guides/vue#import-formats).
+
+The module supplies the theme integration. Keep palette styles in your application CSS. Do not add a second app-wide plugin or provider around the module's setup.
+
+## Use theme state
+
+Use `useUITheme` from `uitheme-web/vue` in a component's setup. The [Vue composable example](/docs/guides/vue#use-the-composable) also applies to Nuxt.
+
+Use a fresh state for each server request. Check the initial appearance before hydration and the saved preference after reload. Keep the registered palette keys consistent with your CSS.
+
+## Install controls
+
+With Tailwind configured, preview the changes before applying them:
+
+```sh
+npx uitheme-cli init --dry-run
+npx uitheme-cli init
+npx uitheme-cli add theme-toggle theme-selector color-theme-selector --base reka
+```
+
+Keep controls under the app's configured component alias. Nuxt 4 normally places application code under `app/`.
+
+## Example
+
+Open the [Nuxt example](https://github.com/tonyedgal/uitheme-framework-guides/tree/main/apps/example-nuxt). Review `nuxt.config.ts` and the [shared Vue screens](https://github.com/tonyedgal/uitheme-framework-guides/tree/main/apps/vue-theme-demo).

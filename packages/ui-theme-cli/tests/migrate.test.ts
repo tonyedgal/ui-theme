@@ -43,14 +43,17 @@ test('preview reports migration without changing files or unrelated string liter
     })
   ).toBe(0);
   expect(output.join('\n')).toContain('src.ts');
+  expect(output.join('\n')).toContain(
+    'Dependencies: @ui-theme/core@^2.4.0 @ui-theme/react@^2.4.0.'
+  );
   expect(await readFile(join(root, 'src.ts'), 'utf8')).toBe(source);
   expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(0);
   expect(await readFile(join(root, 'src.ts'), 'utf8')).toBe(
-    source.replace("from '@ui-theme/web/react'", "from 'uitheme-web/react'")
+    source.replace("from '@ui-theme/web/react'", "from '@ui-theme/react'")
   );
   expect(
     JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
-  ).toEqual({ 'uitheme-web': '^2.0.0' });
+  ).toEqual({ '@ui-theme/core': '^2.4.0', '@ui-theme/react': '^2.4.0' });
 });
 
 test('Vue SFC imports and Nuxt module entries migrate while template text and comments remain exact', async () => {
@@ -65,18 +68,15 @@ test('Vue SFC imports and Nuxt module entries migrate while template text and co
   expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(0);
   expect(await readFile(join(root, 'App.vue'), 'utf8')).toBe(
     source
-      .replace("from 'uitheme-vue'", "from 'uitheme-web/vue'")
-      .replace(
-        "from 'uitheme-vue/bootstrap'",
-        "from 'uitheme-web/vue/bootstrap'"
-      )
+      .replace("from 'uitheme-vue'", "from '@ui-theme/vue'")
+      .replace("from 'uitheme-vue/bootstrap'", "from '@ui-theme/vue/bootstrap'")
   );
   expect(await readFile(join(root, 'nuxt.config.ts'), 'utf8')).toContain(
-    "'uitheme-web/nuxt'"
+    "'@ui-theme/vue/nuxt'"
   );
   expect(
     JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
-  ).toEqual({ 'uitheme-web': '^2.0.0' });
+  ).toEqual({ '@ui-theme/core': '^2.4.0', '@ui-theme/vue': '^2.4.0' });
 });
 
 test('missing local controls and custom props stop all writes with actionable manual status', async () => {
@@ -91,7 +91,7 @@ test('missing local controls and custom props stop all writes with actionable ma
   ).toBe(2);
   expect(errors.join('\n')).toMatch(/manual-required/);
   expect(errors.join('\n')).toMatch(/UIThemeSwitcher/);
-  expect(errors.join('\n')).toMatch(/install uitheme-web@latest/i);
+  expect(errors.join('\n')).toMatch(/install @ui-theme\/core/i);
   expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest);
   expect(await readFile(join(root, 'App.tsx'), 'utf8')).toBe(source);
 });
@@ -157,4 +157,110 @@ test('--yes never accepts a modified installed control as a known mapping', asyn
 
   expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(2);
   expect(await readFile(join(root, 'App.tsx'), 'utf8')).toBe(source);
+});
+
+test('@ui-theme/web 2.x is a different package and stays unchanged', async () => {
+  const manifest = '{"dependencies":{"@ui-theme/web":"^2.0.0"}}\n';
+  const source = `import { register } from '@ui-theme/web';\n`;
+  const root = await fixture({ 'package.json': manifest, 'main.ts': source });
+
+  expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(0);
+  expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest);
+  expect(await readFile(join(root, 'main.ts'), 'utf8')).toBe(source);
+});
+
+const nextApp = `import { NextUIThemeProvider } from 'uitheme-web/next';\nimport { getThemeScript } from 'uitheme-web/next/server';\nimport { useUITheme } from 'uitheme-web/react';\nimport { buildServerThemeData } from 'uitheme-web/tanstack';\nimport { createThemeController } from 'uitheme-web';\nimport type { Theme } from 'uitheme-web/core';\nconst lazy = () => import('uitheme-web/react');\n`;
+
+test('migrate packages moves every entry point and is idempotent', async () => {
+  const root = await fixture({
+    'package.json':
+      '{\n  "dependencies": {\n    "next": "^16.0.0",\n    "uitheme-web": "^2.3.0"\n  }\n}\n',
+    'app/layout.tsx': nextApp,
+    'vite.config.ts': `import { themeScript } from 'uitheme-web/vite';\n`,
+  });
+
+  const output: string[] = [];
+
+  expect(
+    await runMigration(['packages', root], {
+      stdout: (text) => output.push(text),
+    })
+  ).toBe(0);
+  expect(output.join('\n')).toContain('Migration status: preview.');
+  expect(await readFile(join(root, 'app/layout.tsx'), 'utf8')).toBe(nextApp);
+
+  expect(await runMigration(['packages', root, '--yes'], {})).toBe(0);
+  expect(await readFile(join(root, 'app/layout.tsx'), 'utf8')).toBe(
+    `import { NextUIThemeProvider } from '@ui-theme/react/next';\nimport { getThemeScript } from '@ui-theme/react/next/server';\nimport { useUITheme } from '@ui-theme/react';\nimport { buildServerThemeData } from '@ui-theme/react/tanstack';\nimport { createThemeController } from '@ui-theme/core';\nimport type { Theme } from '@ui-theme/core';\nconst lazy = () => import('@ui-theme/react');\n`
+  );
+  expect(await readFile(join(root, 'vite.config.ts'), 'utf8')).toBe(
+    `import { themeScript } from '@ui-theme/core/vite';\n`
+  );
+  expect(
+    JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
+  ).toEqual({
+    next: '^16.0.0',
+    '@ui-theme/core': '^2.4.0',
+    '@ui-theme/react': '^2.4.0',
+  });
+
+  const again: string[] = [];
+  expect(
+    await runMigration(['packages', root, '--yes'], {
+      stdout: (text) => again.push(text),
+    })
+  ).toBe(0);
+  expect(again.join('\n')).toContain('Nothing to migrate');
+});
+
+test('migrate packages moves a Nuxt app to @ui-theme/vue', async () => {
+  const root = await fixture({
+    'package.json': '{"dependencies":{"nuxt":"^4.0.0","uitheme-web":"^2.5.1"}}',
+    'nuxt.config.ts': `export default defineNuxtConfig({ modules: ['uitheme-web/nuxt'] });\n`,
+    'app/app.vue': `<script setup lang="ts">\nimport { useUITheme } from 'uitheme-web/vue';\n</script>\n<template><p>uitheme-web/vue</p></template>\n`,
+  });
+
+  expect(await runMigration(['packages', '--cwd', root, '--yes'], {})).toBe(0);
+  expect(await readFile(join(root, 'nuxt.config.ts'), 'utf8')).toContain(
+    "modules: ['@ui-theme/vue/nuxt']"
+  );
+  expect(await readFile(join(root, 'app/app.vue'), 'utf8')).toBe(
+    `<script setup lang="ts">\nimport { useUITheme } from '@ui-theme/vue';\n</script>\n<template><p>uitheme-web/vue</p></template>\n`
+  );
+  expect(
+    JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
+  ).toEqual({
+    nuxt: '^4.0.0',
+    '@ui-theme/core': '^2.5.1',
+    '@ui-theme/vue': '^2.5.1',
+  });
+});
+
+test('migrate packages keeps uitheme-web while a file still imports it', async () => {
+  const root = await fixture({
+    'package.json':
+      '{"dependencies":{"react":"^19.0.0","uitheme-web":"^2.3.0"}}',
+    'a.tsx': `import { useUITheme } from 'uitheme-web/react';\n`,
+    'b.ts': `import x from 'uitheme-web/package.json';\n`,
+  });
+
+  const errors: string[] = [];
+
+  expect(
+    await runMigration(['packages', root, '--yes'], {
+      stderr: (text) => errors.push(text),
+    })
+  ).toBe(2);
+  expect(errors.join('\n')).toContain('b.ts');
+  expect(await readFile(join(root, 'a.tsx'), 'utf8')).toBe(
+    `import { useUITheme } from '@ui-theme/react';\n`
+  );
+  expect(
+    JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
+  ).toEqual({
+    react: '^19.0.0',
+    'uitheme-web': '^2.3.0',
+    '@ui-theme/core': '^2.4.0',
+    '@ui-theme/react': '^2.4.0',
+  });
 });
