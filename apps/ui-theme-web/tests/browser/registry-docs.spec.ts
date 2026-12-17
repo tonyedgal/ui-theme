@@ -21,7 +21,7 @@ async function selectBase(page: Page, name: string, base: string) {
 test('registry links resolve to a pinned, complete local artifact', async ({
   request,
 }) => {
-  const manifestResponse = await request.get('/r/manifest.json');
+  const manifestResponse = await request.get('/r/v2/manifest.json');
   expect(manifestResponse.ok()).toBe(true);
   const manifest = await manifestResponse.json();
   expect(manifest.schemaVersion).toBe(1);
@@ -44,6 +44,19 @@ test('registry links resolve to a pinned, complete local artifact', async ({
       expect((await request.get(new URL(dependency).pathname)).ok()).toBe(true);
     }
   }
+});
+
+test('the 1.x manifest stays on an archived revision for uitheme-cli 1.x', async ({
+  request,
+}) => {
+  const response = await request.get('/r/manifest.json');
+  expect(response.ok()).toBe(true);
+  const manifest = await response.json();
+  expect(manifest.stable.cliVersion).toBe('^1.0.0');
+
+  const index = await request.get(new URL(manifest.stable.index).pathname);
+  expect(index.ok()).toBe(true);
+  expect((await index.json()).items.length).toBeGreaterThan(0);
 });
 
 test('the site serves shadcn records only for supported styles', async ({
