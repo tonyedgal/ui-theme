@@ -6,7 +6,11 @@ import {
   javascriptSource,
   shadcnStyles,
 } from '../src/build.ts';
-import { baseVariants, findBase } from '../../ui-theme-cli/src/bases.ts';
+import {
+  baseVariants,
+  findBase,
+  registryFrameworkLanguages,
+} from '../../ui-theme-cli/src/bases.ts';
 
 import {
   mkdtemp,
@@ -22,7 +26,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // One item per control, base and framework pair, Tailwind major and language.
-const itemCount = controls.length * baseVariants().length * 2 * 2;
+// two tailwind majors for every language a framework emits
+const itemCount = baseVariants().reduce(
+  (total, { framework }) =>
+    total + controls.length * 2 * registryFrameworkLanguages(framework).length,
+  0
+);
 
 const { version: coreVersion } = JSON.parse(
   readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')
@@ -128,15 +137,31 @@ test(`builds all ${itemCount} variants reproducibly from sources with only selec
     });
     assert.ok(!react.files[0].content.includes(': string'));
     assert.deepEqual(
-      JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8')),
+      JSON.parse(await readFile(join(outDir, 'v2/manifest.json'), 'utf8')),
       first.manifest
+    );
+    assert.equal(first.manifest.stable.cliVersion, '^2.4.0');
+
+    // uitheme-cli 1.x keeps the frozen manifest and its archived revision
+    const legacy = await readFile(join(outDir, 'manifest.json'), 'utf8');
+
+    assert.equal(
+      legacy,
+      await readFile(
+        new URL('../releases/manifest.json', import.meta.url),
+        'utf8'
+      )
+    );
+    await readFile(
+      join(outDir, 'v1', JSON.parse(legacy).stable.revision, 'registry.json'),
+      'utf8'
     );
 
     const folders = (await readdir(outDir)).sort();
 
     assert.deepEqual(
       folders,
-      ['manifest.json', 'v1', ...shadcnStyles.keys()].sort()
+      ['manifest.json', 'v1', 'v2', ...shadcnStyles.keys()].sort()
     );
 
     for (const [style, base] of shadcnStyles) {
