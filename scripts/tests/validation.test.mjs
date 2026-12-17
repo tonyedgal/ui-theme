@@ -193,7 +193,7 @@ test('registry source protects schema, installer and website in CI', () => {
     { ci: true }
   );
 
-  assert.deepEqual(plan.packages, ['@ui-theme/registry', 'uitheme-cli']);
+  assert.deepEqual(plan.packages, ['@ui-theme/cli', '@ui-theme/registry']);
   assert.equal(plan.website, true);
   assert.deepEqual(plan.browsers, []);
 });
@@ -203,7 +203,7 @@ test('CLI source protects installer without rebuilding mobile or website', () =>
     ci: true,
   });
 
-  assert.deepEqual(plan.packages, ['uitheme-cli']);
+  assert.deepEqual(plan.packages, ['@ui-theme/cli']);
   assert.equal(plan.website, false);
 });
 

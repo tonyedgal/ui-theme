@@ -1,0 +1,35 @@
+{
+  "name": "theme-disclosure",
+  "type": "registry:ui",
+  "title": "Theme Disclosure",
+  "description": "Expand appearance choices inside the page layout.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.2",
+    "@ui-sdk/core@0.1.0-beta.2",
+    "lucide-react@^1.61.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "theme-disclosure.jsx",
+      "content": "'use client';\nimport * as React from 'react';\nimport { useUITheme, } from 'uitheme-web/react';\nimport { ChevronDownIcon, SunIcon, MoonIcon, MonitorIcon } from 'lucide-react';\nimport { cn } from '@/lib/utils';\nimport { Collapsible, CollapsiblePanel, CollapsibleTrigger, } from '@ui-sdk/react/collapsible';\nimport { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';\nexport const ThemeDisclosure = React.forwardRef(function ThemeDisclosure({ label = 'Theme', disabled = false, open, defaultOpen = false, onOpenChange, maxHeight = 240, direction = 'down', display = 'text', animationType, duration, slideDirection, className, classes, }, ref) {\n    const { theme, themes, mounted, switchTheme } = useUITheme();\n    const id = React.useId();\n    const groupRef = React.useRef(null);\n    const options = themes.map((value) => ({\n        value,\n        label: value\n            .replaceAll('-', ' ')\n            .replace(/\\b\\w/g, (letter) => letter.toUpperCase()),\n    }));\n    const selected = options.find((option) => option.value === theme);\n    const style = {\n        '--disclosure-max-height': `${maxHeight}px`,\n    };\n    return (<div data-direction={direction} className={cn('flex min-w-0 flex-col gap-2 data-[direction=up]:flex-col-reverse', classes?.root, className)}>\n      <span id={id} className={cn('text-sm font-medium text-foreground', classes?.label)}>\n        {label}\n      </span>\n      <Collapsible open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)} disabled={disabled || !mounted} data-direction={direction} className=\"flex flex-col data-[direction=up]:flex-col-reverse min-w-0 [--disclosure-padding:var(--spacing,0.25rem)] rounded-[calc(var(--radius)+var(--disclosure-padding))] bg-muted p-[var(--disclosure-padding)] ring-1 ring-inset ring-border\">\n        <CollapsibleTrigger ref={ref} id={`${id}-trigger`} disabled={disabled || !mounted} className={cn('group flex min-h-10 w-full items-center justify-between gap-3 rounded-[var(--radius)] border border-border bg-card px-3 py-2 text-left text-sm font-medium text-card-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50', classes?.trigger)}>\n          <span className=\"flex min-w-0 items-center gap-2\">\n            <span className=\"sr-only\">{label}: </span>\n            {display === 'icon-text' &&\n            React.createElement(theme === 'light'\n                ? SunIcon\n                : theme === 'dark'\n                    ? MoonIcon\n                    : MonitorIcon, { 'aria-hidden': true, className: 'size-4 shrink-0' })}\n            <span className=\"truncate\">{selected?.label ?? theme}</span>\n          </span>\n          <ChevronDownIcon aria-hidden=\"true\" className={cn('size-4 shrink-0', direction === 'up'\n            ? 'rotate-180 group-data-[open]:rotate-0'\n            : 'group-data-[open]:rotate-180')}/>\n        </CollapsibleTrigger>\n        <CollapsiblePanel keepMounted data-direction={direction} role=\"region\" aria-labelledby={`${id}-trigger`} tabIndex={0} style={style} className={cn('max-h-[min(var(--disclosure-max-height),60svh)] overflow-auto overscroll-contain rounded-b-[var(--radius)] data-[direction=up]:rounded-t-[var(--radius)] data-[direction=up]:rounded-b-none p-1 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [scrollbar-width:thin] [scrollbar-color:var(--muted-foreground)_transparent]', classes?.content)}>\n          <RadioGroup ref={groupRef} aria-labelledby={id} value={theme} disabled={disabled || !mounted} onValueChange={(value) => {\n            const next = themes.find((item) => item === value);\n            if (next)\n                void switchTheme(next, {\n                    element: groupRef.current\n                        ?.querySelectorAll('[data-slot=\"radio\"]')\n                        .item(options.findIndex((option) => option.value === next))\n                        ?.closest('label') ?? null,\n                    animationType,\n                    duration,\n                    slideDirection,\n                });\n        }}>\n            {options.map((option) => (<label key={option.value} className={cn('flex cursor-pointer items-center gap-3 rounded-[max(0px,calc(var(--radius)-2px))] px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring has-[[data-checked]]:bg-accent has-[[data-checked]]:text-accent-foreground has-[[data-disabled]]:cursor-not-allowed has-[[data-disabled]]:opacity-50', classes?.item)}>\n                <Radio value={option.value} className=\"flex size-3.5 shrink-0 items-center justify-center rounded-full border border-muted-foreground bg-background outline-none data-[checked]:border-primary data-[checked]:bg-primary\">\n                  <RadioIndicator className=\"size-1.5 rounded-full bg-primary-foreground\"/>\n                </Radio>\n                {display === 'icon-text' &&\n                React.createElement(option.value === 'light'\n                    ? SunIcon\n                    : option.value === 'dark'\n                        ? MoonIcon\n                        : MonitorIcon, { 'aria-hidden': true, className: 'size-4 shrink-0' })}\n                {option.label}\n              </label>))}\n          </RadioGroup>\n        </CollapsiblePanel>\n      </Collapsible>\n    </div>);\n});\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uiTheme": {
+      "schemaVersion": 1,
+      "revision": "c971d2170d4f73a77d3c08f6fbbacf19b257e19ddfef01236c05023895c71bf5",
+      "component": "theme-disclosure",
+      "framework": "react",
+      "base": "ui-sdk",
+      "tailwind": 4,
+      "language": "js",
+      "webVersion": "^2.0.0",
+      "cliVersion": "^1.0.0",
+      "compatibleDependencies": {
+        "lucide-react": ">=0.397.0 <2.0.0"
+      }
+    }
+  }
+}

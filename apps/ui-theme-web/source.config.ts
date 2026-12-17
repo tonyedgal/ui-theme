@@ -26,6 +26,17 @@ export const docs = defineDocs({
   },
 });
 
+// the docs for uitheme-web 2.3 and uitheme-cli 1.4.0. they do not change.
+export const legacyDocs = defineDocs({
+  dir: 'content/versions/2.3/docs',
+  docs: {
+    schema: frontmatterSchema.extend({ metaTitle: z.string().optional() }),
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
+
 export const componentContent = defineCollections({
   type: 'doc',
   dir: 'content/components',
