@@ -547,7 +547,7 @@ function registryWith(
         revision: 'abc12345',
         index: '/r/v1/abc12345/registry.json',
         webVersion: '^2.0.0',
-        cliVersion: '^1.0.0',
+        cliVersion: '^2.4.0',
       },
     },
     items: [
@@ -569,7 +569,7 @@ function registryWith(
             tailwind: 4,
             language: 'ts',
             webVersion: '^2.0.0',
-            cliVersion: '^1.0.0',
+            cliVersion: '^2.4.0',
           },
         },
       },
