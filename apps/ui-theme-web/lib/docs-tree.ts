@@ -1,28 +1,22 @@
 import 'server-only';
 import type { Root } from 'fumadocs-core/page-tree';
 import { componentContent } from 'fumadocs-mdx:collections/server';
-import { source } from './source';
+import { legacySource, source } from './source';
 import { componentGroups, componentDocUrl } from './component-docs';
 
-const tree = source.getPageTree();
+// the general pages: Get started with the migration pages, then Guides
+function generalSections(tree: Root, catalog?: Root['children'][number]) {
+  const guides = tree.children.find(
+    (node) => node.type === 'folder' && node.name === 'Guides'
+  );
 
-const catalog = tree.children.find(
-  (node) => node.type === 'page' && node.url === '/docs/components'
-);
+  const migration = tree.children.find(
+    (node) => node.type === 'folder' && node.name === 'Migration'
+  );
 
-const guides = tree.children.find(
-  (node) => node.type === 'folder' && node.name === 'Guides'
-);
-
-const migration = tree.children.find(
-  (node) => node.type === 'folder' && node.name === 'Migration'
-);
-
-export const docsTree: Root = {
-  ...tree,
-  children: [
+  return [
     {
-      type: 'folder',
+      type: 'folder' as const,
       name: 'Get started',
       children: [
         ...tree.children.filter(
@@ -43,6 +37,19 @@ export const docsTree: Root = {
       ],
     },
     ...(guides ? [guides] : []),
+  ];
+}
+
+const tree = source.getPageTree();
+
+const catalog = tree.children.find(
+  (node) => node.type === 'page' && node.url === '/docs/components'
+);
+
+export const docsTree: Root = {
+  ...tree,
+  children: [
+    ...generalSections(tree, catalog),
     {
       type: 'folder',
       name: 'Components',
@@ -70,4 +77,18 @@ export const docsTree: Root = {
       ],
     },
   ],
+};
+
+const legacyTree = legacySource.getPageTree();
+
+// the 2.3 docs have no component pages. the component pages show the latest controls.
+export const legacyDocsTree: Root = {
+  ...legacyTree,
+  children: generalSections(legacyTree),
+};
+
+// every docs url of each version, for the version selector
+export const docsVersionPages = {
+  latest: source.getPages().map((page) => page.url),
+  '2.3': legacySource.getPages().map((page) => page.url),
 };

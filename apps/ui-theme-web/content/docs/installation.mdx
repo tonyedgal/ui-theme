@@ -1,19 +1,20 @@
 ---
 title: Installation
-metaTitle: Install dark mode and themes for React, Vue, and Svelte
+metaTitle: Install dark mode and themes for React, Vue, Svelte, Solid, and Angular
 description: Install the UI-Theme packages, then add theme controls with the UI-Theme CLI or the shadcn registry.
 ---
 
 ## Choose an install path
 
 Each path uses `@ui-theme/core` and the package for your framework:
-`@ui-theme/react`, `@ui-theme/vue`, or `@ui-theme/svelte`. Pick one path.
+`@ui-theme/react`, `@ui-theme/vue`, `@ui-theme/svelte`, `@ui-theme/solid`, or
+`@ui-theme/angular`. Pick one path.
 
-| Path                                  | Use it when                                                                      |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| Runtime only                          | You build your own controls with the hooks. Any CSS works, Tailwind is optional. |
-| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React, Vue, or Svelte, with Tailwind 3.4 or 4.        |
-| [shadcn](#install-with-shadcn)        | Your React app already uses shadcn with Tailwind 4.                              |
+| Path                                  | Use it when                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Runtime only                          | You build your own controls with the hooks. Any CSS works, Tailwind is optional.          |
+| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React, Vue, Svelte, Solid, or Angular, with Tailwind 3.4 or 4. |
+| [shadcn](#install-with-shadcn)        | Your React app already uses shadcn with Tailwind 4.                                       |
 
 For the runtime only, install the packages and add the provider for your
 framework:
@@ -27,6 +28,12 @@ npm install @ui-theme/core @ui-theme/vue
 
 # Svelte or SvelteKit
 npm install @ui-theme/core @ui-theme/svelte
+
+# Solid
+npm install @ui-theme/core @ui-theme/solid
+
+# Angular
+npm install @ui-theme/core @ui-theme/angular
 ```
 
 The runtime changes theme classes and CSS variables. Supply your own styles.
@@ -163,6 +170,44 @@ Return `readUITheme(cookies)` from the root `+layout.server.ts`.
 Pass that value and `cookieStorage` to `provideUITheme()` in the root `+layout.svelte`.
 The server then renders the saved theme from cookies.
 
+## Solid 2
+
+[Follow the Solid guide](/docs/guides/solid).
+
+```tsx title="src/index.tsx"
+import { render } from '@solidjs/web';
+import { UIThemeProvider } from '@ui-theme/solid';
+import App from './App';
+
+render(
+  () => (
+    <UIThemeProvider colorThemes={['default', 'caffeine']}>
+      <App />
+    </UIThemeProvider>
+  ),
+  document.getElementById('root')!
+);
+```
+
+Wrap the app in `UIThemeProvider`. Call `useUITheme()` from `@ui-theme/solid` in a child component.
+Add the `themeScript()` Vite plugin from `@ui-theme/core/vite` to set the classes before the first paint.
+
+## Angular 21 and 22
+
+[Follow the Angular guide](/docs/guides/angular).
+
+```ts title="src/app/app.config.ts"
+import type { ApplicationConfig } from '@angular/core';
+import { provideUITheme } from '@ui-theme/angular';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideUITheme({ colorThemes: ['default', 'caffeine'] })],
+};
+```
+
+Add `provideUITheme()` to the application providers. Call `injectUITheme()` from `@ui-theme/angular` in a component.
+With server rendering, pass the response of `angularApp.handle()` through `withUITheme()` from `@ui-theme/angular/ssr`.
+
 ## Tailwind and palettes
 
 Use the dark variant for the `.dark` class in your Tailwind configuration.
@@ -221,12 +266,12 @@ controls with `useUITheme()`.
 
 Use the [component catalog](/docs/components) to choose a control. The CLI copies
 editable source into your app. Set up the runtime, provider, and Tailwind first.
-React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK. Svelte supports UI SDK.
+React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK. Svelte, Solid, and Angular support UI SDK.
 Each installed component uses one base. It does not switch bases at runtime.
 
 ```sh
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle --base base-ui
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle --base base-ui
 ```
 
 See the [CLI guide](/docs/cli) for commands, flags, workspace paths, and previews.
@@ -268,7 +313,7 @@ The registry serves Tailwind 4 source only. React Aria styles (`aria-*`) are
 not supported. For Vue or Tailwind 3.4, use the
 [UI-Theme CLI](#install-with-the-cli).
 
-shadcn does not write `uitheme.json`, so `uitheme-cli diff` does not track the
+shadcn does not write `uitheme.json`, so `@ui-theme/cli diff` does not track the
 files that shadcn installs.
 
 ## Native applications

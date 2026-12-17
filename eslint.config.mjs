@@ -23,6 +23,7 @@ const solidFiles = [
   'packages/solid/tests/solid-browser/**/*.{jsx,tsx}',
   'packages/ui-theme-registry/src/templates/solid/**/*.{jsx,tsx}',
   'packages/ui-theme-registry/tests/browser/solid.tsx',
+  'apps/ui-theme-web/preview-solid/**/*.tsx',
 ];
 
 export default defineConfig([
@@ -37,6 +38,8 @@ export default defineConfig([
     '**/.svelte-kit/**',
     'apps/ui-theme-web/public/vue-preview/**',
     'apps/ui-theme-web/public/svelte-preview/**',
+    'apps/ui-theme-web/public/solid-preview/**',
+    'apps/ui-theme-web/public/angular-preview/**',
     '**/expo-env.d.ts',
     '**/.source/**',
     '**/.output/**',
