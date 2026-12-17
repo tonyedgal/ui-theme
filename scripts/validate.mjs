@@ -58,12 +58,12 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
   if (plan.consumers.includes('registry')) {
     for (const name of [
       '@ui-theme/angular',
+      '@ui-theme/cli',
       '@ui-theme/core',
       '@ui-theme/react',
       '@ui-theme/solid',
       '@ui-theme/svelte',
       '@ui-theme/vue',
-      'uitheme-cli',
     ]) {
       if (!plan.packages.includes(name)) run('--filter', name, 'build');
     }

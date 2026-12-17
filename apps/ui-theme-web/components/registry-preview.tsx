@@ -293,7 +293,7 @@ function RegistryContent({
     sourceQuery
   );
 
-  const command = `npx uitheme-cli add ${component} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
+  const command = `npx @ui-theme/cli add ${component} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
   const usageSource = componentUsage(doc, base);
 
   const usage =

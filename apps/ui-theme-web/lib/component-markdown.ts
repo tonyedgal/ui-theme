@@ -25,7 +25,7 @@ export function componentMarkdown({
   markdownSource: string;
   selected?: ComponentSource;
 }) {
-  const command = `npx uitheme-cli add ${doc.name} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
+  const command = `npx @ui-theme/cli add ${doc.name} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
   const entry = componentBase(base);
   const framework = frameworkFor(entry.framework);
   const facts = componentBaseFacts(doc, base);

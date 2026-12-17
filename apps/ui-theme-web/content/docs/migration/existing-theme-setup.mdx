@@ -5,7 +5,7 @@ description: What init does when your app already has a theme provider, and how 
 
 ## What init checks first
 
-`uitheme-cli init` first detects the framework of the app. Then it looks for a
+`@ui-theme/cli init` first detects the framework of the app. Then it looks for a
 theme setup that the app already has. It does this before it adds the UI-Theme
 provider, so it never puts a second provider next to the first one.
 
@@ -16,7 +16,7 @@ provider, so it never puts a second provider next to the first one.
 | None                                   | No theme setup.                                                                         | Adds the UI-Theme provider.                                      | `0`        |
 | UI-Theme, correct                      | The right UI-Theme provider for the framework.                                          | Changes nothing.                                                 | `0`        |
 | [UI-Theme, wrong or partial](#upgrade) | A UI-Theme provider that does not fit the framework, or a setup from an earlier `init`. | Upgrades the setup in place.                                     | `0` or `2` |
-| [UI-Theme 1](#v1)                      | `@ui-theme/web` 1.x or `uitheme-vue`.                                                   | Asks you to run `uitheme-cli migrate` first.                     | `2`        |
+| [UI-Theme 1](#v1)                      | `@ui-theme/web` 1.x or `uitheme-vue`.                                                   | Asks you to run `@ui-theme/cli migrate` first.                   | `2`        |
 | [next-themes](#next-themes)            | `next-themes` in a Next.js, TanStack Start, or Vite React app.                          | Converts the provider and the hooks, then removes `next-themes`. | `0` or `2` |
 | [shadcn provider](#shadcn-provider)    | The theme provider from the shadcn dark mode guide for Vite or TanStack Start.          | Rewrites the provider file on top of UI-Theme.                   | `0` or `2` |
 | [Other library](#other-library)        | Another theme library, such as `@nuxtjs/color-mode`.                                    | Changes no theme file. Prints the next steps.                    | `2`        |
@@ -60,9 +60,9 @@ Then `init` converts when a converter applies. In all other cases, it uses
 `manual`. Use `--existing` to choose without a question:
 
 ```sh
-npx uitheme-cli init --existing convert
-npx uitheme-cli init --existing manual
-npx uitheme-cli init --existing alongside
+npx @ui-theme/cli init --existing convert
+npx @ui-theme/cli init --existing manual
+npx @ui-theme/cli init --existing alongside
 ```
 
 If the choice does not apply to the class, `init` says so and uses `manual`.
@@ -72,7 +72,7 @@ differ from the uitheme version.
 Preview the result before you apply it:
 
 ```sh
-npx uitheme-cli init --dry-run
+npx @ui-theme/cli init --dry-run
 ```
 
 The plan shows the line `existing theme setup: <class> -> <choice>`, the signals,
@@ -246,9 +246,9 @@ Vite React accepts `UIThemeProvider` and `ViteUIThemeProvider`.
 or when a file imports them. Run the migration first, then run `init` again:
 
 ```sh
-npx uitheme-cli migrate --dry-run
-npx uitheme-cli migrate
-npx uitheme-cli init
+npx @ui-theme/cli migrate --dry-run
+npx @ui-theme/cli migrate
+npx @ui-theme/cli init
 ```
 
 See [Migrate to v2](/docs/migration).
