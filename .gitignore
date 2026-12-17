@@ -53,4 +53,5 @@ playwright-report/
 test-results/
 
 **/.nuxt/
+**/.svelte-kit/
 **/.output/

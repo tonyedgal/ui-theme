@@ -10,6 +10,12 @@ const fixtures: Record<RegistryFramework, () => Promise<void>> = {
   vue: async () => {
     await import('./vue');
   },
+  svelte: async () => {
+    await import('./svelte');
+  },
+  solid: async () => {
+    await import('./solid');
+  },
 };
 
 const framework = new URLSearchParams(location.search).get('framework');

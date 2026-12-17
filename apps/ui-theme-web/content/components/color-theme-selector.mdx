@@ -96,6 +96,27 @@ Use this checklist when a coding agent adds the control.
 
 </RegistryVue>
 
+<RegistrySvelte>
+
+- Use `@ui-theme/svelte` for the runtime. Import the control from its installed local file. The runtime does not export styled controls.
+- Call `provideUITheme` in the root component. In SvelteKit, call it in the root `+layout.svelte` with the options from `readUITheme`, and add `uiThemeHandle` to `src/hooks.server.ts`. Follow the SvelteKit guide.
+
+</RegistrySvelte>
+
+<RegistrySolid>
+
+- Use `@ui-theme/solid` for the runtime. Import the control from its installed local file. The runtime does not export styled controls.
+- Wrap the app in `UIThemeProvider` in the `render()` call of the entry. The controls need Solid 2. Follow the Solid guide.
+
+</RegistrySolid>
+
+<RegistryAngular>
+
+- Use `@ui-theme/angular` for the runtime. Import the control class from its installed local file into the `imports` of a component. The runtime does not export styled controls.
+- Add `provideUITheme()` to the application providers in `src/app/app.config.ts`. With server rendering, follow the Angular guide for `withUITheme()` and cookies. The controls are TypeScript only, and `@ui-sdk/angular` is experimental.
+
+</RegistryAngular>
+
 - Before installation, select the framework, primitive base, Tailwind major version, and language. Run the CLI inside the app or pass `--cwd`.
 - Preview changes with `--dry-run`. Keep edited local files. Review the differences before using `--overwrite`.
 - Keep appearance and `colorTheme` separate. Use the palette action to change colors.

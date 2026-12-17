@@ -5,7 +5,7 @@ import {
   type Base,
   type RegistryFramework,
 } from '../../../packages/ui-theme-cli/src/bases';
-import { frameworkFor } from './component-frameworks';
+import { frameworkDocs, frameworkFor } from './component-frameworks';
 
 export interface ComponentBaseEntry {
   /** The URL segment. It is the base id when the base has one framework. */
@@ -26,6 +26,7 @@ export interface ComponentBaseEntry {
 // One page set per base and framework pair, from the base manifest. Frameworks
 // follow the registry order; the manifest order holds inside each framework.
 export const componentBases: ComponentBaseEntry[] = registryFrameworks
+  .filter((framework) => frameworkDocs[framework])
   .flatMap((framework) =>
     baseVariants().filter((variant) => variant.framework === framework)
   )
@@ -188,8 +189,8 @@ export function componentPageDescription(
   description: string
 ) {
   const installers = base.shadcn
-    ? 'uitheme-cli or the shadcn CLI'
-    : 'uitheme-cli';
+    ? '@ui-theme/cli or the shadcn CLI'
+    : '@ui-theme/cli';
 
   return `${description} Install the ${findBase(base.base)!.displayName} source for ${frameworkName(base)} with ${installers}.`;
 }
@@ -275,7 +276,12 @@ export function componentUsage(
   base: ComponentBase,
   example?: ComponentExample
 ) {
-  let source = defaultComponentUsage(doc, base);
+  let source = defaultComponentUsage(
+    doc,
+    base,
+    Boolean(example?.animationType)
+  );
+
   const attributes: string[] = [];
   const framework = syntax(base);
 
@@ -292,11 +298,6 @@ export function componentUsage(
     attributes.push(framework.attribute('effect', example.effect));
 
   if (example?.animationType) {
-    source = source.replace(
-      'UIThemeProvider }',
-      'UIThemeProvider, ThemeAnimationType }'
-    );
-
     if (example.slideDirection)
       attributes.push(
         framework.attribute('slideDirection', example.slideDirection)
@@ -324,12 +325,15 @@ export function componentUsage(
   return source;
 }
 
-function defaultComponentUsage(doc: ComponentDoc, base: ComponentBase) {
-  const framework = syntax(base);
-
-  const options = doc.name.startsWith('color-theme-')
-    ? ` ${framework.binding('colorThemes', "['default', 'caffeine']")}`
-    : '';
-
-  return framework.usage(doc, options);
+function defaultComponentUsage(
+  doc: ComponentDoc,
+  base: ComponentBase,
+  animation: boolean
+) {
+  return syntax(base).usage(doc, {
+    animation,
+    colorThemes: doc.name.startsWith('color-theme-')
+      ? ['default', 'caffeine']
+      : undefined,
+  });
 }

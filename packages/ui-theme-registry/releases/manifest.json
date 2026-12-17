@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "stable": {
+    "revision": "c971d2170d4f73a77d3c08f6fbbacf19b257e19ddfef01236c05023895c71bf5",
+    "index": "https://www.ui-theme.dev/r/v1/c971d2170d4f73a77d3c08f6fbbacf19b257e19ddfef01236c05023895c71bf5/registry.json",
+    "webVersion": "^2.0.0",
+    "cliVersion": "^1.0.0"
+  }
+}

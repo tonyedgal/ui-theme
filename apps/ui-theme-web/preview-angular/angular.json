@@ -1,0 +1,30 @@
+{
+  "$schema": "../node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "newProjectRoot": "projects",
+  "projects": {
+    "preview": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "../public/angular-preview",
+              "browser": ""
+            },
+            "baseHref": "/angular-preview/",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": ["../app/global.css"],
+            "outputHashing": "all"
+          }
+        }
+      }
+    }
+  }
+}
