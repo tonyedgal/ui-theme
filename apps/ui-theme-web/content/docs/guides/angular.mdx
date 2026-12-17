@@ -148,9 +148,9 @@ The Angular registry offers UI SDK. The controls are standalone components and a
 Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), and add an `@/*` path to `tsconfig.json`, such as `"paths": { "@/*": ["./src/*"] }`. Then preview the CLI changes.
 
 ```sh
-npx uitheme-cli init --dry-run
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
 ```
 
 `init` adds `provideUITheme` to the providers in `src/app/app.config.ts`. If the app has server rendering, `init` also prints the server step. Import a control into the `imports` of a component, and use its element, such as `<theme-toggle />`. The selector is local code, so you can rename it to match your angular-eslint `component-selector` prefix, such as `app-theme-toggle`.

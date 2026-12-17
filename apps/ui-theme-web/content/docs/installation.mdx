@@ -270,8 +270,8 @@ React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the 
 Each installed component uses one base. It does not switch bases at runtime.
 
 ```sh
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle --base base-ui
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle --base base-ui
 ```
 
 See the [CLI guide](/docs/cli) for commands, flags, workspace paths, and previews.
@@ -313,7 +313,7 @@ The registry serves Tailwind 4 source only. React Aria styles (`aria-*`) are
 not supported. For Vue or Tailwind 3.4, use the
 [UI-Theme CLI](#install-with-the-cli).
 
-shadcn does not write `uitheme.json`, so `uitheme-cli diff` does not track the
+shadcn does not write `uitheme.json`, so `@ui-theme/cli diff` does not track the
 files that shadcn installs.
 
 ## Native applications
