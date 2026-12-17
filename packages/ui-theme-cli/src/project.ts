@@ -6,11 +6,14 @@ import { resolve, dirname, join } from 'node:path';
 import semver from 'semver';
 import {
   baseFlagHint,
+  frameworkAlias,
   frameworkCandidates,
   frameworkPackage,
   detectBase,
   findBase,
+  frameworkLabels,
   registryFramework,
+  registryFrameworkLanguages,
   supportsFramework,
   unmetRequirement,
 } from './bases.ts';
@@ -184,6 +187,20 @@ export async function detectProject(
     throw new Error('Unsupported TanStack Start version');
 
   if (
+    framework === 'sveltekit' &&
+    semver.minVersion(frameworkVersion)?.major !== 2
+  )
+    throw new Error('Unsupported SvelteKit version; SvelteKit 2 is required');
+
+  if (
+    framework === 'sveltekit' &&
+    !(await exists(join(cwd, '.svelte-kit/tsconfig.json')))
+  )
+    throw new Error(
+      'SvelteKit has not generated .svelte-kit/tsconfig.json. Run npx svelte-kit sync or install the dependencies, then run the CLI again.'
+    );
+
+  if (
     framework === 'next' &&
     !(await exists(join(cwd, 'app'))) &&
     !(await exists(join(cwd, 'src/app')))
@@ -222,18 +239,21 @@ export async function detectProject(
 
   const aliasKey = Object.keys(paths).find((key) => key.endsWith('/*'));
 
+  const frameworkDefault = frameworkAlias(framework);
+
   const aliasPrefix =
     overrides.aliasPrefix ??
     saved?.aliasPrefix ??
     existing?.aliases?.components?.replace(/\/components.*$/, '') ??
+    frameworkDefault?.prefix ??
     aliasKey?.slice(0, -2) ??
     '@';
 
-  const aliasTarget = aliasDirectory(
-    cwd,
-    realpathSync(cwd),
-    paths[`${aliasPrefix}/*`]?.[0]
-  );
+  const aliasTarget =
+    aliasDirectory(cwd, realpathSync(cwd), paths[`${aliasPrefix}/*`]?.[0]) ??
+    (frameworkDefault?.prefix === aliasPrefix
+      ? join(cwd, frameworkDefault.directory)
+      : undefined);
 
   const explicitComponents =
     overrides.componentsDir ??
@@ -357,15 +377,24 @@ export async function detectProject(
       file === componentsDir && explicitComponents ? workspaceRoot : cwd
     );
 
+  const language =
+    overrides.language ??
+    saved?.language ??
+    (hasTypeScriptConfig ? 'ts' : 'js');
+
+  if (
+    !registryFrameworkLanguages(registryFramework(framework)).includes(language)
+  )
+    throw new Error(
+      `${frameworkLabels[registryFramework(framework)]} controls are available in TypeScript only. Add a tsconfig.json or pass --language ts.`
+    );
+
   return {
     cwd,
     workspaceRoot,
     framework,
     frameworkVersion,
-    language:
-      overrides.language ??
-      saved?.language ??
-      (hasTypeScriptConfig ? 'ts' : 'js'),
+    language,
     packageManager:
       overrides.packageManager ?? saved?.packageManager ?? packageManager,
     tailwind,

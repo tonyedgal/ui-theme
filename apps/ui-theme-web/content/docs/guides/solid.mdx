@@ -1,0 +1,108 @@
+---
+title: Solid
+metaTitle: Solid 2 dark mode and themes
+description: Add shared theme state and dark mode to a Solid 2 application. Use UI SDK controls.
+---
+
+## Install
+
+`@ui-theme/solid` supports Solid 2. It does not support Solid 1.
+
+```sh
+npm install @ui-theme/core @ui-theme/solid
+```
+
+## Import formats
+
+`@ui-theme/solid` is ES module only, because Solid 2 is ES module only. The entry ships its own types.
+
+## Provide the theme
+
+Wrap the app in `UIThemeProvider`. Solid keeps the theme in a context, so every component inside the provider can read it.
+
+```tsx title="src/index.tsx"
+import { render } from '@solidjs/web';
+import { UIThemeProvider } from '@ui-theme/solid';
+import App from './App';
+import './index.css';
+
+render(
+  () => (
+    <UIThemeProvider
+      defaultTheme="system"
+      colorThemes={['default', 'caffeine']}
+    >
+      <App />
+    </UIThemeProvider>
+  ),
+  document.getElementById('root')!
+);
+```
+
+The provider reads its options once, when it is created. Use the actions of `useUITheme` to change the theme later. The provider starts the theme when it mounts and stops it when it unmounts. Import your stylesheet from the app entry. Define styles for the registered palette keys and the light and dark appearances.
+
+## Use the theme
+
+```tsx
+import { useUITheme } from '@ui-theme/solid';
+
+export function DarkModeButton() {
+  const theme = useUITheme();
+
+  return (
+    <>
+      <button onClick={(event) => theme.switchTheme('dark', event)}>
+        Use dark mode
+      </button>
+      <p>{theme.resolvedTheme}</p>
+    </>
+  );
+}
+```
+
+Call `useUITheme` in a component inside `UIThemeProvider`. Without a provider, it throws `useUITheme requires <UIThemeProvider> in a parent component.` Read `theme.theme`, `theme.resolvedTheme`, `theme.colorTheme` and `theme.mounted` in JSX or in a function. These values are reactive. Do not destructure them, because a destructured value does not update.
+
+Pass the click event to use the button as the transition origin. Use `setTheme` for an immediate change. To give a control its own transition settings, pass a function to `useUITheme`. The function keeps component props reactive:
+
+```ts
+const theme = useUITheme(() => ({
+  animationType: props.animationType,
+  duration: props.duration,
+}));
+```
+
+[Theme transitions](/docs/transitions) lists the animation types and options.
+
+## Prevent the flash on load
+
+The theme starts when the provider mounts. Before that, the page shows the default appearance. Add the `themeScript()` Vite plugin to set the classes before the first paint:
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+import solid from '@solidjs/vite-plugin';
+import { themeScript } from '@ui-theme/core/vite';
+
+export default defineConfig({
+  plugins: [solid(), themeScript({ colorThemes: ['default', 'caffeine'] })],
+});
+```
+
+Pass the same options to `themeScript()` and to `UIThemeProvider`. [Script options](/docs/guides/spa-build-tools#script-options) lists them.
+
+## Server rendering
+
+`UIThemeProvider` renders the default theme on the server and in the first client render, so hydration matches. After hydration, it applies the saved choice. To set the classes before the first paint, put the output of `getThemeScript()` from `@ui-theme/solid` in a `<script>` element in the document head. Pass the same options as to the provider.
+
+SolidStart is not supported yet, because no released SolidStart version supports Solid 2.
+
+## Add editable controls
+
+The Solid registry offers UI SDK. Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), then preview the CLI changes.
+
+```sh
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
+```
+
+`init` wraps the element in the `render()` call of `src/index.tsx` or `src/main.tsx` in `UIThemeProvider`. If the entry has another form, `init` prints the step instead.

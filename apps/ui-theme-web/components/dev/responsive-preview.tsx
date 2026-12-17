@@ -59,7 +59,7 @@ export function ResponsivePreview({
       : 'theme-selector.tsx';
 
   const command =
-    'npx uitheme-cli add color-theme-selector --base base-ui --cwd apps/customer-portal --dry-run';
+    'npx @ui-theme/cli add color-theme-selector --base base-ui --cwd apps/customer-portal --dry-run';
 
   return (
     <main

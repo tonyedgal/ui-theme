@@ -5,7 +5,7 @@ import {
   readPreviewTheme,
   type PreviewMessage,
   type PreviewState,
-} from '../lib/vue-preview-protocol';
+} from '../lib/preview-protocol';
 import App from './app.vue';
 
 const params = new URLSearchParams(location.search);

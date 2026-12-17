@@ -7,6 +7,11 @@ no-flash script, and the view transitions. The framework packages use it:
   Next.js, and TanStack Start
 - [`@ui-theme/vue`](https://www.npmjs.com/package/@ui-theme/vue) for Vue and
   Nuxt
+- [`@ui-theme/svelte`](https://www.npmjs.com/package/@ui-theme/svelte) for
+  Svelte and SvelteKit
+- [`@ui-theme/solid`](https://www.npmjs.com/package/@ui-theme/solid) for Solid
+- [`@ui-theme/angular`](https://www.npmjs.com/package/@ui-theme/angular) for
+  Angular and Angular SSR
 
 ## Install
 
