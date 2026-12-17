@@ -32,6 +32,11 @@ import { findBase } from '../packages/ui-theme-cli/src/bases.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+// the @ui-theme packages release as one fixed version group
+const { version: coreVersion } = JSON.parse(
+  readFileSync(join(root, 'packages/core/package.json'), 'utf8')
+);
+
 const temporary = realpathSync(
   mkdtempSync(join(tmpdir(), 'uitheme-registry-shadcn-'))
 );
@@ -281,11 +286,11 @@ try {
         );
 
     assert.match(output, /src\/lib\/utils\.ts/, `${label}: no utils`);
-    assert.match(
-      result.output,
-      /uitheme-web@\^2\.0\.0/,
-      `${label}: no uitheme-web`
-    );
+
+    for (const runtime of ['@ui-theme/core', '@ui-theme/react'].map(
+      (name) => `${name}@^${coreVersion}`
+    ))
+      assert.ok(result.output.includes(runtime), `${label}: no ${runtime}`);
 
     for (const [dependencyBase, dependency] of Object.entries(baseDependencies))
       assert.equal(

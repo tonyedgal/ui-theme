@@ -2,10 +2,20 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": "..",
     "jsx": "react-jsx",
-    "composite": false
+    "composite": false,
+    "paths": {
+      "@ui-theme/core": ["../core/src/index.ts"],
+      "@ui-theme/core/internal": ["../core/src/internal.ts"],
+      "@ui-theme/core/server": ["../core/src/server.ts"]
+    }
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "__tests__"]
+  "include": [
+    "src/**/*",
+    "../core/src/**/*",
+    "../react/src/**/*",
+    "../vue/src/**/*"
+  ],
+  "exclude": ["node_modules", "dist"]
 }

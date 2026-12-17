@@ -23,16 +23,17 @@ import {
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
-import { useNextUITheme } from 'uitheme-web/next';
-import { ThemeAnimationType } from 'uitheme-web/react';
+import { useNextUITheme } from '@ui-theme/react/next';
+import { ThemeAnimationType } from '@ui-theme/react';
 import {
+  previewUrl,
   readPreviewMessage,
-  vuePreviewNote,
-  vuePreviewUrl,
   type PreviewMessage,
   type PreviewState,
-} from '@/lib/vue-preview-protocol';
+} from '@/lib/preview-protocol';
 import { SourceDisclosure } from './docs/source-disclosure';
+import { frameworkFor } from '@/lib/component-frameworks';
+import { registryFrameworkLanguages } from '../../../packages/ui-theme-cli/src/bases';
 import {
   getDocsPagination,
   type NavigationSection,
@@ -121,9 +122,10 @@ const reactPreviews = {
   }
 >;
 
-// Vue pages render their controls in an iframe, so they never use these controls.
+// Frame pages render their controls in an iframe, so they never use these controls.
 function reactPreview(entry: ComponentBaseEntry) {
-  const key = entry.framework === 'vue' ? 'base-ui' : entry.base;
+  const key =
+    frameworkFor(entry.framework).preview === 'frame' ? 'base-ui' : entry.base;
 
   const preview = new Map(Object.entries(reactPreviews)).get(key);
 
@@ -132,13 +134,15 @@ function reactPreview(entry: ComponentBaseEntry) {
   return preview;
 }
 
-function VueFrame({
+function PreviewFrame({
+  app,
   base,
   component,
   example,
   title,
   reserved,
 }: {
+  app: string;
   base: string;
   component: string;
   example: string;
@@ -223,7 +227,8 @@ function VueFrame({
         title={title}
         src={
           start
-            ? vuePreviewUrl({
+            ? previewUrl({
+                app,
                 base,
                 component,
                 example,
@@ -288,7 +293,7 @@ function RegistryContent({
     sourceQuery
   );
 
-  const command = `npx uitheme-cli add ${component} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
+  const command = `npx @ui-theme/cli add ${component} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
   const usageSource = componentUsage(doc, base);
 
   const usage =
@@ -346,8 +351,11 @@ function RegistryContent({
         }
       : {};
 
-    return entry.framework === 'vue' ? (
-      <VueFrame
+    const docs = frameworkFor(entry.framework);
+
+    return docs.preview === 'frame' ? (
+      <PreviewFrame
+        app={docs.previewApp}
         base={entry.name}
         component={component}
         example={example?.id ?? 'default'}
@@ -475,8 +483,8 @@ function RegistryContent({
               <ComponentPreview
                 code={usage}
                 html={usageHtml[`${language}:default`]}
-                flush={entry.framework === 'vue'}
-                note={entry.framework === 'vue' ? vuePreviewNote : undefined}
+                flush={frameworkFor(entry.framework).preview === 'frame'}
+                note={frameworkFor(entry.framework).previewNote}
               >
                 {renderPreview('Default preview')}
               </ComponentPreview>
@@ -508,10 +516,8 @@ function RegistryContent({
                       label={`${example.title} example`}
                       code={code}
                       html={usageHtml[`${language}:${example.id}`]}
-                      flush={entry.framework === 'vue'}
-                      note={
-                        entry.framework === 'vue' ? vuePreviewNote : undefined
-                      }
+                      flush={frameworkFor(entry.framework).preview === 'frame'}
+                      note={frameworkFor(entry.framework).previewNote}
                     >
                       {renderPreview(example.title, example)}
                     </ComponentPreview>
@@ -533,15 +539,18 @@ function RegistryContent({
                     { value: '3', label: '3.4' },
                   ]}
                 />
-                <DocsSelect
-                  label="Source language"
-                  value={language}
-                  onValueChange={(next) => changeVariant('language', next)}
-                  options={[
-                    { value: 'ts', label: 'TypeScript' },
-                    { value: 'js', label: 'JavaScript' },
-                  ]}
-                />
+                {registryFrameworkLanguages(componentBase(base).framework)
+                  .length > 1 && (
+                  <DocsSelect
+                    label="Source language"
+                    value={language}
+                    onValueChange={(next) => changeVariant('language', next)}
+                    options={[
+                      { value: 'ts', label: 'TypeScript' },
+                      { value: 'js', label: 'JavaScript' },
+                    ]}
+                  />
+                )}
               </div>
               <InstallTabs
                 command={command}
@@ -562,13 +571,7 @@ function RegistryContent({
               <CodeBlock
                 code={usage}
                 html={usageHtml[`${language}:default`]}
-                title={
-                  entry.framework === 'vue'
-                    ? 'example.vue'
-                    : language === 'js'
-                      ? 'example.jsx'
-                      : 'example.tsx'
-                }
+                title={frameworkFor(entry.framework).exampleFile(language)}
               />
             </div>
           ),
@@ -637,12 +640,18 @@ export function RegistryPreview(props: RegistryPreviewProps) {
   );
 
   const params = new URLSearchParams(search);
+  const requested = params.get('language') === 'js' ? 'js' : 'ts';
+
+  // a framework without a javascript variant shows its typescript source
+  const languages = registryFrameworkLanguages(
+    componentBase(props.base).framework
+  );
 
   return (
     <RegistryContent
       {...props}
       tailwind={params.get('tailwind') === '3' ? '3' : '4'}
-      language={params.get('language') === 'js' ? 'js' : 'ts'}
+      language={languages.includes(requested) ? requested : languages[0]!}
     />
   );
 }
@@ -724,16 +733,37 @@ export function RegistryApi() {
   );
 }
 
+function FrameworkOnly({
+  tag,
+  children,
+}: {
+  tag: string;
+  children: ReactNode;
+}) {
+  return frameworkFor(componentBase(useRegistryBlocks().base).framework).tag ===
+    tag
+    ? children
+    : null;
+}
+
 export function RegistryReact({ children }: { children: ReactNode }) {
-  return componentBase(useRegistryBlocks().base).framework === 'vue'
-    ? null
-    : children;
+  return <FrameworkOnly tag="React">{children}</FrameworkOnly>;
 }
 
 export function RegistryVue({ children }: { children: ReactNode }) {
-  return componentBase(useRegistryBlocks().base).framework === 'vue'
-    ? children
-    : null;
+  return <FrameworkOnly tag="Vue">{children}</FrameworkOnly>;
+}
+
+export function RegistrySvelte({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Svelte">{children}</FrameworkOnly>;
+}
+
+export function RegistrySolid({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Solid">{children}</FrameworkOnly>;
+}
+
+export function RegistryAngular({ children }: { children: ReactNode }) {
+  return <FrameworkOnly tag="Angular">{children}</FrameworkOnly>;
 }
 
 export function RegistryShadcn({ children }: { children: ReactNode }) {

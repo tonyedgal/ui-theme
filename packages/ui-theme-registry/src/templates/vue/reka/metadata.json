@@ -1,5 +1,8 @@
 {
-  "dependencies": [],
+  "dependencies": [
+    "@ui-theme/core@{{uiThemeVersion}}",
+    "@ui-theme/vue@{{uiThemeVersion}}"
+  ],
   "compatibleDependencies": {
     "@lucide/vue": "^1.0.1"
   },
