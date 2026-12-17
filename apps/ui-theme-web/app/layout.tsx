@@ -1,6 +1,6 @@
 import { DocsProviders } from '@/components/docs/providers';
 import { SiteHeader } from '@/components/site-header';
-import { docsTree } from '@/lib/docs-tree';
+import { docsTree, docsVersionPages, legacyDocsTree } from '@/lib/docs-tree';
 import {
   siteAuthor,
   siteDescription,
@@ -105,7 +105,11 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex min-h-svh flex-col">
         <DocsProviders>
-          <SiteHeader tree={docsTree} />
+          <SiteHeader
+            tree={docsTree}
+            legacyTree={legacyDocsTree}
+            versionPages={docsVersionPages}
+          />
           {children}
         </DocsProviders>
       </body>

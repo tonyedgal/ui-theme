@@ -1,0 +1,45 @@
+---
+title: Introduction
+metaTitle: Theming library for React, Vue, and React Native
+description: UI-Theme adds dark mode, color themes, and view transitions to React, Vue, Next.js, TanStack Start, and Nuxt 4 with one runtime.
+---
+
+Install the runtime once. Choose the import for your framework.
+UI-Theme manages appearance, palettes, persistence, and [animated theme transitions](/docs/transitions).
+Styled controls are source files that you install separately with the UI-Theme CLI or the shadcn registry.
+
+```sh
+npm install uitheme-web@latest
+```
+
+| Environment                      | Import                              |
+| -------------------------------- | ----------------------------------- |
+| Framework-neutral browser engine | `uitheme-web` or `uitheme-web/core` |
+| React                            | `uitheme-web/react`                 |
+| Next.js client provider          | `uitheme-web/next`                  |
+| Next.js server bootstrap         | `uitheme-web/next/server`           |
+| TanStack Start server helpers    | `uitheme-web/tanstack`              |
+| Vue 3                            | `uitheme-web/vue`                   |
+| Vue server bootstrap             | `uitheme-web/vue/bootstrap`         |
+| Nuxt 4 module                    | `uitheme-web/nuxt`                  |
+
+The runtime does not depend on UI primitives. Framework dependencies are optional peer dependencies.
+Install React or Vue in the app that uses that adapter.
+
+<Cards>
+  <Card
+    title="Set up your framework"
+    href="/docs/installation"
+    description="Providers, server bootstrap, and styling."
+  />
+  <Card
+    title="Install controls"
+    href="/docs/components"
+    description="Preview Base UI, Radix, or UI SDK. Get Vue source with Reka or UI SDK."
+  />
+  <Card
+    title="Migrate from v1"
+    href="/docs/migration"
+    description="Move styled controls to local source and update Vue imports."
+  />
+</Cards>
