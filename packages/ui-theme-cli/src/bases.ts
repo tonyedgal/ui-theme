@@ -37,6 +37,19 @@ const registryFrameworkDefinitions = [
     languages: ['ts', 'js'],
     runtime: '@ui-theme/svelte',
   },
+  {
+    id: 'solid',
+    label: 'Solid',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/solid',
+  },
+  // angular components are typescript classes, so there is no javascript variant
+  {
+    id: 'angular',
+    label: 'Angular',
+    languages: ['ts'],
+    runtime: '@ui-theme/angular',
+  },
 ] as const satisfies readonly RegistryFrameworkDefinition[];
 
 export type RegistryFramework =
@@ -95,6 +108,8 @@ const appFrameworkDefinitions = [
     package: '@sveltejs/kit',
     alias: { prefix: '$lib', directory: 'src/lib' },
   },
+  { id: 'vite-solid', registry: 'solid', package: 'vite', vite: 'solid-js' },
+  { id: 'angular', registry: 'angular', package: '@angular/core' },
 ] as const satisfies readonly AppFrameworkDefinition[];
 
 export type Framework = (typeof appFrameworkDefinitions)[number]['id'];
@@ -257,6 +272,26 @@ const builtInBases = [
           package: 'svelte',
           range: '>=5.33',
           note: 'Upgrade Svelte to 5.33 or later.',
+        },
+        css: { layer: 'ui-sdk' },
+      },
+      solid: {
+        templates: 'solid/ui-sdk',
+        packages: ['@ui-sdk/solid'],
+        requires: {
+          package: 'solid-js',
+          range: '>=2',
+          note: 'Upgrade Solid to 2.0 or later.',
+        },
+        css: { layer: 'ui-sdk' },
+      },
+      angular: {
+        templates: 'angular/ui-sdk',
+        packages: ['@ui-sdk/angular'],
+        requires: {
+          package: '@angular/core',
+          range: '>=21',
+          note: 'Upgrade Angular to 21 or later.',
         },
         css: { layer: 'ui-sdk' },
       },

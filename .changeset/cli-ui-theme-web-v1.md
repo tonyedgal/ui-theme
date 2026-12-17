@@ -1,5 +1,5 @@
 ---
-'uitheme-cli': patch
+'@ui-theme/cli': patch
 ---
 
 `init` and `migrate` treat `@ui-theme/web` as UI-Theme 1 only when

@@ -62,10 +62,18 @@ const stacks: StackItem[][] = [
     { name: 'Tailwind CSS', logo: 'tailwind' },
   ],
   [
-    { name: 'Astro', logo: 'astro', planned: true },
-    { name: 'Angular', logo: 'angular', planned: true },
-    { name: 'Solid', logo: 'solid', planned: true },
+    { name: 'Solid', logo: 'solid' },
+    { name: 'TypeScript', logo: 'typescript' },
+    { name: 'Vite', logo: 'vite' },
+    { name: 'Tailwind CSS', logo: 'tailwind' },
   ],
+  [
+    { name: 'Angular', logo: 'angular' },
+    { name: 'TypeScript', logo: 'typescript' },
+    { name: 'Tailwind CSS', logo: 'tailwind' },
+    { name: 'CSS', logo: 'css' },
+  ],
+  [{ name: 'Astro', logo: 'astro', planned: true }],
 ];
 
 const uniqueItems = Array.from(
@@ -114,8 +122,8 @@ export function StackCarousel() {
           Works with your stack
         </h2>
         <p className="mt-2 text-sm text-pretty text-muted-foreground">
-          React, Vue, Svelte, and React Native today. Grayed-out frameworks are
-          on the roadmap.
+          React, Vue, Svelte, Solid, Angular, and React Native today. Grayed-out
+          frameworks are on the roadmap.
         </p>
       </div>
 

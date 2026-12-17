@@ -3,9 +3,9 @@
 // The CLI keeps an app's existing dependency when its range is inside the
 // compatible range. This check installs the lowest version of each range and
 // type-checks every named import that the templates take from that package.
-// It also checks that the version accepts the framework versions that
-// @ui-theme/react and @ui-theme/vue support. The check downloads packages, so it needs network
-// access.
+// It also checks that the version accepts the framework versions that the
+// @ui-theme framework packages support. The check downloads packages, so it
+// needs network access.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
@@ -43,11 +43,13 @@ const tsc = join(
 );
 
 // Framework versions that the package must accept, from the peer ranges of
-// @ui-theme/react and @ui-theme/vue.
+// the @ui-theme framework packages.
 const frameworks = {
   react: { peer: 'react', versions: ['18.0.0', '19.0.0'] },
   vue: { peer: 'vue', versions: ['3.5.0'] },
   svelte: { peer: 'svelte', versions: ['5.33.0'] },
+  solid: { peer: 'solid-js', versions: ['2.0.0'] },
+  angular: { peer: '@angular/core', versions: ['21.0.0', '22.0.0'] },
 };
 
 const temporary = realpathSync(
@@ -62,22 +64,39 @@ function sources(folder) {
   );
 }
 
-function namedImports(folder, name) {
-  const pattern = new RegExp(
-    `import\\s*\\{([^}]+)\\}\\s*from\\s*['"]${name.replace('/', '\\/')}['"]`,
+// named imports from the package, and default imports from its subpaths
+function packageImports(folder, name) {
+  const escaped = name.replace('/', '\\/');
+
+  const named = new RegExp(
+    `import\\s*\\{([^}]+)\\}\\s*from\\s*['"]${escaped}['"]`,
     'g'
   );
 
-  const names = new Set();
+  const subpath = new RegExp(
+    `import\\s+(\\w+)\\s+from\\s*['"](${escaped}\\/[^'"]+)['"]`,
+    'g'
+  );
+
+  const imports = new Map();
 
   for (const file of sources(folder).filter((path) =>
     /\.(tsx?|vue|svelte)$/.test(path)
-  ))
-    for (const match of readFileSync(file, 'utf8').matchAll(pattern))
-      for (const part of match[1].split(','))
-        if (part.trim()) names.add(part.trim().split(/\s+as\s+/)[0]);
+  )) {
+    const source = readFileSync(file, 'utf8');
 
-  return [...names].sort();
+    for (const match of source.matchAll(named))
+      for (const part of match[1].split(','))
+        if (part.trim()) {
+          const binding = part.trim().split(/\s+as\s+/)[0];
+          imports.set(binding, `import { ${binding} } from '${name}';`);
+        }
+
+    for (const match of source.matchAll(subpath))
+      imports.set(match[1], `import ${match[1]} from '${match[2]}';`);
+  }
+
+  return new Map([...imports].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 rmSync(evidence, { recursive: true, force: true });
@@ -100,9 +119,9 @@ try {
       )) {
         const version = semver.minVersion(range).version;
         const label = `${framework}-${base}-${name.replace('/', '-')}`;
-        const imports = namedImports(folder, name);
+        const imports = packageImports(folder, name);
 
-        assert.ok(imports.length, `${label}: no imports from ${name}`);
+        assert.ok(imports.size, `${label}: no imports from ${name}`);
         console.log(`Checking ${name}@${version} for ${framework}/${base}...`);
 
         const app = join(temporary, label);
@@ -148,7 +167,7 @@ try {
 
         writeFileSync(
           join(app, 'check.ts'),
-          `import { ${imports.join(', ')} } from '${name}';\n\nexport const used = [${imports.join(', ')}];\n`
+          `${[...imports.values()].join('\n')}\n\nexport const used = [${[...imports.keys()].join(', ')}];\n`
         );
         writeFileSync(
           join(app, 'tsconfig.json'),
@@ -174,7 +193,14 @@ try {
           );
         }
 
-        results.push({ framework, base, name, range, version, imports });
+        results.push({
+          framework,
+          base,
+          name,
+          range,
+          version,
+          imports: [...imports.keys()],
+        });
       }
     }
   }

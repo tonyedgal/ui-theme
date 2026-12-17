@@ -153,7 +153,7 @@ function registry(base: string) {
         revision: 'abc12345',
         index: '/r/v1/abc12345/registry.json',
         webVersion: '^2.0.0',
-        cliVersion: '^1.0.0',
+        cliVersion: '^2.4.0',
       },
     },
     items: [
@@ -181,7 +181,7 @@ function registry(base: string) {
             tailwind: 4,
             language: 'ts',
             webVersion: '^2.0.0',
-            cliVersion: '^1.0.0',
+            cliVersion: '^2.4.0',
           },
         },
       },
@@ -437,6 +437,230 @@ describe('the UI SDK base', () => {
     const css = await readFile(join(cwd, 'src/style.css'), 'utf8');
     expect(css.match(/@layer ui-sdk;/g)).toHaveLength(1);
   });
+  it('rejects Solid 1 before any write in a Vite Solid app', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-solid1-')),
+      out = io();
+
+    roots.push(cwd);
+    await mkdir(join(cwd, 'src'), { recursive: true });
+    await writeFile(
+      join(cwd, 'package.json'),
+      JSON.stringify({
+        name: 'consumer',
+        dependencies: { vite: '7', 'solid-js': '^1.9.0', tailwindcss: '4.1.0' },
+      })
+    );
+    await writeFile(join(cwd, 'src/index.css'), '@import "tailwindcss";\n');
+    // the installed version wins over the repository's own solid-js.
+    await mkdir(join(cwd, 'node_modules/solid-js'), { recursive: true });
+    await writeFile(
+      join(cwd, 'node_modules/solid-js/package.json'),
+      '{"name":"solid-js","version":"1.9.5"}'
+    );
+
+    expect(
+      await runCli(['init', '--cwd', cwd, '--base', 'ui-sdk', '--yes'], {
+        ...out,
+        runInstall,
+      })
+    ).toBe(1);
+    expect(out.output()).toContain(
+      'UI SDK requires solid-js >=2; found solid-js 1.9.5. Upgrade Solid to 2.0 or later.'
+    );
+    expect(await readFile(join(cwd, 'src/index.css'), 'utf8')).toBe(
+      '@import "tailwindcss";\n'
+    );
+  });
+
+  it('wraps the render() call of a Vite Solid app in the provider once', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-solid-')),
+      out = io();
+
+    roots.push(cwd);
+    await mkdir(join(cwd, 'src'), { recursive: true });
+    await writeFile(
+      join(cwd, 'package.json'),
+      JSON.stringify({
+        name: 'consumer',
+        type: 'module',
+        dependencies: {
+          'solid-js': '^2.0.0',
+          '@solidjs/web': '^2.0.0',
+          '@ui-sdk/solid': '0.1.0-beta.25',
+        },
+        devDependencies: { vite: '8', tailwindcss: '4.1.0' },
+      })
+    );
+    await writeFile(join(cwd, 'src/index.css'), '@import "tailwindcss";\n');
+    await writeFile(
+      join(cwd, 'tsconfig.json'),
+      '{"compilerOptions":{"jsx":"preserve","jsxImportSource":"@solidjs/web","paths":{"@/*":["./src/*"]}}}'
+    );
+    await writeFile(
+      join(cwd, 'src/index.tsx'),
+      "import { render } from '@solidjs/web';\nimport './index.css';\nimport App from './App';\n\nrender(() => <App />, document.getElementById('root')!);\n"
+    );
+
+    expect(await runCli(['info', '--cwd', cwd], out)).toBe(0);
+    expect(JSON.parse(out.output())).toMatchObject({
+      framework: 'vite-solid',
+      base: 'ui-sdk',
+    });
+
+    const installed: string[] = [];
+
+    for (let run = 0; run < 2; run++)
+      expect(
+        await runCli(['init', '--cwd', cwd, '--yes'], {
+          ...io(),
+          runInstall: async (_profile, dependencies) => {
+            installed.push(...dependencies);
+          },
+        })
+      ).toBe(0);
+
+    expect(installed).toEqual(
+      expect.arrayContaining(['@ui-theme/core', '@ui-theme/solid'])
+    );
+    expect(installed.some((name) => name.startsWith('uitheme-web'))).toBe(
+      false
+    );
+
+    const entry = await readFile(join(cwd, 'src/index.tsx'), 'utf8');
+
+    expect(entry).toContain(
+      "import { UIThemeProvider } from '@ui-theme/solid';"
+    );
+    expect(entry).toContain(
+      `render(() => <UIThemeProvider defaultTheme="system" defaultColorTheme="default" colorThemes={['default']}><App /></UIThemeProvider>, document.getElementById('root')!);`
+    );
+    expect(entry.match(/<UIThemeProvider/g)).toHaveLength(1);
+    expect(
+      (await readFile(join(cwd, 'src/index.css'), 'utf8')).match(
+        /@layer ui-sdk;/g
+      )
+    ).toHaveLength(1);
+  });
+
+  it('adds the provider to an Angular app config once and refuses JavaScript', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-angular-')),
+      out = io();
+
+    roots.push(cwd);
+    await mkdir(join(cwd, 'src/app'), { recursive: true });
+    await writeFile(
+      join(cwd, 'package.json'),
+      JSON.stringify({
+        name: 'consumer',
+        dependencies: {
+          '@angular/core': '^22.0.0',
+          '@ui-sdk/angular': '0.1.0-beta.25',
+        },
+        devDependencies: { tailwindcss: '4.1.0' },
+      })
+    );
+    // the installed version wins over the repository's own angular.
+    await mkdir(join(cwd, 'node_modules/@angular/core'), { recursive: true });
+    await writeFile(
+      join(cwd, 'node_modules/@angular/core/package.json'),
+      '{"name":"@angular/core","version":"22.3.0"}'
+    );
+    await writeFile(join(cwd, 'src/styles.css'), '@import "tailwindcss";\n');
+    await writeFile(
+      join(cwd, 'tsconfig.json'),
+      '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}'
+    );
+    await writeFile(
+      join(cwd, 'src/app/app.config.ts'),
+      "import { ApplicationConfig } from '@angular/core';\n\nexport const appConfig: ApplicationConfig = {\n  providers: [],\n};\n"
+    );
+
+    expect(await runCli(['info', '--cwd', cwd], out)).toBe(0);
+    expect(JSON.parse(out.output())).toMatchObject({
+      framework: 'angular',
+      base: 'ui-sdk',
+      language: 'ts',
+    });
+
+    const installed: string[] = [];
+
+    for (let run = 0; run < 2; run++)
+      expect(
+        await runCli(['init', '--cwd', cwd, '--yes'], {
+          ...io(),
+          runInstall: async (_profile, dependencies) => {
+            installed.push(...dependencies);
+          },
+        })
+      ).toBe(0);
+
+    expect(installed).toEqual(
+      expect.arrayContaining(['@ui-theme/core', '@ui-theme/angular'])
+    );
+    expect(installed.some((name) => name.startsWith('uitheme-web'))).toBe(
+      false
+    );
+
+    const config = await readFile(join(cwd, 'src/app/app.config.ts'), 'utf8');
+
+    expect(config).toContain(
+      "import { provideUITheme } from '@ui-theme/angular';"
+    );
+    expect(config.match(/provideUITheme\(\{/g)).toHaveLength(1);
+    expect(
+      (await readFile(join(cwd, 'src/styles.css'), 'utf8')).match(
+        /@layer ui-sdk;/g
+      )
+    ).toHaveLength(1);
+
+    const js = io();
+
+    expect(
+      await runCli(['init', '--cwd', cwd, '--language', 'js', '--yes'], {
+        ...js,
+        runInstall,
+      })
+    ).toBe(1);
+    expect(js.output()).toContain(
+      'Angular controls are available in TypeScript only.'
+    );
+  });
+
+  it('rejects Angular 20 before any write', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-angular20-')),
+      out = io();
+
+    roots.push(cwd);
+    await mkdir(join(cwd, 'node_modules/@angular/core'), { recursive: true });
+    await writeFile(
+      join(cwd, 'package.json'),
+      JSON.stringify({
+        name: 'consumer',
+        dependencies: { '@angular/core': '^20.0.0', tailwindcss: '4.1.0' },
+      })
+    );
+    await writeFile(
+      join(cwd, 'node_modules/@angular/core/package.json'),
+      '{"name":"@angular/core","version":"20.3.0"}'
+    );
+    await mkdir(join(cwd, 'src'), { recursive: true });
+    await writeFile(join(cwd, 'src/styles.css'), '@import "tailwindcss";\n');
+    await writeFile(join(cwd, 'tsconfig.json'), '{}');
+
+    expect(
+      await runCli(['init', '--cwd', cwd, '--base', 'ui-sdk', '--yes'], {
+        ...out,
+        runInstall,
+      })
+    ).toBe(1);
+    expect(out.output()).toContain(
+      'UI SDK requires @angular/core >=21; found @angular/core 20.3.0. Upgrade Angular to 21 or later.'
+    );
+    expect(await readFile(join(cwd, 'src/styles.css'), 'utf8')).toBe(
+      '@import "tailwindcss";\n'
+    );
+  });
+
   it('sets up a SvelteKit app with $lib paths, server hooks and a provider layout', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'uitheme-base-sveltekit-')),
       out = io();
