@@ -100,9 +100,9 @@ SolidStart is not supported yet, because no released SolidStart version supports
 The Solid registry offers UI SDK. Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), then preview the CLI changes.
 
 ```sh
-npx uitheme-cli init --dry-run
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
 ```
 
 `init` wraps the element in the `render()` call of `src/index.tsx` or `src/main.tsx` in `UIThemeProvider`. If the entry has another form, `init` prints the step instead.

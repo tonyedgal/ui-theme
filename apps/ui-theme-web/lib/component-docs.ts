@@ -189,8 +189,8 @@ export function componentPageDescription(
   description: string
 ) {
   const installers = base.shadcn
-    ? 'uitheme-cli or the shadcn CLI'
-    : 'uitheme-cli';
+    ? '@ui-theme/cli or the shadcn CLI'
+    : '@ui-theme/cli';
 
   return `${description} Install the ${findBase(base.base)!.displayName} source for ${frameworkName(base)} with ${installers}.`;
 }
