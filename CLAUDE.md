@@ -90,6 +90,12 @@ Build `@ui-theme/core` before a framework package, and build a package before
 testing a consumer: the browser fixtures import the published entry points from
 `dist`, rather than importing source files directly.
 
+`uitheme-web` 2.3.0 and `uitheme-cli` 1.4.0 are frozen: they stay public on npm
+and never release again. `@ui-theme/cli` releases in the same fixed group as the
+runtime packages. `uitheme-cli` 1.4.0 reads `/r/manifest.json`, so that file
+stays frozen in `packages/ui-theme-registry/releases/manifest.json`.
+`@ui-theme/cli` reads `/r/v2/manifest.json`.
+
 `uitheme-web` must keep the exports, formats, and names of 2.3.0.
 `packages/ui-theme/tests/uitheme-web-2.3.0.json` records them, and
 `test:package` compares the build with that record. Add new frameworks to the
