@@ -1,0 +1,371 @@
+---
+title: React SPA build tools
+metaTitle: React SPA dark mode without a flash
+description: Add the theme provider and the no-flash script to a React app built with Vite, Farm, Rsbuild, Rspack, webpack, Parcel, Bun, Ionify, or esbuild.
+---
+
+## Install
+
+```sh
+npm install uitheme-web@latest
+```
+
+## Add the provider
+
+Wrap your app in `UIThemeProvider`. Use this provider with every build tool on this page.
+
+```tsx
+// src/main.tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { UIThemeProvider } from 'uitheme-web/react';
+import { App } from './App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <UIThemeProvider defaultTheme="system">
+      <App />
+    </UIThemeProvider>
+  </StrictMode>
+);
+```
+
+## Change the theme
+
+Call `useUITheme` inside the provider. Pass the clicked element to start the transition from that element.
+
+```tsx
+import { useUITheme } from 'uitheme-web/react';
+
+export function ThemeToggle() {
+  const { resolvedTheme, switchTheme } = useUITheme();
+  const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+
+  return (
+    <button
+      onClick={(event) =>
+        void switchTheme(next, { element: event.currentTarget })
+      }
+    >
+      Use {next} mode
+    </button>
+  );
+}
+```
+
+The [React guide](/docs/guides/react) shows the provider options and the theme controls.
+
+## Prevent the flash on load
+
+A single-page app shows `index.html` before React runs. Without a script, a saved dark theme shows light for a moment. The theme script reads the saved theme from `localStorage` before the first paint. It writes the same values on `<html>` as `UIThemeProvider`:
+
+- the `dark` class when the resolved theme is dark,
+- the `theme-<name>` class for the palette,
+- the `color-scheme` style.
+
+Put the script first in `<head>`. If you change provider options, pass the same options to the script. [Script options](#script-options) lists them.
+
+`getThemeScript()` returns the script as a string. Import it from `uitheme-web/core`. This entry does not load React, so build config files can import it.
+
+### Vite
+
+Add `themeScript()` to `plugins`. Put it last, so that its tag stays first in `<head>`.
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { themeScript } from 'uitheme-web/vite';
+
+export default defineConfig({
+  plugins: [react(), themeScript()],
+});
+```
+
+The plugin does not depend on Vite. It returns a plain plugin object.
+
+### Farm
+
+Farm runs Vite plugins. Add `themeScript()` to `vitePlugins`. The Farm dev server also needs `react-refresh`:
+
+```sh
+npm install -D @farmfe/core @farmfe/cli @farmfe/plugin-react react-refresh
+```
+
+```ts
+// farm.config.ts
+import { defineConfig } from '@farmfe/core';
+import react from '@farmfe/plugin-react';
+import { themeScript } from 'uitheme-web/vite';
+
+export default defineConfig({
+  compilation: { input: { index: './index.html' } },
+  plugins: [react()],
+  vitePlugins: [themeScript()],
+});
+```
+
+### Rsbuild
+
+Add the script to `html.tags`. `append: false` puts the tag before the scripts that Rsbuild adds. The tag comes after the tags in your template's `<head>`. The script still runs before the page paints.
+
+```ts
+// rsbuild.config.ts
+import { defineConfig } from '@rsbuild/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+import { getThemeScript } from 'uitheme-web/core';
+
+export default defineConfig({
+  plugins: [pluginReact()],
+  html: {
+    template: './index.html',
+    tags: [
+      { tag: 'script', children: getThemeScript(), head: true, append: false },
+    ],
+  },
+});
+```
+
+### Rspack
+
+Put the script first in the `templateContent` of `HtmlRspackPlugin`. The `rspack dev` command needs `@rspack/dev-server`:
+
+```sh
+npm install -D @rspack/core @rspack/cli @rspack/dev-server
+```
+
+```js
+// rspack.config.mjs
+import { rspack } from '@rspack/core';
+import { getThemeScript } from 'uitheme-web/core';
+
+export default {
+  entry: './src/main.tsx',
+  resolve: { extensions: ['.tsx', '.ts', '.js'] },
+  module: {
+    rules: [
+      {
+        test: /\.[jt]sx?$/,
+        loader: 'builtin:swc-loader',
+        options: {
+          detectSyntax: 'auto',
+          jsc: { transform: { react: { runtime: 'automatic' } } },
+        },
+      },
+    ],
+  },
+  plugins: [
+    new rspack.HtmlRspackPlugin({
+      templateContent: `<!doctype html>
+<html lang="en">
+  <head>
+    <script>${getThemeScript()}</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`,
+    }),
+  ],
+};
+```
+
+### webpack
+
+Put the script first in the `templateContent` of `html-webpack-plugin`. This example compiles TypeScript with `swc-loader`. `ts-loader` does not work with TypeScript 7.
+
+```sh
+npm install -D webpack webpack-cli webpack-dev-server html-webpack-plugin swc-loader @swc/core
+```
+
+```js
+// webpack.config.mjs
+import HtmlWebpackPlugin from 'html-webpack-plugin';
+import { getThemeScript } from 'uitheme-web/core';
+
+export default {
+  entry: './src/main.tsx',
+  resolve: { extensions: ['.tsx', '.ts', '.js'] },
+  module: {
+    rules: [
+      {
+        test: /\.tsx?$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'swc-loader',
+          options: {
+            jsc: {
+              parser: { syntax: 'typescript', tsx: true },
+              transform: { react: { runtime: 'automatic' } },
+            },
+          },
+        },
+      },
+    ],
+  },
+  plugins: [
+    new HtmlWebpackPlugin({
+      templateContent: `<!doctype html>
+<html lang="en">
+  <head>
+    <script>${getThemeScript()}</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`,
+    }),
+  ],
+};
+```
+
+webpack 5.109 and later can also build from `index.html` without a plugin. That mode moves inline scripts into a separate file, which adds a request before the first paint. Keep `html-webpack-plugin` for the theme script.
+
+### Parcel, Bun, and Ionify
+
+These tools build from `index.html`. Keep a template with a marker first in `<head>`:
+
+```html
+<!-- index.template.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- theme-script -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>
+```
+
+A small script writes `index.html` from the template:
+
+```js
+// scripts/html.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { getThemeScript } from 'uitheme-web/core';
+
+const template = readFileSync('index.template.html', 'utf8');
+
+writeFileSync(
+  'index.html',
+  template.replace(
+    '<!-- theme-script -->',
+    `<script>${getThemeScript()}</script>`
+  )
+);
+```
+
+Run the script before the dev server and before the build. Add `index.html` to `.gitignore`.
+
+| Tool   | `dev` script                                 | `build` script                                                  |
+| ------ | -------------------------------------------- | --------------------------------------------------------------- |
+| Parcel | `node scripts/html.mjs && parcel index.html` | `node scripts/html.mjs && parcel build index.html`              |
+| Bun    | `node scripts/html.mjs && bun ./index.html`  | `node scripts/html.mjs && bun build ./index.html --outdir dist` |
+| Ionify | `node scripts/html.mjs && ionify dev`        | `node scripts/html.mjs && ionify build`                         |
+
+Parcel resolves package subpaths such as `uitheme-web/core` only when package exports are on. Add this to the root `package.json`:
+
+```json
+{
+  "@parcel/resolver-default": { "packageExports": true }
+}
+```
+
+Ionify also needs the app entry in `ionify.config.ts`:
+
+```ts
+// ionify.config.ts
+import { defineConfig } from '@ionify/ionify';
+
+export default defineConfig({ entry: '/src/main.tsx' });
+```
+
+### esbuild
+
+esbuild does not write HTML. Write `dist/index.html` in the build script. Use the same template, with the module script set to `./main.js`.
+
+```js
+// build.mjs
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import * as esbuild from 'esbuild';
+import { getThemeScript } from 'uitheme-web/core';
+
+mkdirSync('dist', { recursive: true });
+writeFileSync(
+  'dist/index.html',
+  readFileSync('index.template.html', 'utf8').replace(
+    '<!-- theme-script -->',
+    `<script>${getThemeScript()}</script>`
+  )
+);
+
+await esbuild.build({
+  entryPoints: ['src/main.tsx'],
+  bundle: true,
+  format: 'esm',
+  jsx: 'automatic',
+  outdir: 'dist',
+});
+```
+
+### Any other tool
+
+Put this tag first in `<head>` of the HTML that the tool serves:
+
+```ts
+import { getThemeScript } from 'uitheme-web/core';
+
+const tag = `<script>${getThemeScript()}</script>`;
+```
+
+## Script options
+
+`getThemeScript()` and `themeScript()` accept the options below. The defaults match `UIThemeProvider`. Pass the same values to the provider and to the script. If the values differ, the script and the provider write different classes.
+
+| Option              | Default                         |
+| ------------------- | ------------------------------- |
+| `storageKey`        | `'theme'`                       |
+| `colorStorageKey`   | `'color-theme'`                 |
+| `defaultTheme`      | `'system'`                      |
+| `defaultColorTheme` | the first item of `colorThemes` |
+| `themes`            | `['light', 'dark', 'system']`   |
+| `colorThemes`       | `['default']`                   |
+| `globalClassName`   | `'dark'`                        |
+| `colorThemePrefix`  | `'theme-'`                      |
+
+Keep the shared options in one file. Import that file in the app and in the build config:
+
+```js
+// theme-options.mjs
+export const themeOptions = {
+  defaultTheme: 'system',
+  colorThemes: ['default', 'ocean'],
+};
+```
+
+```tsx
+<UIThemeProvider {...themeOptions}>
+  <App />
+</UIThemeProvider>
+```
+
+```ts
+themeScript(themeOptions);
+getThemeScript(themeOptions);
+```
+
+`themeScript()` also accepts `nonce`. Use it with a `script-src 'nonce-…'` Content Security Policy. For the other tools, add the `nonce` attribute to the `<script>` tag yourself.
+
+## Check the setup
+
+1. Select the dark theme and reload the page. The page must load dark, with no light frame.
+2. Select a palette and reload the page. The page must load with that palette.
+3. Change the theme. `<html>` must have the `dark` class only when the resolved theme is dark.
