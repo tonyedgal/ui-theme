@@ -183,6 +183,17 @@ export function createRegistryClient(
   };
 
   const compatible = (value: unknown) => {
+    // revisions before the package split are for uitheme-cli 1.x
+    if (
+      isRecord(value) &&
+      typeof value.cliVersion === 'string' &&
+      semver.validRange(value.cliVersion) &&
+      semver.minVersion(value.cliVersion)?.major === 1
+    )
+      throw new Error(
+        'This registry revision is for uitheme-cli 1.x and uitheme-web. Use `npx uitheme-cli@1.4.0` with this revision.'
+      );
+
     if (
       !isRecord(value) ||
       typeof value.webVersion !== 'string' ||
@@ -191,7 +202,7 @@ export function createRegistryClient(
       !semver.validRange(value.cliVersion) ||
       !satisfiesRelease(options.webVersion ?? '2.0.0', value.webVersion) ||
       (options.cliVersion !== unreleasedVersion &&
-        !satisfiesRelease(options.cliVersion ?? '1.0.0', value.cliVersion))
+        !satisfiesRelease(options.cliVersion ?? '2.4.0', value.cliVersion))
     )
       throw new Error('Registry version compatibility check failed');
 
@@ -370,7 +381,7 @@ export function createRegistryClient(
         };
       }
 
-      const value = await request(`${origin}/manifest.json`);
+      const value = await request(`${origin}/v2/manifest.json`);
 
       if (
         !isRecord(value) ||

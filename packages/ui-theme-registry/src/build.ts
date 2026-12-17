@@ -88,8 +88,13 @@ export const shadcnStyles = shadcnStylesFor(baseManifest());
 
 const installationDocs = 'https://www.ui-theme.dev/docs/installation';
 
-// older CLIs install uitheme-web, which cannot run controls that import @ui-theme/*
-const cliVersion = '^1.5.0';
+// uitheme-cli 1.x installs uitheme-web, which cannot run controls that import @ui-theme/*
+const cliVersion = '^2.4.0';
+
+// the manifest of the @ui-theme packages. uitheme-cli 1.x reads manifest.json.
+const manifestPath = 'v2/manifest.json';
+
+const legacyManifestPath = 'manifest.json';
 
 // the @ui-theme packages release as one fixed version group
 const uiThemeVersion = `^${
@@ -227,6 +232,28 @@ async function immutableFiles(
   }
 }
 
+// the frozen manifest for uitheme-cli 1.x. it must name an archived revision.
+async function legacyRegistryManifest(releaseDir: string, outDir: string) {
+  let source: string;
+
+  try {
+    source = await readFile(join(releaseDir, legacyManifestPath), 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      return;
+    throw error;
+  }
+
+  const manifest = JSON.parse(source);
+
+  await readFile(
+    join(outDir, 'v1', manifest.stable.revision, 'registry.json'),
+    'utf8'
+  );
+
+  return manifest;
+}
+
 export async function snapshotRegistry(
   options: { outDir?: string; releaseDir?: string } = {}
 ) {
@@ -238,7 +265,7 @@ export async function snapshotRegistry(
     fileURLToPath(new URL('../releases', import.meta.url));
 
   const manifest = JSON.parse(
-    await readFile(join(outDir, 'manifest.json'), 'utf8')
+    await readFile(join(outDir, manifestPath), 'utf8')
   );
 
   const revision = manifest.stable?.revision;
@@ -425,6 +452,9 @@ export async function buildRegistry(
 
   await immutableFiles(join(releaseDir, 'v1'), join(outDir, 'v1'));
 
+  // uitheme-cli 1.x keeps the frozen manifest and its archived revision
+  const legacyManifest = await legacyRegistryManifest(releaseDir, outDir);
+
   const index = {
     name: 'uitheme',
     homepage: 'https://www.ui-theme.dev',
@@ -444,7 +474,10 @@ export async function buildRegistry(
   const output = [
     ...records,
     { path: `v1/${revision}/registry.json`, item: index },
-    { path: 'manifest.json', item: manifest },
+    { path: manifestPath, item: manifest },
+    ...(legacyManifest
+      ? [{ path: legacyManifestPath, item: legacyManifest }]
+      : []),
   ];
 
   for (const record of output) {
@@ -452,7 +485,7 @@ export async function buildRegistry(
     await mkdir(dirname(path), { recursive: true });
     const serialized = `${JSON.stringify(record.item, null, 2)}\n`;
 
-    if (record.path !== 'manifest.json') {
+    if (record.path !== manifestPath && record.path !== legacyManifestPath) {
       try {
         const previous = await readFile(path, 'utf8');
 

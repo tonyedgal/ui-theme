@@ -396,7 +396,7 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
     }
 
     if (command === '--version' || command === '-v') {
-      stdout(`uitheme-cli ${await cliVersion()}`);
+      stdout(`@ui-theme/cli ${await cliVersion()}`);
 
       return 0;
     }
@@ -586,7 +586,7 @@ export async function runCli(args: string[], io: CliIO = {}): Promise<number> {
 
     const moveFirst = () => {
       stderr(
-        `This app uses uitheme-web. The controls need the @ui-theme packages. Move the app first, then run this command again:\n  npx uitheme-cli migrate packages${flags.overrides.cwd ? ` ${flags.overrides.cwd}` : ''}\nNothing changed.`
+        `This app uses uitheme-web. The controls need the @ui-theme packages. Move the app first, then run this command again:\n  npx @ui-theme/cli migrate packages${flags.overrides.cwd ? ` ${flags.overrides.cwd}` : ''}\nNothing changed.`
       );
 
       return 2;

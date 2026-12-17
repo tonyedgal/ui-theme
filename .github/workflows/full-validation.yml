@@ -64,6 +64,9 @@ jobs:
       - name: Independent Solid release consumer
         run: node scripts/check-solid-release-consumer.mjs
 
+      - name: Independent Angular release consumer
+        run: node scripts/check-angular-release-consumer.mjs
+
       - name: Independent emitted registry consumers
         run: node scripts/check-registry-release-consumers.mjs
 
@@ -85,6 +88,9 @@ jobs:
       - name: Solid browser matrix
         run: pnpm --filter @ui-theme/solid test:browser
 
+      - name: Angular browser matrix
+        run: pnpm --filter @ui-theme/angular test:browser
+
       - name: Registry browser matrix
         run: pnpm --filter @ui-theme/registry test:browser
 
@@ -102,12 +108,14 @@ jobs:
             packages/vue/tests/vue-browser/test-results
             packages/svelte/tests/svelte-browser/test-results
             packages/solid/tests/solid-browser/test-results
+            packages/angular/tests/angular-browser/test-results
             packages/ui-theme-registry/test-results
             apps/ui-theme-web/test-results
             test-results/release-consumers-native
             test-results/release-consumers-vue
             test-results/release-consumers-svelte
             test-results/release-consumers-solid
+            test-results/release-consumers-angular
             test-results/release-consumers-registry
             test-results/registry-shadcn
             test-results/registry-minimum-dependencies
@@ -140,7 +148,7 @@ jobs:
         run: pnpm build:packages
 
       - name: Test the CLI
-        run: pnpm --filter uitheme-cli test
+        run: pnpm --filter @ui-theme/cli test
 
       - name: Test the CLI package
-        run: pnpm --filter uitheme-cli test:package
+        run: pnpm --filter @ui-theme/cli test:package
