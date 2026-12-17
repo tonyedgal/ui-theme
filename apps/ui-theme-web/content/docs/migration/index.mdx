@@ -1,31 +1,80 @@
 ---
-title: Migrate to v2
-description: Keep the runtime and move styled controls into your app.
+title: Migrate
+description: Move from uitheme-web or v1 to the @ui-theme packages, and move styled controls into your app.
 ---
 
-## Web controls
+## From uitheme-web
 
-Upgrade the runtime to `uitheme-web@latest`. Keep providers, hooks, theme values,
-storage keys, and callbacks. Test the saved appearance and palette before and
-after the upgrade.
+UI-Theme now ships one package for each framework. `@ui-theme/core` holds the
+shared code. `@ui-theme/react` and `@ui-theme/vue` hold the bindings.
+`uitheme-web` still works and keeps its imports, so you can move when you are
+ready. Controls from the current registry import the `@ui-theme` packages.
+
+`uitheme-web` 2.3.0 and `uitheme-cli` 1.4.0 stay on npm and do not change. An
+app that stays on `uitheme-web` can keep using that CLI, for example
+`npx uitheme-cli@1.4.0 add theme-toggle`.
+
+Each `uitheme-web` import has a new path:
+
+| `uitheme-web`               | `@ui-theme` packages          |
+| --------------------------- | ----------------------------- |
+| `uitheme-web`               | `@ui-theme/core`              |
+| `uitheme-web/core`          | `@ui-theme/core`              |
+| `uitheme-web/vite`          | `@ui-theme/core/vite`         |
+| `uitheme-web/react`         | `@ui-theme/react`             |
+| `uitheme-web/next`          | `@ui-theme/react/next`        |
+| `uitheme-web/next/server`   | `@ui-theme/react/next/server` |
+| `uitheme-web/tanstack`      | `@ui-theme/react/tanstack`    |
+| `uitheme-web/vue`           | `@ui-theme/vue`               |
+| `uitheme-web/vue/bootstrap` | `@ui-theme/vue/bootstrap`     |
+| `uitheme-web/nuxt`          | `@ui-theme/vue/nuxt`          |
+
+The exports, options, storage keys, and theme classes do not change.
+
+Let the CLI change the imports and the dependencies:
+
+```sh
+npx @ui-theme/cli migrate packages
+npx @ui-theme/cli migrate packages --yes
+```
+
+The first command shows the changes. The second command writes them. Then
+install the new packages with your package manager, for example `npm install`.
+The command changes `package.json`, but it does not install packages. It adds
+`@ui-theme/core` and the package for your framework. It removes `uitheme-web`
+only when no file imports it anymore. Otherwise it lists the files that still
+import `uitheme-web`.
+
+`@ui-theme/cli add` and `@ui-theme/cli init` do not change an app on `uitheme-web`.
+They print the `migrate packages` command and exit with `2`.
+
+Do not use `uitheme-web` and the `@ui-theme` packages in the same app. A provider
+from one package and a control from the other do not share the theme state.
+
+## From v1
+
+Move the runtime to the `@ui-theme` packages. Keep
+providers, hooks, theme values, storage keys, and callbacks. Test the saved appearance and palette
+before and after the upgrade.
 
 Styled controls are no longer exported by the v2 runtime. Install the controls
-as editable source with `uitheme-cli`, then change imports to your local files.
+as editable source with `@ui-theme/cli`, then change imports to your local files.
 The runtime does not depend on Base UI, Radix, or Reka.
 
 ```sh
-npx uitheme-cli migrate --dry-run
-pnpm add uitheme-web@latest
-npx uitheme-cli add theme-toggle theme-selector color-theme-selector --base base-ui
-npx uitheme-cli migrate --dry-run
+npx @ui-theme/cli migrate --dry-run
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector --base base-ui
+npx @ui-theme/cli migrate --yes
 ```
 
 Use your app’s package manager for the dependency upgrade. Work on a migration
 branch. The app can have unresolved imports until you finish replacing the old
 controls. `add` requires v2 and does not run on an installed v1 runtime.
 For controls without custom props inside a recognized provider, review the migration preview.
-Apply the migration with `npx uitheme-cli migrate --yes`. Controls with custom props or unrecognized providers need manual changes.
-The command reports these cases before it writes files.
+Apply the migration with `npx @ui-theme/cli migrate --yes`. Controls with custom props or unrecognized providers need manual changes.
+The command reports these cases before it writes files. `migrate` moves the
+imports to the `@ui-theme` packages. It adds `@ui-theme/core` and the package
+for your framework to `package.json`.
 
 Choose `--base radix` for Radix React controls, or `--base ui-sdk` for UI SDK controls. Vue uses `--base reka` by default.
 Select the Tailwind major already used by the app with `--tailwind 3` or `--tailwind 4`.
@@ -42,14 +91,18 @@ Check the destinations in `uitheme.json` if your app uses another alias or
 component directory. Preserve customized controls until you have reviewed
 and tested their replacements. `--yes` does not overwrite edits.
 
-## Vue v1
+From version 2, `@ui-theme/web` is a different package. `migrate` changes
+`@ui-theme/web` only when `package.json` declares a 1.x range or an import uses a
+1.x entry point, such as `@ui-theme/web/react`.
+
+### Vue v1
 
 The published `uitheme-vue@1` package remains available. There is no compatibility
-package. To adopt v2, install `uitheme-web@latest` and move Vue runtime imports to
-`uitheme-web/vue`. Use `uitheme-web/vue/bootstrap` for server bootstrap.
-Replace styled controls with local Reka source installed by `uitheme-cli`.
+package. To adopt v2, install `@ui-theme/core` and `@ui-theme/vue`, and move Vue runtime imports to
+`@ui-theme/vue`. Use `@ui-theme/vue/bootstrap` for server bootstrap.
+Replace styled controls with local Reka source installed by `@ui-theme/cli`.
 
-For Nuxt 4, replace the previous Vue module entry with `uitheme-web/nuxt`.
+For Nuxt 4, replace the previous Vue module entry with `@ui-theme/vue/nuxt`.
 Nuxt 3 automatic migration is not supported. Review framework compatibility
 before changing the Nuxt module.
 

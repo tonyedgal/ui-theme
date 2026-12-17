@@ -1,0 +1,118 @@
+{
+  "name": "@ui-theme/react",
+  "version": "2.3.0",
+  "description": "Dark mode, color themes, and view transitions for React, Next.js, and TanStack Start",
+  "keywords": [
+    "uitheme",
+    "ui-theme",
+    "theme",
+    "theming",
+    "dark-mode",
+    "light-mode",
+    "color-mode",
+    "color-theme",
+    "theme-toggle",
+    "view-transitions",
+    "react",
+    "nextjs",
+    "tanstack-start",
+    "shadcn",
+    "tailwindcss",
+    "typescript"
+  ],
+  "type": "module",
+  "author": "Tony Edgal (https://github.com/tonyedgal)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonyedgal/ui-theme.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://www.ui-theme.dev/docs",
+  "bugs": "https://github.com/tonyedgal/ui-theme/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/next.d.cts",
+        "default": "./dist/next.cjs"
+      }
+    },
+    "./next/server": {
+      "import": {
+        "types": "./dist/next-server.d.ts",
+        "default": "./dist/next-server.js"
+      },
+      "require": {
+        "types": "./dist/next-server.d.cts",
+        "default": "./dist/next-server.cjs"
+      }
+    },
+    "./tanstack": {
+      "import": {
+        "types": "./dist/tanstack.d.ts",
+        "default": "./dist/tanstack.js"
+      },
+      "require": {
+        "types": "./dist/tanstack.d.cts",
+        "default": "./dist/tanstack.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/mark-react-client.mjs",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests --exclude \"tests/browser/**\"",
+    "test:watch": "vitest --exclude \"tests/browser/**\"",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build",
+    "test:browser": "playwright test",
+    "test:browser:serve": "vite tests/browser --host 127.0.0.1 --port 4179 --strictPort",
+    "lint": "eslint .",
+    "test:types": "tsc --noEmit -p tests/types/tsconfig.json",
+    "test:package": "node scripts/smoke-package.mjs && node scripts/check-client-directives.mjs && node ../../scripts/check-size-budget.mjs"
+  },
+  "peerDependencies": {
+    "@ui-theme/core": "workspace:^",
+    "react": ">=18.0.0 <20",
+    "react-dom": ">=18.0.0 <20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@ui-theme/core": "workspace:^",
+    "jsdom": "30.1.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.3.5"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
+}

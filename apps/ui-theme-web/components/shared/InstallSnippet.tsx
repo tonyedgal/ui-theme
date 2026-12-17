@@ -15,17 +15,17 @@ const commands = [
   {
     label: 'pnpm',
     icon: BoxIcon,
-    code: 'pnpm install uitheme-web',
+    code: 'pnpm add @ui-theme/core @ui-theme/react',
   },
   {
     label: 'npm',
     icon: BoxIcon,
-    code: 'npm install uitheme-web',
+    code: 'npm install @ui-theme/core @ui-theme/react',
   },
   {
     label: 'yarn',
     icon: BoxIcon,
-    code: 'yarn add uitheme-web',
+    code: 'yarn add @ui-theme/core @ui-theme/react',
   },
 ];
 

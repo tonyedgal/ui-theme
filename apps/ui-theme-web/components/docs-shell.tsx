@@ -13,6 +13,7 @@ import {
 import { useTreeContext } from 'fumadocs-ui/contexts/tree';
 import { componentBases } from '@/lib/component-docs';
 import { SidebarNav } from './docs/navigation';
+import { docsVersionFor } from '@/lib/docs-versions';
 
 function navigationSections(tree: Root, pathname: string) {
   const activeBase =
@@ -40,14 +41,18 @@ function DocsSidebar() {
 
 export function DocsShell({
   tree,
+  legacyTree,
   children,
 }: {
   tree: Root;
+  legacyTree: Root;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
   return (
     <DocsLayout
-      tree={tree}
+      tree={docsVersionFor(pathname) === '2.3' ? legacyTree : tree}
       nav={{ enabled: false }}
       searchToggle={{ enabled: false }}
       themeSwitch={{ enabled: false }}

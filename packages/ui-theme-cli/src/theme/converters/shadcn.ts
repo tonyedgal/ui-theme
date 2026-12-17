@@ -93,7 +93,7 @@ function replacement(
     script = tanstack ? 'TanStackStartThemeScript, ' : '',
     options = `defaultTheme={defaultTheme} storageKey={storageKey} defaultColorTheme="default" colorThemes={['default']}`;
 
-  return `import { ${script}${provider}, useUITheme${typescript ? ', type Theme' : ''} } from 'uitheme-web/react'
+  return `import { ${script}${provider}, useUITheme${typescript ? ', type Theme' : ''} } from '@ui-theme/react'
 ${typescript ? "import type { ReactNode } from 'react'\n\ntype ThemeProviderProps = {\n  children: ReactNode\n  defaultTheme?: Theme\n  storageKey?: string\n}\n" : ''}
 export function ThemeProvider({
   children,

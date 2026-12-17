@@ -7,7 +7,7 @@ description: Add the theme provider and the no-flash script to a React app built
 ## Install
 
 ```sh
-npm install uitheme-web@latest
+npm install @ui-theme/core @ui-theme/react
 ```
 
 ## Add the provider
@@ -18,7 +18,7 @@ Wrap your app in `UIThemeProvider`. Use this provider with every build tool on t
 // src/main.tsx
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { UIThemeProvider } from 'uitheme-web/react';
+import { UIThemeProvider } from '@ui-theme/react';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
@@ -35,7 +35,7 @@ createRoot(document.getElementById('root')!).render(
 Call `useUITheme` inside the provider. Pass the clicked element to start the transition from that element.
 
 ```tsx
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 
 export function ThemeToggle() {
   const { resolvedTheme, switchTheme } = useUITheme();
@@ -65,7 +65,7 @@ A single-page app shows `index.html` before React runs. Without a script, a save
 
 Put the script first in `<head>`. If you change provider options, pass the same options to the script. [Script options](#script-options) lists them.
 
-`getThemeScript()` returns the script as a string. Import it from `uitheme-web/core`. This entry does not load React, so build config files can import it.
+`getThemeScript()` returns the script as a string. Import it from `@ui-theme/core`. This entry does not load React, so build config files can import it.
 
 ### Vite
 
@@ -75,7 +75,7 @@ Add `themeScript()` to `plugins`. Put it last, so that its tag stays first in `<
 // vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { themeScript } from 'uitheme-web/vite';
+import { themeScript } from '@ui-theme/core/vite';
 
 export default defineConfig({
   plugins: [react(), themeScript()],
@@ -96,7 +96,7 @@ npm install -D @farmfe/core @farmfe/cli @farmfe/plugin-react react-refresh
 // farm.config.ts
 import { defineConfig } from '@farmfe/core';
 import react from '@farmfe/plugin-react';
-import { themeScript } from 'uitheme-web/vite';
+import { themeScript } from '@ui-theme/core/vite';
 
 export default defineConfig({
   compilation: { input: { index: './index.html' } },
@@ -113,7 +113,7 @@ Add the script to `html.tags`. `append: false` puts the tag before the scripts t
 // rsbuild.config.ts
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 export default defineConfig({
   plugins: [pluginReact()],
@@ -137,7 +137,7 @@ npm install -D @rspack/core @rspack/cli @rspack/dev-server
 ```js
 // rspack.config.mjs
 import { rspack } from '@rspack/core';
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 export default {
   entry: './src/main.tsx',
@@ -183,7 +183,7 @@ npm install -D webpack webpack-cli webpack-dev-server html-webpack-plugin swc-lo
 ```js
 // webpack.config.mjs
 import HtmlWebpackPlugin from 'html-webpack-plugin';
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 export default {
   entry: './src/main.tsx',
@@ -250,7 +250,7 @@ A small script writes `index.html` from the template:
 ```js
 // scripts/html.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 const template = readFileSync('index.template.html', 'utf8');
 
@@ -271,7 +271,7 @@ Run the script before the dev server and before the build. Add `index.html` to `
 | Bun    | `node scripts/html.mjs && bun ./index.html`  | `node scripts/html.mjs && bun build ./index.html --outdir dist` |
 | Ionify | `node scripts/html.mjs && ionify dev`        | `node scripts/html.mjs && ionify build`                         |
 
-Parcel resolves package subpaths such as `uitheme-web/core` only when package exports are on. Add this to the root `package.json`:
+Parcel resolves package subpaths such as `@ui-theme/core` only when package exports are on. Add this to the root `package.json`:
 
 ```json
 {
@@ -296,7 +296,7 @@ esbuild does not write HTML. Write `dist/index.html` in the build script. Use th
 // build.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as esbuild from 'esbuild';
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 mkdirSync('dist', { recursive: true });
 writeFileSync(
@@ -321,7 +321,7 @@ await esbuild.build({
 Put this tag first in `<head>` of the HTML that the tool serves:
 
 ```ts
-import { getThemeScript } from 'uitheme-web/core';
+import { getThemeScript } from '@ui-theme/core';
 
 const tag = `<script>${getThemeScript()}</script>`;
 ```

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 import ThemeToggle from '../../src/templates/vue/reka/theme-toggle.vue';
 import ThemeSelector from '../../src/templates/vue/reka/theme-selector.vue';
 import ColorThemeSelector from '../../src/templates/vue/reka/color-theme-selector.vue';
