@@ -1,0 +1,33 @@
+{
+  "name": "tactile-theme-toggle",
+  "type": "registry:ui",
+  "title": "Tactile Theme Toggle",
+  "description": "Switch between light and dark with a tactile switch that shows a sun or moon icon.",
+  "dependencies": [
+    "lucide-react@^1.61.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "tactile-theme-toggle.tsx",
+      "content": "'use client';\n\nimport * as React from 'react';\nimport { SunIcon, MoonIcon } from 'lucide-react';\nimport type { Theme, ThemeControlTransitionProps } from 'uitheme-web/react';\nimport { useUITheme } from 'uitheme-web/react';\nimport { cn } from '@/lib/utils';\n\nexport type TactileThemeToggleClasses = {\n  root?: string;\n  track?: string;\n  thumb?: string;\n};\n\nexport type TactileThemeToggleProps = Omit<\n  React.ComponentPropsWithoutRef<'button'>,\n  'className' | 'children' | 'onClick' | 'value' | 'role' | 'aria-checked'\n> &\n  ThemeControlTransitionProps & {\n    onClick?: React.MouseEventHandler<HTMLButtonElement>;\n    className?: string;\n    classes?: TactileThemeToggleClasses;\n    label?: string;\n    disabled?: boolean;\n  };\n\nconst icon =\n  'col-start-1 row-start-1 size-[0.875em] transition-[transform,opacity,rotate,scale] duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:!transform-none motion-reduce:!rotate-0 motion-reduce:!scale-100 motion-reduce:duration-[120ms]';\n\nexport const TactileThemeToggle = React.forwardRef<\n  HTMLButtonElement,\n  TactileThemeToggleProps\n>(function TactileThemeToggle(\n  {\n    animationType,\n    duration,\n    slideDirection,\n    className,\n    classes,\n    label = 'Dark theme',\n    disabled = false,\n    onClick,\n    ...buttonProps\n  },\n  forwardedRef\n) {\n  const { resolvedTheme, switchTheme, mounted } = useUITheme();\n  const dark = resolvedTheme === 'dark';\n  const target: Theme = dark ? 'light' : 'dark';\n\n  return (\n    <button\n      {...buttonProps}\n      ref={forwardedRef}\n      type=\"button\"\n      role=\"switch\"\n      aria-checked={dark}\n      aria-label={label}\n      data-state={dark ? 'checked' : 'unchecked'}\n      disabled={disabled || !mounted}\n      className={cn(\n        'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[0.5em] border border-border bg-muted p-[0.125em] text-[1.5em] shadow-sm outline-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border-[ButtonText]',\n        classes?.root,\n        className\n      )}\n      onClick={(event) => {\n        onClick?.(event);\n\n        if (!event.defaultPrevented)\n          void switchTheme(target, {\n            element: event.currentTarget,\n            animationType,\n            duration,\n            slideDirection,\n            animationOff: event.detail === 0,\n          });\n      }}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          'relative flex h-[1.5em] w-[3em] items-center rounded-[0.375em] shadow-inner transition-colors duration-200 ease-out motion-reduce:duration-[120ms]',\n          dark ? 'bg-primary' : 'bg-input',\n          classes?.track\n        )}\n      >\n        <span\n          className={cn(\n            'absolute left-[0.0625em] flex size-[1.375em] items-center justify-center rounded-[0.3125em] bg-background text-muted-foreground shadow-sm transition-[transform,translate] duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:duration-[120ms]',\n            dark ? 'translate-x-[1.5em]' : 'translate-x-0',\n            classes?.thumb\n          )}\n        >\n          <span className=\"grid\">\n            <SunIcon\n              focusable=\"false\"\n              strokeWidth={2.25}\n              className={cn(\n                icon,\n                dark ? '-rotate-90 scale-50 opacity-0' : 'opacity-100'\n              )}\n            />\n            <MoonIcon\n              focusable=\"false\"\n              strokeWidth={2.25}\n              className={cn(\n                icon,\n                dark ? 'opacity-100' : 'rotate-90 scale-50 opacity-0'\n              )}\n            />\n          </span>\n        </span>\n      </span>\n    </button>\n  );\n});\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uiTheme": {
+      "schemaVersion": 1,
+      "revision": "c971d2170d4f73a77d3c08f6fbbacf19b257e19ddfef01236c05023895c71bf5",
+      "component": "tactile-theme-toggle",
+      "framework": "react",
+      "base": "base-ui",
+      "tailwind": 3,
+      "language": "ts",
+      "webVersion": "^2.0.0",
+      "cliVersion": "^1.0.0",
+      "compatibleDependencies": {
+        "lucide-react": ">=0.397.0 <2.0.0"
+      }
+    }
+  }
+}
