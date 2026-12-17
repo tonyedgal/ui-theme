@@ -6,10 +6,21 @@ import type { CliIO } from './index.ts';
 import { readConfig, writeFileAtomic } from '../config.ts';
 import { displayPath, isInside, samePath } from '../paths.ts';
 import {
+  frameworkCandidates,
+  registryFramework,
+  runtimePackage,
+} from '../bases.ts';
+import {
+  packageRange,
+  rewritePackageImports,
+  rewritePackageManifest,
+} from '../migrate/packages.ts';
+import {
   rewriteManifest,
   rewriteSource,
   type LocalControls,
 } from '../migrate/rewrite.ts';
+import { declaresLegacyWeb } from '../migrate/runtime.ts';
 
 const ignored = new Set([
   'node_modules',
@@ -112,12 +123,39 @@ async function localControls(root: string): Promise<LocalControls> {
   return controls;
 }
 
+async function applyChanges(changes: Change[]) {
+  for (const change of changes) {
+    if (
+      (await lstat(change.file)).isSymbolicLink() ||
+      (await readFile(change.file, 'utf8')) !== change.before
+    )
+      throw new Error(
+        `File changed during migration planning: ${change.file}. Run the preview again.`
+      );
+  }
+
+  const touched: Change[] = [];
+
+  try {
+    for (const change of changes) {
+      touched.push(change);
+      await writeFileAtomic(change.file, change.after);
+    }
+  } catch (error) {
+    for (const change of touched.reverse())
+      await writeFileAtomic(change.file, change.before);
+    throw error;
+  }
+}
+
 export async function runMigration(
   args: string[],
   io: CliIO = {}
 ): Promise<number> {
   const stdout = io.stdout ?? console.log;
   const stderr = io.stderr ?? console.error;
+
+  if (args[0] === 'packages') return runPackagesMigration(args.slice(1), io);
 
   try {
     const { values } = parseArgs({
@@ -134,7 +172,7 @@ export async function runMigration(
 
     if (values.help) {
       stdout(
-        'uitheme migrate [--cwd <app>] [--dry-run|--preview] [--yes]\nPreview or apply package/import migration to uitheme-web v2. Custom styled controls require manual migration.'
+        'uitheme migrate [--cwd <app>] [--dry-run|--preview] [--yes]\nPreview or apply the package and import migration from UI-Theme 1 to the @ui-theme packages. Custom styled controls require manual migration.\n\nuitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web to the @ui-theme packages.'
       );
 
       return 0;
@@ -146,14 +184,10 @@ export async function runMigration(
     const diagnostics: string[] = [];
     const manifestFile = resolve(root, 'package.json');
     const manifest = await readFile(manifestFile, 'utf8');
-    const nextManifest = rewriteManifest(manifest);
-
-    if (nextManifest !== manifest)
-      changes.push({
-        file: manifestFile,
-        before: manifest,
-        after: nextManifest,
-      });
+    const options = { legacyWeb: declaresLegacyWeb(JSON.parse(manifest)) };
+    const nextManifest = rewriteManifest(manifest, options);
+    const frameworks = new Set<string>();
+    const remaining: string[] = [];
 
     for (const file of await sourceFiles(root)) {
       const before = await readFile(file, 'utf8');
@@ -169,16 +203,70 @@ export async function runMigration(
           controls[name] = { ...control, file: local };
         }
 
-      const result = rewriteSource(before, file, controls);
+      const result = rewriteSource(before, file, controls, options);
       diagnostics.push(
         ...result.diagnostics.map(
           (message) => `${displayPath(root, file)}: ${message}`
         )
       );
 
-      if (result.text !== before)
-        changes.push({ file, before, after: result.text });
+      // ui-theme 1 apps move on to the @ui-theme packages in the same run
+      const moved = rewritePackageImports(result.text, file);
+
+      if (moved.remaining) remaining.push(displayPath(root, file));
+      moved.frameworks.forEach((name) => frameworks.add(name));
+
+      if (moved.text !== before)
+        changes.push({ file, before, after: moved.text });
     }
+
+    const declared = {
+      ...JSON.parse(nextManifest).devDependencies,
+      ...JSON.parse(nextManifest).dependencies,
+    };
+
+    // an app without framework imports keeps the framework that it declares
+    if (!frameworks.size)
+      for (const framework of frameworkCandidates(declared))
+        frameworks.add(runtimePackage(registryFramework(framework)));
+
+    const movedManifest =
+      'uitheme-web' in declared
+        ? rewritePackageManifest(
+            nextManifest,
+            [...frameworks],
+            !remaining.length
+          )
+        : nextManifest;
+
+    if (movedManifest !== manifest)
+      changes.unshift({
+        file: manifestFile,
+        before: manifest,
+        after: movedManifest,
+      });
+
+    const range = packageRange(declared['uitheme-web']);
+
+    const original = {
+      ...JSON.parse(manifest).devDependencies,
+      ...JSON.parse(manifest).dependencies,
+    };
+
+    const added = Object.keys({
+      ...JSON.parse(movedManifest).dependencies,
+      ...JSON.parse(movedManifest).devDependencies,
+    })
+      .filter((name) => name.startsWith('@ui-theme/') && !(name in original))
+      .map((name) => `${name}@${range}`);
+
+    if (remaining.length)
+      diagnostics.push(
+        ...remaining.map(
+          (path) =>
+            `${path}: still imports uitheme-web. Change this import to the @ui-theme packages.`
+        )
+      );
 
     const status = diagnostics.length
       ? 'manual-required'
@@ -193,9 +281,7 @@ export async function runMigration(
         before: change.before,
         after: change.after,
       })),
-      dependencies: changes.some((change) => change.file === manifestFile)
-        ? ['uitheme-web@latest']
-        : [],
+      dependencies: added,
       diagnostics,
     };
 
@@ -208,9 +294,9 @@ export async function runMigration(
               (change) =>
                 `--- ${displayPath(root, change.file)}\n${change.before}\n+++ ${displayPath(root, change.file)}\n${change.after}`
             ),
-            ...(report.dependencies.length
+            ...(added.length
               ? [
-                  'Dependency: uitheme-web@latest. Run your package manager after migration to update the lockfile.',
+                  `Dependencies: ${added.join(' ')}. Run your package manager after migration to install them.`,
                 ]
               : []),
           ].join('\n')
@@ -218,7 +304,7 @@ export async function runMigration(
 
     if (diagnostics.length) {
       stderr(
-        `Migration status: manual-required. No files changed.\n${diagnostics.join('\n')}\nInstall uitheme-web@latest with your package manager on a migration branch before running uitheme add theme-selector color-theme-selector. Then review custom props and provider setup, and run migrate again. Complete the source migration before building or deploying the app.`
+        `Migration status: manual-required. No files changed.\n${diagnostics.join('\n')}\nInstall @ui-theme/core and the @ui-theme package for your framework on a migration branch before running uitheme add theme-selector color-theme-selector. Then review custom props and provider setup, and run migrate again. Complete the source migration before building or deploying the app.`
       );
 
       return 2;
@@ -231,34 +317,154 @@ export async function runMigration(
       return 0;
     }
 
-    for (const change of changes) {
-      if (
-        (await lstat(change.file)).isSymbolicLink() ||
-        (await readFile(change.file, 'utf8')) !== change.before
-      )
-        throw new Error(
-          `File changed during migration planning: ${change.file}. Run the preview again.`
-        );
-    }
-
-    const touched: Change[] = [];
-
-    try {
-      for (const change of changes) {
-        touched.push(change);
-        await writeFileAtomic(change.file, change.after);
-      }
-    } catch (error) {
-      for (const change of touched.reverse())
-        await writeFileAtomic(change.file, change.before);
-      throw error;
-    }
+    await applyChanges(changes);
 
     stdout(
       `Migration complete. Rewrote ${changes.length} file(s). Install dependencies and verify the application.`
     );
 
     return 0;
+  } catch (error) {
+    stderr(error instanceof Error ? error.message : String(error));
+
+    return 1;
+  }
+}
+
+async function runPackagesMigration(
+  args: string[],
+  io: CliIO
+): Promise<number> {
+  const stdout = io.stdout ?? console.log;
+  const stderr = io.stderr ?? console.error;
+
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        cwd: { type: 'string', short: 'c' },
+        yes: { type: 'boolean', short: 'y' },
+        'dry-run': { type: 'boolean' },
+        preview: { type: 'boolean' },
+        help: { type: 'boolean', short: 'h' },
+        json: { type: 'boolean' },
+      },
+    });
+
+    if (values.help) {
+      stdout(
+        'uitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web to the @ui-theme packages. Changes the imports and package.json. Preview by default.'
+      );
+
+      return 0;
+    }
+
+    const root = resolve(positionals[0] ?? values.cwd ?? process.cwd());
+    const manifestFile = resolve(root, 'package.json');
+    const manifest = await readFile(manifestFile, 'utf8');
+    const parsed = JSON.parse(manifest);
+    const declared = { ...parsed.devDependencies, ...parsed.dependencies };
+    const sources: Change[] = [];
+    const remaining: string[] = [];
+    const frameworks = new Set<string>();
+
+    for (const file of await sourceFiles(root)) {
+      const before = await readFile(file, 'utf8');
+      const result = rewritePackageImports(before, file);
+
+      if (result.text !== before)
+        sources.push({ file, before, after: result.text });
+
+      if (result.remaining) remaining.push(displayPath(root, file));
+      result.frameworks.forEach((name) => frameworks.add(name));
+    }
+
+    // an app without framework imports keeps the framework that it declares
+    if (!frameworks.size)
+      for (const framework of frameworkCandidates(declared))
+        frameworks.add(runtimePackage(registryFramework(framework)));
+
+    const nextManifest =
+      'uitheme-web' in declared
+        ? rewritePackageManifest(manifest, [...frameworks], !remaining.length)
+        : manifest;
+
+    const changes = [
+      ...(nextManifest === manifest
+        ? []
+        : [{ file: manifestFile, before: manifest, after: nextManifest }]),
+      ...sources,
+    ];
+
+    const preview = values['dry-run'] || values.preview || !values.yes;
+    const range = packageRange(declared['uitheme-web']);
+
+    const added = Object.keys({
+      ...JSON.parse(nextManifest).dependencies,
+      ...JSON.parse(nextManifest).devDependencies,
+    }).filter((name) => name.startsWith('@ui-theme/') && !(name in declared));
+
+    const report = {
+      status: remaining.length
+        ? 'manual-required'
+        : !changes.length
+          ? 'nothing-to-do'
+          : preview
+            ? 'preview'
+            : 'ready',
+      files: changes.map((change) => ({
+        path: displayPath(root, change.file),
+        before: change.before,
+        after: change.after,
+      })),
+      dependencies: added.map((name) => `${name}@${range}`),
+      remaining,
+    };
+
+    if (values.json) stdout(JSON.stringify(report, null, 2));
+    else if (!changes.length && !remaining.length)
+      stdout('Nothing to migrate. The app does not use uitheme-web.');
+    else
+      stdout(
+        [
+          `Migration status: ${report.status}.`,
+          ...changes.map(
+            (change) =>
+              `--- ${displayPath(root, change.file)}\n${change.before}\n+++ ${displayPath(root, change.file)}\n${change.after}`
+          ),
+          ...(added.length
+            ? [
+                `Dependencies: ${report.dependencies.join(' ')}. Run your package manager after migration to install them.`,
+              ]
+            : []),
+        ].join('\n')
+      );
+
+    if (remaining.length)
+      stderr(
+        `These files still import uitheme-web, so package.json keeps it:\n${remaining.map((path) => `  ${path}`).join('\n')}\nChange these imports to the @ui-theme packages, then run \`uitheme migrate packages\` again.`
+      );
+
+    if (!changes.length) return remaining.length ? 2 : 0;
+
+    if (preview) {
+      if (!values.json)
+        stdout(
+          'Preview only. Run migrate packages with --yes to apply this plan.'
+        );
+
+      return remaining.length ? 2 : 0;
+    }
+
+    await applyChanges(changes);
+
+    if (!values.json)
+      stdout(
+        `Migration complete. Rewrote ${changes.length} file(s). Install dependencies and verify the application.`
+      );
+
+    return remaining.length ? 2 : 0;
   } catch (error) {
     stderr(error instanceof Error ? error.message : String(error));
 

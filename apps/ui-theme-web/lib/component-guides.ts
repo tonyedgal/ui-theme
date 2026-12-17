@@ -3,9 +3,10 @@ import {
   type ComponentBase,
   type ComponentDoc,
 } from './component-docs';
+import { frameworkFor } from './component-frameworks';
 
 export function componentApi(doc: ComponentDoc, base: ComponentBase) {
-  const vue = componentBase(base).framework === 'vue';
+  const framework = frameworkFor(componentBase(base).framework);
 
   const rows = [
     {
@@ -15,7 +16,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
         'Use the default solid border or prominent shadow borders. Both use the same space and theme tokens.',
     },
     {
-      name: vue ? 'class' : 'className',
+      name: framework.classProp,
       type: 'string',
       description:
         'Extend the root styles. Your classes replace default classes through the local merge helper.',
@@ -117,8 +118,8 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
         description: 'Start with the panel expanded. Defaults to false.',
       },
       {
-        name: vue ? 'update:open' : 'onOpenChange',
-        type: vue ? 'event' : '(open: boolean) => void',
+        name: framework.openChange.name,
+        type: framework.openChange.type,
         description:
           'Receive the next expanded state when the trigger is pressed.',
       },
@@ -188,7 +189,7 @@ export function componentBaseFacts(doc: ComponentDoc, base: ComponentBase) {
 
   if (entry.cssLayer)
     installation.push(
-      `UI SDK adds styles to the \`${entry.cssLayer}\` cascade layer. Declare \`@layer ${entry.cssLayer};\` at the top of your global stylesheet, before other layers. ${entry.framework === 'react' ? 'uitheme-cli adds this line for you, and so does `shadcn init` with a `ui-sdk-*` style.' : 'The CLI adds this line for you.'}`
+      `UI SDK adds styles to the \`${entry.cssLayer}\` cascade layer. Declare \`@layer ${entry.cssLayer};\` at the top of your global stylesheet, before other layers. ${entry.framework === 'react' ? '@ui-theme/cli adds this line for you, and so does `shadcn init` with a `ui-sdk-*` style.' : 'The CLI adds this line for you.'}`
     );
 
   if (doc.name === 'tactile-theme-toggle')

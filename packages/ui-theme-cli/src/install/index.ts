@@ -9,8 +9,19 @@ import nodePath from 'node:path';
 import { displayPath, isInside, samePath } from '../paths.ts';
 import type { PathApi } from '../paths.ts';
 import { assertSafePath } from '../registry.ts';
-import { baseCssLayer } from '../bases.ts';
-import type { ProjectProfile, RegistryGraph, SavedConfig } from '../types.ts';
+import {
+  baseCssLayer,
+  coreRuntime,
+  registryFramework,
+  runtimePackage,
+  runtimePackages,
+} from '../bases.ts';
+import type {
+  Framework,
+  ProjectProfile,
+  RegistryGraph,
+  SavedConfig,
+} from '../types.ts';
 import { messages, type ExistingChoice, type SetupKind } from './messages.ts';
 import type { Evidence, ThemeSetup } from '../theme/detect.ts';
 
@@ -73,8 +84,8 @@ export interface PlanOptions {
   diff?: boolean;
   /** Ask about each file that differs. Without it, the CLI keeps the files. */
   resolveConflict?: ConflictResolver;
-  /** The uitheme-web dependency to install, from `resolveWebDependency`. */
-  webDependency?: string;
+  /** Packages that `UITHEME_PACKAGES` selects, from `resolvePackageOverrides`. */
+  overrides?: ReadonlyMap<string, string>;
   noRuntime?: boolean;
   noConfig?: boolean;
   existing?: ExistingChoice;
@@ -86,31 +97,70 @@ export interface PlanOptions {
 
 const defaultWebDependency = 'uitheme-web@latest';
 
+const packageSpec =
+  /^(@[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*|[a-z0-9][a-z0-9._-]*)(?:@(.+))?$/;
+
+const specName = (spec: string) => packageSpec.exec(spec)?.[1] ?? spec;
+
+// the packages that UITHEME_PACKAGES can select
+const overridable = ['uitheme-web', ...runtimePackages];
+
 /**
- * Select the uitheme-web dependency from `UITHEME_WEB_VERSION`. The value can
- * be a dist-tag (`next`), a version or range (`2.0.0-rc.1`), or a path to a
- * packed `.tgz` file. Without a value, the CLI installs `uitheme-web@latest`.
+ * Read `UITHEME_PACKAGES`: a comma-separated list of `name@value` entries for
+ * the @ui-theme packages or uitheme-web. The value is a dist-tag, a version or
+ * range, or a path to a packed `.tgz` file.
  */
-export function resolveWebDependency(
+export function resolvePackageOverrides(
   value: string | undefined,
   base = process.cwd()
-): string {
-  if (!value) return defaultWebDependency;
+): Map<string, string> {
+  const overrides = new Map<string, string>();
 
-  if (value.endsWith('.tgz')) {
-    const path = resolve(base, value.replace(/^file:/, ''));
+  for (const entry of value?.split(',').map((item) => item.trim()) ?? []) {
+    if (!entry) continue;
+    const name = overridable.find((item) => entry.startsWith(`${item}@`));
+    const selected = name ? entry.slice(name.length + 1) : '';
 
-    if (!existsSync(path))
-      throw new Error(`UITHEME_WEB_VERSION file does not exist: ${path}`);
+    if (name && selected.endsWith('.tgz')) {
+      const path = resolve(base, selected.replace(/^file:/, ''));
 
-    return `uitheme-web@file:${path}`;
+      if (!existsSync(path))
+        throw new Error(`UITHEME_PACKAGES file does not exist: ${path}`);
+      overrides.set(name, `${name}@file:${path}`);
+    } else if (
+      name &&
+      (/^[a-z][a-z0-9._-]*$/i.test(selected) || semver.validRange(selected))
+    )
+      overrides.set(name, `${name}@${selected}`);
+    else
+      throw new Error(
+        `Invalid UITHEME_PACKAGES entry: use name@tag, name@version, or name@path.tgz for ${overridable.join(', ')} (${entry})`
+      );
   }
 
-  if (/^[a-z][a-z0-9._-]*$/i.test(value) || semver.validRange(value))
-    return `uitheme-web@${value}`;
+  return overrides;
+}
 
-  throw new Error(
-    `Invalid UITHEME_WEB_VERSION: use a dist-tag, a version, or a .tgz path (${value})`
+const withOverrides = (
+  specs: string[],
+  overrides: ReadonlyMap<string, string> = new Map()
+) => specs.map((spec) => overrides.get(specName(spec)) ?? spec);
+
+const runtimeName = (spec: string) =>
+  runtimePackages.find((name) => specName(spec) === name);
+
+/** Controls from a revision after the package split list the @ui-theme packages. */
+export const usesScopedRuntime = (graph: RegistryGraph) =>
+  graph.items.some((item) => item.dependencies.some(runtimeName));
+
+/** The @ui-theme packages that `init` installs for a framework. */
+export function runtimeDependencies(
+  framework: Framework,
+  overrides?: ReadonlyMap<string, string>
+): string[] {
+  return withOverrides(
+    [coreRuntime, runtimePackage(registryFramework(framework))],
+    overrides
   );
 }
 
@@ -325,28 +375,16 @@ export function serializeConfig(
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-function dependencySpec(spec: string) {
-  const match =
-    /^(@[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*|[a-z0-9][a-z0-9._-]*)(?:@(.+))?$/.exec(
-      spec
-    );
+function dependencySpec(spec: string, explicit: ReadonlySet<string>) {
+  const match = packageSpec.exec(spec);
 
-  if (spec.startsWith('uitheme-web@')) {
-    const value = spec.slice('uitheme-web@'.length);
+  // UITHEME_PACKAGES checks its own values
+  if (match && explicit.has(match[1]))
+    return { name: match[1], version: undefined, explicit: true };
 
-    if (
-      !/^[a-z][a-z0-9._-]*$/i.test(value) &&
-      !semver.validRange(value) &&
-      !(value.startsWith('file:') && value.endsWith('.tgz'))
-    )
-      throw new Error(`Unsafe registry dependency: ${spec}`);
-
-    return {
-      name: 'uitheme-web',
-      version: spec === defaultWebDependency ? '^2.0.0' : undefined,
-      explicit: spec !== defaultWebDependency,
-    };
-  }
+  // revisions before the package split need the uitheme-web 2.x runtime
+  if (spec === defaultWebDependency)
+    return { name: 'uitheme-web', version: '^2.0.0', explicit: false };
 
   const version = match?.[2];
 
@@ -377,10 +415,17 @@ export async function missingDependencies(
   profile: ProjectProfile,
   requested: string[],
   allowUpgrades: string[] = [],
-  compatible: Record<string, string> = {}
+  compatible: Record<string, string> = {},
+  explicit: ReadonlySet<string> = new Set()
 ): Promise<string[]> {
   return (
-    await resolveDependencies(profile, requested, allowUpgrades, compatible)
+    await resolveDependencies(
+      profile,
+      requested,
+      allowUpgrades,
+      compatible,
+      explicit
+    )
   ).install;
 }
 
@@ -393,7 +438,8 @@ export async function resolveDependencies(
   profile: ProjectProfile,
   requested: string[],
   allowUpgrades: string[] = [],
-  compatible: Record<string, string> = {}
+  compatible: Record<string, string> = {},
+  explicit: ReadonlySet<string> = new Set()
 ): Promise<{ install: string[]; updates: DependencyUpdate[] }> {
   const pkg = JSON.parse(
     (await readOptional(join(profile.cwd, 'package.json'))) ?? '{}'
@@ -404,14 +450,16 @@ export async function resolveDependencies(
   const updates: DependencyUpdate[] = [];
 
   for (const spec of requested) {
-    const { name, version, explicit } = dependencySpec(spec);
+    const dependency = dependencySpec(spec, explicit),
+      { name, version } = dependency;
+
     const previous = result.get(name);
 
     if (previous && previous !== spec)
       throw new Error(`Conflicting registry dependency: ${name}`);
 
-    // UITHEME_WEB_VERSION is a deliberate choice, so it is always installed.
-    if (explicit) {
+    // UITHEME_PACKAGES is a deliberate choice, so it is always installed.
+    if (dependency.explicit) {
       result.set(name, spec);
       continue;
     }
@@ -484,11 +532,20 @@ export async function planRegistryInstall(
   const installed = { ...saved?.installed };
   const files = new Map<string, PlannedFile>();
 
-  const web = options.noRuntime
-    ? []
-    : [options.webDependency ?? defaultWebDependency];
+  const scoped = usesScopedRuntime(graph);
+  const overrides = options.overrides ?? new Map<string, string>();
 
-  const dependencies: string[] = [...web];
+  const runtime = options.noRuntime
+    ? []
+    : scoped
+      ? [
+          ...new Set(
+            graph.items.flatMap((item) => item.dependencies.filter(runtimeName))
+          ),
+        ]
+      : [defaultWebDependency];
+
+  const dependencies: string[] = [...runtime];
   const { planSharedUtils } = await import('./shared-utils.ts');
   const utility = await planSharedUtils(profile, options);
   const owner = utility.owner;
@@ -496,10 +553,7 @@ export async function planRegistryInstall(
   files.set(utility.file.path, utility.file);
   dependencies.push(...utility.dependencies);
 
-  const expectedFramework =
-    profile.framework === 'nuxt' || profile.framework === 'vite-vue'
-      ? 'vue'
-      : 'react';
+  const expectedFramework = registryFramework(profile.framework);
 
   for (const item of graph.items) {
     const meta = item.meta.uiTheme;
@@ -516,7 +570,9 @@ export async function planRegistryInstall(
       throw new Error(
         'Registry variant does not match project base, framework, Tailwind, or language'
       );
-    dependencies.push(...item.dependencies);
+    dependencies.push(
+      ...item.dependencies.filter((spec) => !runtimeName(spec))
+    );
     const installedFiles = [];
 
     for (const file of item.files) {
@@ -623,9 +679,13 @@ export async function planRegistryInstall(
 
   const resolved = await resolveDependencies(
     profile,
-    owner.cwd === profile.cwd ? dependencies : web,
+    withOverrides(
+      owner.cwd === profile.cwd ? dependencies : runtime,
+      overrides
+    ),
     [],
-    compatible
+    compatible,
+    new Set(overrides.keys())
   );
 
   const plan: InstallPlan = {
@@ -640,9 +700,10 @@ export async function planRegistryInstall(
   if (owner.cwd !== profile.cwd) {
     const shared = await resolveDependencies(
       owner,
-      dependencies,
+      withOverrides(dependencies, overrides),
       [],
-      compatible
+      compatible,
+      new Set(overrides.keys())
     );
 
     plan.dependencyInstalls = [

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { ThemeControlTransitionProps } from 'uitheme-web/vue';
+import type { ThemeControlTransitionProps } from '@ui-theme/vue';
 import { computed } from 'vue';
 import { SunIcon, MoonIcon } from '@lucide/vue';
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 import { cn } from '@/lib/utils';
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
 

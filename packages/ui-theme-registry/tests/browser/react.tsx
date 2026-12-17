@@ -5,7 +5,7 @@ import {
   ViteUIThemeProvider,
   TanStackUIThemeProvider,
   useUITheme,
-} from 'uitheme-web/react';
+} from '@ui-theme/react';
 import { ThemeToggle as BaseToggle } from '../../src/templates/react/base-ui/theme-toggle';
 import { ThemeSelector as BaseAppearance } from '../../src/templates/react/base-ui/theme-selector';
 import { ColorThemeSelector as BasePalette } from '../../src/templates/react/base-ui/color-theme-selector';

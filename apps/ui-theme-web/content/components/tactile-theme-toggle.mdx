@@ -23,7 +23,7 @@ description: Switch between light and dark with a tactile switch that shows a su
 
 ## Installation
 
-Set up [uitheme-web](/docs/installation) in an existing Tailwind app. Then install the component.
+Set up [UI-Theme](/docs/installation) in an existing Tailwind app. Then install the component.
 Only the UI SDK version has a primitive dependency. The control uses Lucide icons and reuses the shared `cn` utility.
 
 <RegistryInstallation />
@@ -74,7 +74,7 @@ The switch is off in resolved light mode and on in resolved dark mode. The thumb
 
 ## AI Agent notes
 
-- Use `uitheme-web/react` for React or `uitheme-web/vue` for Vue. Keep the theme provider around the control.
+- Use `@ui-theme/react` for React or `@ui-theme/vue` for Vue. Keep the theme provider around the control.
 - Keep page transitions in the control’s `animationType` and `duration` props. Do not add a standalone transition-settings control.
 - Use the shared theme tokens. Do not hardcode a color. The track uses `bg-input` when off and `bg-primary` when on. The thumb uses `bg-background` and `text-muted-foreground`.
 - Keep `role="switch"`, `aria-checked`, the label, focus styles, the disabled state, and reduced-motion behavior when you edit the source.

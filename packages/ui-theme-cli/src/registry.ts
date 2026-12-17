@@ -1,6 +1,6 @@
 /* eslint-disable anti-slop/no-runtime-typeof, anti-slop/no-unknown-parameters -- parse untrusted JSON and HTTP input at this boundary */
 import semver from 'semver';
-import { baseIds, supportsFramework } from './bases.ts';
+import { baseIds, registryFrameworks, supportsFramework } from './bases.ts';
 import { isRecord } from './config.ts';
 import type {
   HttpClient,
@@ -93,7 +93,7 @@ export function assertSafePath(path: string): void {
 function validateVariant(value: unknown): RegistryVariant {
   if (
     !isRecord(value) ||
-    !['react', 'vue'].includes(String(value.framework)) ||
+    !registryFrameworks.some((framework) => framework === value.framework) ||
     !baseIds().some((base) => base === value.base) ||
     ![3, 4].includes(Number(value.tailwind)) ||
     typeof value.tailwind !== 'number' ||
@@ -101,10 +101,10 @@ function validateVariant(value: unknown): RegistryVariant {
   )
     throw new Error('Invalid registry variant');
 
-  const framework = value.framework === 'react' ? 'react' : 'vue';
+  const framework = registryFrameworks.find((item) => item === value.framework);
   const base = baseIds().find((id) => id === value.base);
 
-  if (!base || !supportsFramework(base, framework))
+  if (!framework || !base || !supportsFramework(base, framework))
     throw new Error('Incompatible registry base');
 
   return {
@@ -183,6 +183,17 @@ export function createRegistryClient(
   };
 
   const compatible = (value: unknown) => {
+    // revisions before the package split are for uitheme-cli 1.x
+    if (
+      isRecord(value) &&
+      typeof value.cliVersion === 'string' &&
+      semver.validRange(value.cliVersion) &&
+      semver.minVersion(value.cliVersion)?.major === 1
+    )
+      throw new Error(
+        'This registry revision is for uitheme-cli 1.x and uitheme-web. Use `npx uitheme-cli@1.4.0` with this revision.'
+      );
+
     if (
       !isRecord(value) ||
       typeof value.webVersion !== 'string' ||
@@ -191,7 +202,7 @@ export function createRegistryClient(
       !semver.validRange(value.cliVersion) ||
       !satisfiesRelease(options.webVersion ?? '2.0.0', value.webVersion) ||
       (options.cliVersion !== unreleasedVersion &&
-        !satisfiesRelease(options.cliVersion ?? '1.0.0', value.cliVersion))
+        !satisfiesRelease(options.cliVersion ?? '2.4.0', value.cliVersion))
     )
       throw new Error('Registry version compatibility check failed');
 
@@ -370,7 +381,7 @@ export function createRegistryClient(
         };
       }
 
-      const value = await request(`${origin}/manifest.json`);
+      const value = await request(`${origin}/v2/manifest.json`);
 
       if (
         !isRecord(value) ||

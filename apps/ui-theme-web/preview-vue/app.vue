@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 import RekaThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-toggle.vue';
 import RekaThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-selector.vue';
 import RekaColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/reka/color-theme-selector.vue';
@@ -22,7 +22,7 @@ import {
   readPreviewMessage,
   type PreviewMessage,
   type PreviewState,
-} from '../lib/vue-preview-protocol';
+} from '../lib/preview-protocol';
 
 const props = defineProps<{
   post: (message: PreviewMessage) => void;

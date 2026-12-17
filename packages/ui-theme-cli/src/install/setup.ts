@@ -2,7 +2,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { applyEdits, type Edit } from '../migrate/rewrite.ts';
 import { displayPath, isInside } from '../paths.ts';
 import { planSharedUtils } from './shared-utils.ts';
-import { baseCssLayer, registryFramework } from '../bases.ts';
+import { baseCssLayer, registryFramework, runtimePackages } from '../bases.ts';
 import { detectThemeSetup, sourcePaths } from '../theme/detect.ts';
 import {
   choicesFor,
@@ -12,6 +12,7 @@ import {
   type Conversion,
 } from '../theme/plan.ts';
 import {
+  legacyModules,
   reactProviders,
   targetFor,
   type ReactTarget,
@@ -47,6 +48,7 @@ import {
   missingDependencies,
   planFile,
   readOptional,
+  runtimeDependencies,
   serializeConfig,
   settleConflict,
 } from './index.ts';
@@ -198,8 +200,13 @@ async function separateProvider(profile: ProjectProfile): Promise<PlannedFile> {
 
 function legacyWrappers(profile: ProjectProfile): string[] {
   if (targetFor(profile.framework).kind !== 'react') return [];
+  const module = reactTarget(profile).module;
 
   return [
+    wrapperSource(profile, wrapperName).replace(
+      `'${module}'`,
+      `'${legacyModules.get(module)}'`
+    ),
     `import { UIThemeProvider } from 'uitheme-web/react';\n${profile.language === 'ts' ? "import type { ReactNode } from 'react';\n" : ''}\nexport function ${wrapperName}({ children }${profile.language === 'ts' ? ': { children: ReactNode }' : ''}) {\n  return <UIThemeProvider defaultTheme="system" defaultColorTheme="default" colorThemes={['default']}>{children}</UIThemeProvider>;\n}\n`,
   ];
 }
@@ -213,7 +220,9 @@ async function wrapperMounted(
   if (
     !wrapper ||
     !target.accepts.some((name) =>
-      new RegExp(`\\b${name}\\b[^;]*from\\s*['"]uitheme-web/`).test(wrapper)
+      new RegExp(
+        `\\b${name}\\b[^;]*from\\s*['"](?:uitheme-web/|@ui-theme/react)`
+      ).test(wrapper)
     )
   )
     return false;
@@ -289,7 +298,15 @@ async function upgradeDirect(
     const { statement, specifier } = provider,
       alias = `${target.provider}${target.provider === local ? '' : ` as ${local}`}`;
 
-    if (statement.source.value === target.module)
+    const index = statement.specifiers.indexOf(specifier),
+      next = statement.specifiers[index + 1],
+      previous = statement.specifiers[index - 1],
+      // an app on uitheme-web stays on it; the migration renames its imports
+      module = [...legacyModules.values()].includes(statement.source.value)
+        ? legacyModules.get(target.module)
+        : target.module;
+
+    if (statement.source.value === module)
       edits.push({ start: specifier.start!, end: specifier.end!, text: alias });
     else {
       edits.push(
@@ -297,16 +314,23 @@ async function upgradeDirect(
           ? {
               start: statement.start!,
               end: statement.end!,
-              text: `import { ${alias} } from '${target.module}';`,
+              text: `import { ${alias} } from '${module}';`,
             }
-          : { start: specifier.start!, end: specifier.end!, text: '' },
+          : {
+              start:
+                next || previous?.type !== 'ImportSpecifier'
+                  ? specifier.start!
+                  : previous.end!,
+              end: next ? next.start! : specifier.end!,
+              text: '',
+            },
         ...(statement.specifiers.length === 1
           ? []
           : [
               {
                 start: statement.end!,
                 end: statement.end!,
-                text: `\nimport { ${alias} } from '${target.module}';`,
+                text: `\nimport { ${alias} } from '${module}';`,
               },
             ])
       );
@@ -533,7 +557,12 @@ async function reactProvider(
       const exported = moduleName(element.imported);
 
       if (
-        (module === 'uitheme-web/react' || module === 'uitheme-web/next') &&
+        [
+          '@ui-theme/react',
+          '@ui-theme/react/next',
+          legacyModules.get('@ui-theme/react'),
+          legacyModules.get('@ui-theme/react/next'),
+        ].includes(module) &&
         reactProviders.includes(exported)
       )
         directProviders.set(element.local.name, {
@@ -691,7 +720,7 @@ async function vueProvider(
 
   if (
     /\.use\(\s*createUITheme\(/.test(entry.content) &&
-    /from\s*['"]uitheme-web\/vue['"]/.test(entry.content)
+    /from\s*['"](?:uitheme-web\/vue|@ui-theme\/vue)['"]/.test(entry.content)
   )
     return;
   const file = sourceFile(profile.cwd, entry.path, entry.content);
@@ -749,7 +778,7 @@ async function vueProvider(
   }
 
   const at = receiver.end!;
-  const content = `import { createUITheme } from 'uitheme-web/vue';\n${entry.content.slice(0, at)}.use(createUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }))${entry.content.slice(at)}`;
+  const content = `import { createUITheme } from '@ui-theme/vue';\n${entry.content.slice(0, at)}.use(createUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }))${entry.content.slice(at)}`;
   files.push(await planFile(profile, entry.path, content));
 }
 
@@ -765,7 +794,9 @@ async function nuxtModule(
   );
 
   if (!entry) {
-    manual.push("Add 'uitheme-web/nuxt' to the modules array in nuxt.config.");
+    manual.push(
+      "Add '@ui-theme/vue/nuxt' to the modules array in nuxt.config."
+    );
 
     return;
   }
@@ -802,7 +833,7 @@ async function nuxtModule(
 
   if (!config) {
     manual.push(
-      "Add 'uitheme-web/nuxt' to the existing Nuxt modules. The config is not a plain defineNuxtConfig object."
+      "Add '@ui-theme/vue/nuxt' to the existing Nuxt modules. The config is not a plain defineNuxtConfig object."
     );
 
     return;
@@ -815,7 +846,7 @@ async function nuxtModule(
     content = appendObjectProperty(
       entry.content,
       config,
-      "modules: ['uitheme-web/nuxt']"
+      "modules: ['@ui-theme/vue/nuxt']"
     );
   else {
     const array = unwrapExpression(modules.value);
@@ -824,7 +855,9 @@ async function nuxtModule(
       array.type !== 'ArrayExpression' ||
       array.elements.some((value) => value?.type === 'SpreadElement')
     ) {
-      manual.push("Add 'uitheme-web/nuxt' to the computed Nuxt modules array.");
+      manual.push(
+        "Add '@ui-theme/vue/nuxt' to the computed Nuxt modules array."
+      );
 
       return;
     }
@@ -832,15 +865,245 @@ async function nuxtModule(
     if (
       array.elements.some(
         (value) =>
-          value?.type === 'StringLiteral' && value.value === 'uitheme-web/nuxt'
+          value?.type === 'StringLiteral' &&
+          ['@ui-theme/vue/nuxt', 'uitheme-web/nuxt'].includes(value.value)
       )
     )
       return;
     const end = array.end! - 1;
-    content = `${entry.content.slice(0, end)}${array.elements.length && !hasTrailingComma(entry.content, array.elements, end) ? ',' : ''}'uitheme-web/nuxt'${entry.content.slice(end)}`;
+    content = `${entry.content.slice(0, end)}${array.elements.length && !hasTrailingComma(entry.content, array.elements, end) ? ',' : ''}'@ui-theme/vue/nuxt'${entry.content.slice(end)}`;
   }
 
   files.push(await planFile(profile, entry.path, content));
+}
+
+const svelteOptions = "{ colorThemes: ['default'] }";
+
+async function svelteProvider(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const entry = await firstFile(
+    ['src/App.svelte', 'App.svelte'].map((path) => join(profile.cwd, path))
+  );
+
+  if (!entry) {
+    manual.push(
+      'Call provideUITheme() from @ui-theme/svelte in the script of the root Svelte component.'
+    );
+
+    return;
+  }
+
+  if (
+    /provideUITheme\(/.test(entry.content) &&
+    /from\s*['"]@ui-theme\/svelte['"]/.test(entry.content)
+  )
+    return;
+
+  const open =
+    /<script\b(?![^>]*\b(?:module|context=["']module["']))[^>]*>/.exec(
+      entry.content
+    );
+
+  const setup = `provideUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] });`;
+  const imported = `import { provideUITheme } from '@ui-theme/svelte';`;
+  let content: string;
+
+  if (!open)
+    content = `<script${profile.language === 'ts' ? ' lang="ts"' : ''}>\n  ${imported}\n\n  ${setup}\n</script>\n\n${entry.content}`;
+  else {
+    const start = open.index + open[0].length;
+    const end = entry.content.indexOf('</script>', start);
+
+    if (end === -1) {
+      manual.push(
+        `Call provideUITheme() in the script of ${displayPath(profile.cwd, entry.path)}.`
+      );
+
+      return;
+    }
+
+    content = `${entry.content.slice(0, start)}\n  ${imported}${entry.content.slice(start, end).trimEnd()}\n\n  ${setup}\n${entry.content.slice(end)}`;
+  }
+
+  files.push(await planFile(profile, entry.path, content));
+}
+
+// wrap the element that render() from @solidjs/web mounts in the provider.
+async function solidProvider(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const entry = await firstFile(
+    ['src/index.tsx', 'src/index.jsx', 'src/main.tsx', 'src/main.jsx'].map(
+      (path) => join(profile.cwd, path)
+    )
+  );
+
+  if (!entry) {
+    manual.push(
+      'Wrap the app in <UIThemeProvider> from @ui-theme/solid in the render() call of the Solid entry.'
+    );
+
+    return;
+  }
+
+  if (
+    /<UIThemeProvider\b/.test(entry.content) &&
+    /from\s*['"]@ui-theme\/solid['"]/.test(entry.content)
+  )
+    return;
+  const file = sourceFile(profile.cwd, entry.path, entry.content);
+  const elements: t.Node[] = [];
+  walk(file, (node) => {
+    if (
+      !isCall(node) ||
+      node.callee.type !== 'Identifier' ||
+      node.callee.name !== 'render'
+    )
+      return;
+
+    const [view] = node.arguments;
+
+    if (view?.type !== 'ArrowFunctionExpression') return;
+
+    let body: t.Node = view.body;
+
+    while (body.type === 'ParenthesizedExpression') body = body.expression;
+
+    if (body.type === 'JSXElement' || body.type === 'JSXFragment')
+      elements.push(body);
+  });
+
+  if (elements.length !== 1) {
+    manual.push(
+      `Wrap the app in <UIThemeProvider> from @ui-theme/solid in ${displayPath(profile.cwd, entry.path)}. The entry has no single render(() => <App />) call.`
+    );
+
+    return;
+  }
+
+  const [element] = elements;
+  const start = element!.start!;
+  const end = element!.end!;
+  const content = `import { UIThemeProvider } from '@ui-theme/solid';\n${entry.content.slice(0, start)}<UIThemeProvider defaultTheme="system" defaultColorTheme="default" colorThemes={['default']}>${entry.content.slice(start, end)}</UIThemeProvider>${entry.content.slice(end)}`;
+  files.push(await planFile(profile, entry.path, content));
+}
+
+// add provideUITheme() to the providers of the application config.
+async function angularProvider(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const entry = await firstFile([join(profile.cwd, 'src/app/app.config.ts')]);
+
+  const server = await firstFile([
+    join(profile.cwd, 'src/app/app.config.server.ts'),
+  ]);
+
+  if (server)
+    manual.push(
+      'For server rendering, pass the response of angularApp.handle() in src/server.ts through withUITheme() from @ui-theme/angular/ssr. Give provideUITheme() the options from readUITheme(inject(REQUEST)) and cookieStorage. Follow the Angular guide.'
+    );
+
+  if (!entry) {
+    manual.push(
+      'Add provideUITheme() from @ui-theme/angular to the providers of the application config.'
+    );
+
+    return;
+  }
+
+  if (
+    /provideUITheme\(/.test(entry.content) &&
+    /from\s*['"]@ui-theme\/angular['"]/.test(entry.content)
+  )
+    return;
+  const file = sourceFile(profile.cwd, entry.path, entry.content);
+  const arrays: t.ArrayExpression[] = [];
+  walk(file, (node) => {
+    if (
+      node.type === 'ObjectProperty' &&
+      !node.computed &&
+      node.key.type === 'Identifier' &&
+      node.key.name === 'providers' &&
+      node.value.type === 'ArrayExpression'
+    )
+      arrays.push(node.value);
+  });
+
+  if (arrays.length !== 1) {
+    manual.push(
+      `Add provideUITheme() from @ui-theme/angular to the providers in ${displayPath(profile.cwd, entry.path)}. The file has no single providers array.`
+    );
+
+    return;
+  }
+
+  const at = arrays[0]!.start! + 1;
+  const setup = `provideUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] }),`;
+  const content = `import { provideUITheme } from '@ui-theme/angular';\n${entry.content.slice(0, at)}\n    ${setup}${entry.content.slice(at)}`;
+  files.push(await planFile(profile, entry.path, content));
+}
+
+async function svelteKitSetup(
+  profile: ProjectProfile,
+  files: PlannedFile[],
+  manual: string[]
+): Promise<void> {
+  const ts = profile.language === 'ts';
+  const extension = ts ? 'ts' : 'js';
+
+  const steps = [
+    {
+      stem: 'src/hooks.server',
+      marker: /uiThemeHandle\(/,
+      content: `import { uiThemeHandle } from '@ui-theme/svelte/sveltekit';\n\nexport const handle = uiThemeHandle(${svelteOptions});\n`,
+      step: 'Add uiThemeHandle() from @ui-theme/svelte/sveltekit to the handle in src/hooks.server. Combine it with your handle through sequence() from @sveltejs/kit/hooks.',
+    },
+    {
+      stem: 'src/routes/+layout.server',
+      marker: /readUITheme\(/,
+      content: `${ts ? "import type { LayoutServerLoad } from './$types';\n" : ''}import { readUITheme } from '@ui-theme/svelte/sveltekit';\n\nexport const load${ts ? ': LayoutServerLoad' : ''} = ({ cookies }) => ({\n  uiTheme: readUITheme(cookies, ${svelteOptions}),\n});\n`,
+      step: 'Return uiTheme: readUITheme(cookies) from @ui-theme/svelte/sveltekit in the load function of src/routes/+layout.server.',
+    },
+  ];
+
+  for (const { stem, marker, content, step } of steps) {
+    const entry = await firstFile(
+      ['ts', 'js'].map((ext) => join(profile.cwd, `${stem}.${ext}`))
+    );
+
+    if (!entry)
+      files.push(
+        await planFile(
+          profile,
+          join(profile.cwd, `${stem}.${extension}`),
+          content
+        )
+      );
+    else if (!marker.test(entry.content)) manual.push(step);
+  }
+
+  const layout = join(profile.cwd, 'src/routes/+layout.svelte');
+  const existing = await readOptional(layout);
+
+  if (existing === undefined)
+    files.push(
+      await planFile(
+        profile,
+        layout,
+        `<script${ts ? ' lang="ts"' : ''}>\n  import { provideUITheme } from '@ui-theme/svelte';\n  import { cookieStorage } from '@ui-theme/svelte/sveltekit';\n\n  let { data, children } = $props();\n\n  provideUITheme(() => ({ ...data.uiTheme, storage: cookieStorage }));\n</script>\n\n{@render children()}\n`
+      )
+    );
+  else if (!/provideUITheme\(/.test(existing))
+    manual.push(
+      'Call provideUITheme(() => ({ ...data.uiTheme, storage: cookieStorage })) in src/routes/+layout.svelte.'
+    );
 }
 
 export async function planInit(
@@ -932,6 +1195,14 @@ export async function planInit(
       await nuxtModule(profile, files, manualSteps);
     else if (profile.framework === 'vite-vue')
       await vueProvider(profile, files, manualSteps);
+    else if (profile.framework === 'vite-svelte')
+      await svelteProvider(profile, files, manualSteps);
+    else if (profile.framework === 'sveltekit')
+      await svelteKitSetup(profile, files, manualSteps);
+    else if (profile.framework === 'vite-solid')
+      await solidProvider(profile, files, manualSteps);
+    else if (profile.framework === 'angular')
+      await angularProvider(profile, files, manualSteps);
     else if (choice === 'alongside') {
       const separate = await separateProvider(profile);
       files.push(separate);
@@ -985,10 +1256,12 @@ export async function planInit(
     dependencies: await missingDependencies(
       profile,
       [
-        options.webDependency ?? 'uitheme-web@latest',
+        ...runtimeDependencies(profile.framework, options.overrides),
         ...(utility.owner.cwd === profile.cwd ? utility.dependencies : []),
       ],
-      ['uitheme-web']
+      [...runtimePackages],
+      {},
+      new Set(options.overrides?.keys())
     ),
   };
 

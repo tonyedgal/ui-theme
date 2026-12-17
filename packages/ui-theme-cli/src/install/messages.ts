@@ -99,5 +99,5 @@ export const messages = {
     `existing theme setup: ${label} -> ${choice}`,
   removalPlan: (command: string) => `remove old package (${command})`,
   noRuntime:
-    'The controls still import uitheme-web. Replace those imports with your theme library: https://www.ui-theme.dev/docs/guides/other-theme-library',
+    'The controls still import the @ui-theme packages. Replace those imports with your theme library: https://www.ui-theme.dev/docs/guides/other-theme-library',
 };

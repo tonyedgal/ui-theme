@@ -1,5 +1,8 @@
 {
-  "dependencies": [],
+  "dependencies": [
+    "@ui-theme/core@{{uiThemeVersion}}",
+    "@ui-theme/react@{{uiThemeVersion}}"
+  ],
   "compatibleDependencies": {
     "lucide-react": ">=0.397.0 <2.0.0"
   },
@@ -15,8 +18,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -44,8 +47,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -60,8 +63,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -76,8 +79,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -92,8 +95,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -108,8 +111,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     },
@@ -124,8 +127,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.2",
-        "@ui-sdk/core@0.1.0-beta.2",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react@^1.61.0"
       ]
     }
