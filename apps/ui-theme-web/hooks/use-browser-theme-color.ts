@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 
 export function useBrowserThemeColor() {
   const { mounted, resolvedTheme, colorTheme } = useUITheme();

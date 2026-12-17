@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ThemeControlTransitionProps } from 'uitheme-web/vue';
+import type { ThemeControlTransitionProps } from '@ui-theme/vue';
 import { SunIcon, MoonIcon, MonitorIcon } from '@lucide/vue';
 import { CheckIcon, ChevronDownIcon } from '@lucide/vue';
 import { computed, useTemplateRef, useId } from 'vue';
@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from 'reka-ui';
 import type { AcceptableValue } from 'reka-ui';
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 import { cn } from '@/lib/utils';
 
 const props = withDefaults(

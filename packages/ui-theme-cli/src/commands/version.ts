@@ -14,14 +14,14 @@ export async function cliVersion(): Promise<string> {
     if (source) {
       const pkg = JSON.parse(source);
 
-      if (pkg.name === 'uitheme-cli' && semver.valid(pkg.version))
+      if (pkg.name === '@ui-theme/cli' && semver.valid(pkg.version))
         return pkg.version;
     }
 
     const parent = dirname(current);
 
     if (parent === current)
-      throw new Error('Cannot find uitheme-cli package version');
+      throw new Error('Cannot find @ui-theme/cli package version');
     current = parent;
   }
 }

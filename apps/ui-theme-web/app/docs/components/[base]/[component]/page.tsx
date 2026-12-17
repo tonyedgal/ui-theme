@@ -13,6 +13,9 @@ import {
   RegistryApi,
   RegistryReact,
   RegistryVue,
+  RegistrySvelte,
+  RegistrySolid,
+  RegistryAngular,
   RegistryShadcn,
   RegistryBaseInstallation,
   RegistryBaseAccessibility,
@@ -178,7 +181,7 @@ export default async function Page({
   const commands = Object.fromEntries(
     await Promise.all(
       records.map(async (record) => {
-        const command = `npx uitheme-cli add ${doc.name} --base ${base.base} --tailwind ${record.tailwind} --language ${record.language}`;
+        const command = `npx @ui-theme/cli add ${doc.name} --base ${base.base} --tailwind ${record.tailwind} --language ${record.language}`;
 
         return [
           `${record.tailwind}:${record.language}`,
@@ -247,6 +250,9 @@ export default async function Page({
             RegistryApi,
             RegistryReact,
             RegistryVue,
+            RegistrySvelte,
+            RegistrySolid,
+            RegistryAngular,
             RegistryShadcn,
             RegistryBaseInstallation,
             RegistryBaseAccessibility,

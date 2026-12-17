@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, useId } from 'vue';
-import { useUITheme, type ThemeControlTransitionProps } from 'uitheme-web/vue';
+import { useUITheme, type ThemeControlTransitionProps } from '@ui-theme/vue';
 import { ChevronDownIcon, SunIcon, MoonIcon, MonitorIcon } from '@lucide/vue';
 import { cn } from '@/lib/utils';
 

@@ -1,24 +1,39 @@
 ---
 title: Installation
-metaTitle: Install dark mode and themes for React and Vue
-description: Install the runtime, then add theme controls with the UI-Theme CLI or the shadcn registry.
+metaTitle: Install dark mode and themes for React, Vue, Svelte, Solid, and Angular
+description: Install the UI-Theme packages, then add theme controls with the UI-Theme CLI or the shadcn registry.
 ---
 
 ## Choose an install path
 
-Each path uses the `uitheme-web` runtime. Pick one.
+Each path uses `@ui-theme/core` and the package for your framework:
+`@ui-theme/react`, `@ui-theme/vue`, `@ui-theme/svelte`, `@ui-theme/solid`, or
+`@ui-theme/angular`. Pick one path.
 
-| Path                                  | Use it when                                                                      |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| Runtime only                          | You build your own controls with the hooks. Any CSS works, Tailwind is optional. |
-| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React or Vue, with Tailwind 3.4 or 4.                 |
-| [shadcn](#install-with-shadcn)        | Your React app already uses shadcn with Tailwind 4.                              |
+| Path                                  | Use it when                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Runtime only                          | You build your own controls with the hooks. Any CSS works, Tailwind is optional.          |
+| [UI-Theme CLI](#install-with-the-cli) | You want ready controls in React, Vue, Svelte, Solid, or Angular, with Tailwind 3.4 or 4. |
+| [shadcn](#install-with-shadcn)        | Your React app already uses shadcn with Tailwind 4.                                       |
 
-For the runtime only, install the package and add the provider for your
+For the runtime only, install the packages and add the provider for your
 framework:
 
 ```sh
-npm install uitheme-web@latest
+# React, Next.js, or TanStack Start
+npm install @ui-theme/core @ui-theme/react
+
+# Vue or Nuxt
+npm install @ui-theme/core @ui-theme/vue
+
+# Svelte or SvelteKit
+npm install @ui-theme/core @ui-theme/svelte
+
+# Solid
+npm install @ui-theme/core @ui-theme/solid
+
+# Angular
+npm install @ui-theme/core @ui-theme/angular
 ```
 
 The runtime changes theme classes and CSS variables. Supply your own styles.
@@ -31,7 +46,7 @@ upgrade Tailwind.
 [Follow the React guide](/docs/guides/react).
 
 ```tsx
-import { UIThemeProvider } from 'uitheme-web/react';
+import { UIThemeProvider } from '@ui-theme/react';
 
 export function App() {
   return (
@@ -45,7 +60,7 @@ export function App() {
 }
 ```
 
-Read state and call actions with `useUITheme()` from `uitheme-web/react`.
+Read state and call actions with `useUITheme()` from `@ui-theme/react`.
 `setTheme` and `setColorTheme` update immediately.
 `switchTheme` and `switchColorTheme` use an [animated view transition](/docs/transitions).
 Pass `{ element: event.currentTarget }` to anchor an animation to a control.
@@ -61,7 +76,7 @@ Create a client provider wrapper.
 ```tsx title="app/providers.tsx"
 'use client';
 
-import { NextUIThemeProvider } from 'uitheme-web/next';
+import { NextUIThemeProvider } from '@ui-theme/react/next';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return <NextUIThemeProvider>{children}</NextUIThemeProvider>;
@@ -71,14 +86,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
 Render `Providers` inside the root layout's body. Add `suppressHydrationWarning`
 to the `html` element. The provider includes its pre-hydration bootstrap.
 For a custom server bootstrap, import server-safe helpers from
-`uitheme-web/next/server`. Keep browser hooks inside client components.
+`@ui-theme/react/next/server`. Keep browser hooks inside client components.
 
 ## TanStack Start
 
 [Follow the TanStack Start guide](/docs/guides/tanstack-start).
 
-Use `TanStackUIThemeProvider` from `uitheme-web/react` for client state.
-Use the stateless helpers from `uitheme-web/tanstack` to read server theme data
+Use `TanStackUIThemeProvider` from `@ui-theme/react` for client state.
+Use the stateless helpers from `@ui-theme/react/tanstack` to read server theme data
 and build the initial HTML attributes and bootstrap script.
 Create server data per request. Pass matching initial state to the provider.
 Connect theme and palette change callbacks to your cookie persistence.
@@ -90,7 +105,7 @@ Keep storage keys and available options identical on the server and client.
 
 ```ts title="src/main.ts"
 import { createApp } from 'vue';
-import { createUITheme } from 'uitheme-web/vue';
+import { createUITheme } from '@ui-theme/vue';
 import App from './App.vue';
 
 createApp(App)
@@ -103,12 +118,12 @@ createApp(App)
   .mount('#app');
 ```
 
-Use `useUITheme()` from `uitheme-web/vue` in setup.
+Use `useUITheme()` from `@ui-theme/vue` in setup.
 A `UIThemeProvider` can define a separate scope.
 For server rendering, create a fresh app and plugin for each request.
-Use `getThemeScript` from `uitheme-web/vue/bootstrap` before hydration.
+Use `getThemeScript` from `@ui-theme/vue/bootstrap` before hydration.
 Do not share a provider or a theme store between requests.
-`uitheme-web/vue` and `uitheme-web/vue/bootstrap` also work with `require`. See the [Vue guide](/docs/guides/vue#import-formats).
+`@ui-theme/vue` and `@ui-theme/vue/bootstrap` also work with `require`. See the [Vue guide](/docs/guides/vue#import-formats).
 
 ## Nuxt 4
 
@@ -116,7 +131,7 @@ Do not share a provider or a theme store between requests.
 
 ```ts title="nuxt.config.ts"
 export default defineNuxtConfig({
-  modules: ['uitheme-web/nuxt'],
+  modules: ['@ui-theme/vue/nuxt'],
   uiTheme: {
     defaultTheme: 'system',
     colorThemes: ['default', 'caffeine'],
@@ -125,8 +140,73 @@ export default defineNuxtConfig({
 ```
 
 The module configures the Vue plugin, server bootstrap, and cookie persistence.
-Use `useUITheme()` or import it from `uitheme-web/vue`.
+Use `useUITheme()` or import it from `@ui-theme/vue`.
 Automatic setup supports Nuxt 4. The CLI rejects Nuxt 3 before changing files.
+
+## Svelte 5
+
+[Follow the Svelte guide](/docs/guides/svelte).
+
+```svelte title="src/App.svelte"
+<script lang="ts">
+  import { provideUITheme } from '@ui-theme/svelte';
+
+  provideUITheme({
+    defaultTheme: 'system',
+    colorThemes: ['default', 'caffeine'],
+  });
+</script>
+```
+
+Call `provideUITheme()` in the root component. Call `useUITheme()` from `@ui-theme/svelte` in a child component.
+Add the `themeScript()` Vite plugin from `@ui-theme/core/vite` to set the classes before the first paint.
+
+## SvelteKit
+
+[Follow the SvelteKit guide](/docs/guides/sveltekit).
+
+Add `uiThemeHandle()` from `@ui-theme/svelte/sveltekit` to `src/hooks.server.ts`.
+Return `readUITheme(cookies)` from the root `+layout.server.ts`.
+Pass that value and `cookieStorage` to `provideUITheme()` in the root `+layout.svelte`.
+The server then renders the saved theme from cookies.
+
+## Solid 2
+
+[Follow the Solid guide](/docs/guides/solid).
+
+```tsx title="src/index.tsx"
+import { render } from '@solidjs/web';
+import { UIThemeProvider } from '@ui-theme/solid';
+import App from './App';
+
+render(
+  () => (
+    <UIThemeProvider colorThemes={['default', 'caffeine']}>
+      <App />
+    </UIThemeProvider>
+  ),
+  document.getElementById('root')!
+);
+```
+
+Wrap the app in `UIThemeProvider`. Call `useUITheme()` from `@ui-theme/solid` in a child component.
+Add the `themeScript()` Vite plugin from `@ui-theme/core/vite` to set the classes before the first paint.
+
+## Angular 21 and 22
+
+[Follow the Angular guide](/docs/guides/angular).
+
+```ts title="src/app/app.config.ts"
+import type { ApplicationConfig } from '@angular/core';
+import { provideUITheme } from '@ui-theme/angular';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideUITheme({ colorThemes: ['default', 'caffeine'] })],
+};
+```
+
+Add `provideUITheme()` to the application providers. Call `injectUITheme()` from `@ui-theme/angular` in a component.
+With server rendering, pass the response of `angularApp.handle()` through `withUITheme()` from `@ui-theme/angular/ssr`.
 
 ## Tailwind and palettes
 
@@ -186,12 +266,12 @@ controls with `useUITheme()`.
 
 Use the [component catalog](/docs/components) to choose a control. The CLI copies
 editable source into your app. Set up the runtime, provider, and Tailwind first.
-React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK.
+React supports Base UI (the default), Radix, and UI SDK. Vue supports Reka (the default) and UI SDK. Svelte, Solid, and Angular support UI SDK.
 Each installed component uses one base. It does not switch bases at runtime.
 
 ```sh
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle --base base-ui
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle --base base-ui
 ```
 
 See the [CLI guide](/docs/cli) for commands, flags, workspace paths, and previews.
@@ -218,7 +298,8 @@ Use this path in a React app that already has shadcn and Tailwind 4.
    ```
 
 3. Add the provider for your framework, as the sections above show. shadcn
-   installs `uitheme-web`, but it does not add the provider.
+   installs `@ui-theme/core` and `@ui-theme/react`, but it does not add the
+   provider.
 
 The `style` in `components.json` selects the primitive base:
 
@@ -232,7 +313,7 @@ The registry serves Tailwind 4 source only. React Aria styles (`aria-*`) are
 not supported. For Vue or Tailwind 3.4, use the
 [UI-Theme CLI](#install-with-the-cli).
 
-shadcn does not write `uitheme.json`, so `uitheme-cli diff` does not track the
+shadcn does not write `uitheme.json`, so `@ui-theme/cli diff` does not track the
 files that shadcn installs.
 
 ## Native applications

@@ -1,0 +1,72 @@
+---
+title: Vue
+metaTitle: Vue 3 dark mode and themes
+description: Add shared theme state and dark mode to a Vue 3 application. Use Reka UI or UI SDK controls.
+---
+
+## Install
+
+```sh
+npm install uitheme-web@latest
+```
+
+## Import formats
+
+`uitheme-web/vue` and `uitheme-web/vue/bootstrap` ship ES module and CommonJS entries, each with matching types. Use `import` in an ES module project. Use `require` in a CommonJS file:
+
+```js
+const { createUITheme, useUITheme } = require('uitheme-web/vue');
+const { getThemeScript } = require('uitheme-web/vue/bootstrap');
+```
+
+`uitheme-web/nuxt` is ES module only, because Nuxt 4 is ES module only.
+
+## Register the plugin
+
+```ts title="src/main.ts"
+import { createApp } from 'vue';
+import { createUITheme } from 'uitheme-web/vue';
+import App from './App.vue';
+
+createApp(App)
+  .use(
+    createUITheme({
+      defaultTheme: 'system',
+      colorThemes: ['default', 'caffeine'],
+    })
+  )
+  .mount('#app');
+```
+
+Import your stylesheet from the app entry. Define styles for the registered palette keys and the light and dark appearances.
+
+## Use the composable
+
+```vue
+<script setup lang="ts">
+import { useUITheme } from 'uitheme-web/vue';
+const theme = useUITheme();
+</script>
+
+<template>
+  <button @click="theme.switchTheme('dark', $event)">Use dark mode</button>
+</template>
+```
+
+Call `useUITheme` during setup. Its state values are refs. Pass the click event to use the button as the transition origin. Use `setTheme` for an immediate change. [Theme transitions](/docs/transitions) lists the animation types and options.
+
+For a separate scope, wrap a subtree in `UIThemeProvider`. For server rendering, create a fresh app and plugin per request. Use the [Nuxt guide](/docs/guides/nuxt) for automatic Nuxt integration.
+
+## Add editable controls
+
+The Vue registry offers Reka and UI SDK. Reka is the default. Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), then preview the CLI changes.
+
+```sh
+npx uitheme-cli init --dry-run
+npx uitheme-cli init
+npx uitheme-cli add theme-toggle theme-selector color-theme-selector --base reka
+```
+
+## Example
+
+Open the [Vue application](https://github.com/tonyedgal/uitheme-framework-guides/tree/main/apps/example-vue). Its shared screens and styles live in the [Vue demo workspace](https://github.com/tonyedgal/uitheme-framework-guides/tree/main/apps/vue-theme-demo).

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ThemeControlTransitionProps } from 'uitheme-web/vue';
+import type { ThemeControlTransitionProps } from '@ui-theme/vue';
 import { shallowRef, useTemplateRef } from 'vue';
-import { useUITheme, type Theme } from 'uitheme-web/vue';
+import { useUITheme, type Theme } from '@ui-theme/vue';
 import { SunIcon, MoonIcon, MonitorIcon } from '@lucide/vue';
 import { cn } from '@/lib/utils';
 import {

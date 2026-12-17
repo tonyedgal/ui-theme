@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { ThemeControlTransitionProps } from 'uitheme-web/vue';
+import type { ThemeControlTransitionProps } from '@ui-theme/vue';
 import { SunIcon, MoonIcon } from '@lucide/vue';
 import { Toggle } from 'reka-ui';
 import { computed } from 'vue';
-import { useUITheme } from 'uitheme-web/vue';
+import { useUITheme } from '@ui-theme/vue';
 import { cn } from '@/lib/utils';
 
 const props = withDefaults(
