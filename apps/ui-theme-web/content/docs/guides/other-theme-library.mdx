@@ -5,19 +5,19 @@ description: Use UI-Theme components in an app that already uses a different the
 
 The UI-Theme components read and change the theme through `@ui-theme/react` or `@ui-theme/vue`. If your app already has a theme library, keep that library. Add the component files and replace the `@ui-theme/*` imports with your library's hook.
 
-Do not run `uitheme-cli init` in this app. It installs the `@ui-theme/*` packages and their provider. The shadcn command also installs the `@ui-theme/*` packages.
+Do not run `@ui-theme/cli init` in this app. It installs the `@ui-theme/*` packages and their provider. The shadcn command also installs the `@ui-theme/*` packages.
 
 ## Add the files with the CLI
 
 Run `add` with `--no-runtime`:
 
 ```sh
-npx uitheme-cli add theme-toggle --no-runtime
+npx @ui-theme/cli add theme-toggle --no-runtime
 ```
 
 The CLI copies the component files and the `cn` utility. It installs the packages that the files import, except the `@ui-theme/*` packages. It does not run `init` and does not write `uitheme.json`.
 
-Without `uitheme.json`, `uitheme-cli diff` cannot compare these files with the registry. The CLI detects the base, Tailwind version, and language on each run. Set `--base`, `--tailwind`, or `--language` if the detected values are wrong.
+Without `uitheme.json`, `@ui-theme/cli diff` cannot compare these files with the registry. The CLI detects the base, Tailwind version, and language on each run. Set `--base`, `--tailwind`, or `--language` if the detected values are wrong.
 
 ## Copy the source by hand
 

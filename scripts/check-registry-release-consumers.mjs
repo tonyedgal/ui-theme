@@ -10,6 +10,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -170,12 +171,13 @@ function link(folder, name, source) {
 }
 
 const directories = {
+  '@ui-theme/angular': 'angular',
   '@ui-theme/core': 'core',
   '@ui-theme/react': 'react',
   '@ui-theme/solid': 'solid',
   '@ui-theme/svelte': 'svelte',
   '@ui-theme/vue': 'vue',
-  'uitheme-cli': 'ui-theme-cli',
+  '@ui-theme/cli': 'ui-theme-cli',
 };
 
 function candidate(name, version) {
@@ -253,16 +255,16 @@ try {
     ...registryFrameworks.map((framework) => runtimePackage(framework)),
   ];
 
-  for (const name of [...runtimeNames, 'uitheme-cli'])
+  for (const name of [...runtimeNames, '@ui-theme/cli'])
     versions[name] = version(name);
   const webVersion = versions[coreRuntime];
-  const cliVersion = versions['uitheme-cli'];
+  const cliVersion = versions['@ui-theme/cli'];
 
   const runtime = Object.fromEntries(
     runtimeNames.map((name) => [name, candidate(name, versions[name])])
   );
 
-  const cli = candidate('uitheme-cli', cliVersion);
+  const cli = candidate('@ui-theme/cli', cliVersion);
 
   // Link every runtime dependency of the packed CLI, so that a new dependency
   // cannot be missing from this check.
@@ -433,6 +435,91 @@ try {
       plugins: () => [solidPlugin()],
       toggleLabel: 'Toggle theme',
     },
+    angular: {
+      dependencies: [
+        '@angular/common',
+        '@angular/compiler',
+        '@angular/core',
+        '@angular/platform-browser',
+        'rxjs',
+      ],
+      devDependencies: [
+        '@angular/build',
+        '@angular/cli',
+        '@angular/compiler-cli',
+      ],
+      types: [],
+      compilerOptions: { module: 'preserve', noEmit: false },
+      extension: () => 'ts',
+      files: () => ({
+        'angular.json': JSON.stringify({
+          version: 1,
+          cli: { analytics: false, cache: { enabled: false } },
+          projects: {
+            consumer: {
+              projectType: 'application',
+              root: '',
+              sourceRoot: 'src',
+              architect: {
+                build: {
+                  builder: '@angular/build:application',
+                  options: {
+                    outputPath: 'dist',
+                    index: 'src/index.html',
+                    browser: 'src/main.ts',
+                    tsConfig: 'tsconfig.json',
+                    optimization: false,
+                  },
+                },
+              },
+            },
+          },
+        }),
+        'src/index.html':
+          '<!doctype html><html><head><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"></head><body><main id="root"><app-root></app-root></main></body></html>',
+        'src/main.ts': `import { Component } from '@angular/core'; import { bootstrapApplication } from '@angular/platform-browser'; import { injectUITheme } from '@ui-theme/angular'; import { appConfig } from './app/app.config'; import { ThemeToggle } from './components/ui/theme-toggle'; import { ThemeSelector } from './components/ui/theme-selector'; import { ColorThemeSelector } from './components/ui/color-theme-selector'; import { IconThemeToggle } from './components/ui/icon-theme-toggle'; import { ThemeSwitcher } from './components/ui/theme-switcher'; import { ThemeDisclosure } from './components/ui/theme-disclosure'; import { ColorThemeDisclosure } from './components/ui/color-theme-disclosure'; @Component({ selector: 'app-root', imports: [ThemeToggle, ThemeSelector, ColorThemeSelector, IconThemeToggle, ThemeSwitcher, ThemeDisclosure, ColorThemeDisclosure], template: '<div [attr.data-ready]="state.mounted()"><theme-toggle /><theme-selector /><color-theme-selector /><icon-theme-toggle /><theme-switcher /><theme-disclosure label="Inline theme" /><color-theme-disclosure label="Inline color theme" /><output id="state">{{ state.theme() }}/{{ state.colorTheme() }}</output></div>' }) class App { readonly state = injectUITheme(); } bootstrapApplication(App, appConfig).catch(console.error);`,
+        'src/app/app.config.ts': `import type { ApplicationConfig } from '@angular/core'; import { provideUITheme } from '@ui-theme/angular'; export const appConfig: ApplicationConfig = { providers: [provideUITheme({ defaultTheme: 'light', colorThemes: ['default', 'ocean'], duration: 0 })] };`,
+      }),
+      // ng build checks the templates strictly, so it is the type check
+      typeCheck: () => [
+        join(packageDirectory(registryRequire, '@angular/cli'), 'bin/ng.js'),
+        'build',
+      ],
+      tsconfig: { angularCompilerOptions: { strictTemplates: true } },
+      serve: (folder) => {
+        const site = join(folder, 'dist/browser');
+
+        const server = createServer((request, response) => {
+          const path = (request.url ?? '/').split('?')[0];
+
+          const file =
+            path === '/style.css'
+              ? join(folder, 'style.css')
+              : existsSync(join(site, path)) &&
+                  statSync(join(site, path)).isFile()
+                ? join(site, path)
+                : join(site, 'index.html');
+
+          response.setHeader(
+            'content-type',
+            file.endsWith('.js')
+              ? 'text/javascript'
+              : file.endsWith('.css')
+                ? 'text/css'
+                : 'text/html'
+          );
+          response.end(readFileSync(file));
+        });
+
+        return new Promise((resolveServer) =>
+          server.listen(0, '127.0.0.1', () =>
+            resolveServer({ httpServer: server })
+          )
+        );
+      },
+      plugins: () => [],
+      toggleLabel: 'Toggle theme',
+    },
   };
 
   for (const framework of registryFrameworks)
@@ -598,6 +685,7 @@ try {
               paths: { '@/*': ['./src/*'] },
               ...app.compilerOptions,
             },
+            ...app.tsconfig,
             include: ['src/**/*'],
           })
         );
@@ -720,11 +808,15 @@ try {
           logLevel: 'error',
         };
 
-        await build(config);
-        preview = await startPreview({
-          ...config,
-          preview: { host: '127.0.0.1', port: 0 },
-        });
+        if (app.serve) preview = await app.serve(folder);
+        else {
+          await build(config);
+          preview = await startPreview({
+            ...config,
+            preview: { host: '127.0.0.1', port: 0 },
+          });
+        }
+
         const address = preview.httpServer.address();
         const page = await browser.newPage({ colorScheme: 'light' });
         const errors = [];
@@ -858,7 +950,14 @@ try {
         );
       }
 
-  assert.equal(results.length, baseVariants().length * 2 * 2);
+  assert.equal(
+    results.length,
+    baseVariants().reduce(
+      (total, { framework }) =>
+        total + 2 * registryFrameworkLanguages(framework).length,
+      0
+    )
+  );
   console.log(
     `All ${results.length * controls.length} emitted components passed. Evidence: ${evidence}`
   );

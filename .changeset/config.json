@@ -4,12 +4,13 @@
   "commit": false,
   "fixed": [
     [
-      "uitheme-web",
       "@ui-theme/core",
       "@ui-theme/react",
       "@ui-theme/vue",
       "@ui-theme/svelte",
-      "@ui-theme/solid"
+      "@ui-theme/solid",
+      "@ui-theme/angular",
+      "@ui-theme/cli"
     ]
   ],
   "linked": [],

@@ -81,9 +81,9 @@ Pass a function to `provideUITheme`. It calls the function once, when the layout
 Install the app's dependencies first, so that `svelte-kit sync` writes `.svelte-kit/tsconfig.json`. With Tailwind configured, preview the changes:
 
 ```sh
-npx uitheme-cli init --dry-run
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
 ```
 
 `init` creates the three files when they do not exist. For an existing file, `init` prints the step instead. The CLI puts controls in `src/lib/components/ui` and the `cn` utility in `src/lib/utils`, and imports them through `$lib`.
