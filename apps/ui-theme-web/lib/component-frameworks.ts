@@ -91,6 +91,41 @@ export const frameworkDocs: Record<
     previewApp: 'svelte',
     previewNote: framePreviewNote,
   },
+  solid: {
+    label: frameworkLabels.solid,
+    tag: 'Solid',
+    title: (base) => `${frameworkLabels.solid} / ${base.shortName}`,
+    codeLanguage: (language) => (language === 'js' ? 'jsx' : 'tsx'),
+    exampleFile: (language) =>
+      language === 'js' ? 'Example.jsx' : 'Example.tsx',
+    classProp: 'class',
+    openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    attribute: (name, value) => `${name}="${value}"`,
+    binding: (name, expression) => `${name}={${expression}}`,
+    indent: '    ',
+    usage: (control, setup) =>
+      `import { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/solid';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${setup.colorThemes ? ` colorThemes={${list(setup.colorThemes)}}` : ''}>\n      <${control.exportName} />\n    </UIThemeProvider>\n  );\n}`,
+    preview: 'frame',
+    previewApp: 'solid',
+    previewNote: framePreviewNote,
+  },
+  angular: {
+    label: frameworkLabels.angular,
+    tag: 'Angular',
+    title: (base) => `${frameworkLabels.angular} / ${base.shortName}`,
+    codeLanguage: () => 'angular-ts',
+    exampleFile: () => 'example.ts',
+    classProp: 'class',
+    openChange: { name: 'openChange', type: 'output<boolean>' },
+    attribute: (name, value) => `${name}="${value}"`,
+    binding: (name, expression) => `[${name}]="${expression}"`,
+    indent: '    ',
+    usage: (control, setup) =>
+      `import { Component } from '@angular/core';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\n// app.config.ts: providers: [provideUITheme(${setup.colorThemes ? `{ colorThemes: ${list(setup.colorThemes)} }` : ''})]\n@Component({\n  selector: 'app-example',\n  imports: [${control.exportName}],\n  template: \`<${control.name} />\`,\n})\nexport class Example {}`,
+    preview: 'frame',
+    previewApp: 'angular',
+    previewNote: framePreviewNote,
+  },
 };
 
 export function frameworkFor(framework: RegistryFramework): FrameworkDocs {

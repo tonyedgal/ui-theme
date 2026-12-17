@@ -84,9 +84,9 @@ Pass the same options to `themeScript()` and to `provideUITheme`. [Script option
 The Svelte registry offers UI SDK. Set up [Tailwind and palette styles](/docs/installation#tailwind-and-palettes), then preview the CLI changes.
 
 ```sh
-npx uitheme-cli init --dry-run
-npx uitheme-cli init
-npx uitheme-cli add theme-toggle theme-selector color-theme-selector
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
 ```
 
 `init` adds `provideUITheme` to `src/App.svelte`. If the app has no `src/App.svelte`, `init` prints the step instead.
