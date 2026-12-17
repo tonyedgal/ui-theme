@@ -131,6 +131,7 @@ try {
     }
     const nuxt = await import('uitheme-web/nuxt');
     assert.equal(typeof nuxt.default, 'function');
+    assert.equal((await nuxt.default.getMeta()).name, 'uitheme-web');
     assert.throws(() => require.resolve('uitheme-web/nuxt'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
     const core = { esm: await import('uitheme-web/core'), cjs: require('uitheme-web/core') };
     const vue = { esm: await import('uitheme-web/vue'), cjs: require('uitheme-web/vue') };

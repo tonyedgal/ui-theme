@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browserScript, selectChecks } from './validation-plan.mjs';
+import { browserPackage, selectChecks } from './validation-plan.mjs';
 
 export function validate(files, { ci = false, root = process.cwd() } = {}) {
   const plan = selectChecks(files, { ci });
@@ -40,14 +40,8 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
   }
 
   for (const name of plan.packages) {
-    if (name === 'uitheme-web') {
-      run('--filter', name, 'test');
-      run('--filter', name, 'test:types');
-    }
-
-    if (name !== 'uitheme-web') run('--filter', name, 'test');
-
-    if (name !== '@ui-theme/registry') run('--filter', name, 'test:package');
+    for (const script of ['test', 'test:types', 'test:package'])
+      run('--filter', name, 'run', '--if-present', script);
   }
 
   for (const suite of plan.browsers) {
@@ -56,13 +50,21 @@ export function validate(files, { ci = false, root = process.cwd() } = {}) {
         ? 'ui-theme-web'
         : suite === 'registry'
           ? '@ui-theme/registry'
-          : 'uitheme-web';
+          : browserPackage(suite);
 
-    run('--filter', name, browserScript(suite));
+    run('--filter', name, 'test:browser');
   }
 
   if (plan.consumers.includes('registry')) {
-    for (const name of ['uitheme-web', 'uitheme-cli']) {
+    for (const name of [
+      '@ui-theme/angular',
+      '@ui-theme/cli',
+      '@ui-theme/core',
+      '@ui-theme/react',
+      '@ui-theme/solid',
+      '@ui-theme/svelte',
+      '@ui-theme/vue',
+    ]) {
       if (!plan.packages.includes(name)) run('--filter', name, 'build');
     }
   }

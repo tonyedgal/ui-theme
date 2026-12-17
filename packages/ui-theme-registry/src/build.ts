@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +88,21 @@ export const shadcnStyles = shadcnStylesFor(baseManifest());
 
 const installationDocs = 'https://www.ui-theme.dev/docs/installation';
 
+// uitheme-cli 1.x installs uitheme-web, which cannot run controls that import @ui-theme/*
+const cliVersion = '^2.4.0';
+
+// the manifest of the @ui-theme packages. uitheme-cli 1.x reads manifest.json.
+const manifestPath = 'v2/manifest.json';
+
+const legacyManifestPath = 'manifest.json';
+
+// the @ui-theme packages release as one fixed version group
+const uiThemeVersion = `^${
+  JSON.parse(
+    readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')
+  ).version
+}`;
+
 const digest = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 
@@ -127,6 +143,25 @@ export async function javascriptSource(
 ): Promise<string> {
   if (path.endsWith('.vue'))
     return transform(content, path, { prettierOptions: null });
+
+  if (path.endsWith('.svelte')) {
+    const script =
+      /<script\b([^>]*?)\s+lang="ts"([^>]*)>([\s\S]*?)<\/script>/.exec(content);
+
+    if (!script) return content;
+
+    // markup uses imports that babel cannot see, so keep every value import.
+    const code = await transform(script[3], path.replace(/\.svelte$/, '.ts'), {
+      prettierOptions: null,
+      customizeBabelConfig: (config) => {
+        config.presets = [
+          [config.presets?.[0], { onlyRemoveTypeImports: true }],
+        ];
+      },
+    });
+
+    return `${content.slice(0, script.index)}<script${script[1]}${script[2]}>\n${code}</script>${content.slice(script.index + script[0].length)}`;
+  }
 
   return ts.transpileModule(content, {
     compilerOptions: {
@@ -197,6 +232,28 @@ async function immutableFiles(
   }
 }
 
+// the frozen manifest for uitheme-cli 1.x. it must name an archived revision.
+async function legacyRegistryManifest(releaseDir: string, outDir: string) {
+  let source: string;
+
+  try {
+    source = await readFile(join(releaseDir, legacyManifestPath), 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      return;
+    throw error;
+  }
+
+  const manifest = JSON.parse(source);
+
+  await readFile(
+    join(outDir, 'v1', manifest.stable.revision, 'registry.json'),
+    'utf8'
+  );
+
+  return manifest;
+}
+
 export async function snapshotRegistry(
   options: { outDir?: string; releaseDir?: string } = {}
 ) {
@@ -208,7 +265,7 @@ export async function snapshotRegistry(
     fileURLToPath(new URL('../releases', import.meta.url));
 
   const manifest = JSON.parse(
-    await readFile(join(outDir, 'manifest.json'), 'utf8')
+    await readFile(join(outDir, manifestPath), 'utf8')
   );
 
   const revision = manifest.stable?.revision;
@@ -335,10 +392,12 @@ export async function buildRegistry(
                 ...(metadata.dependencies ?? []),
                 ...(meta.dependencies ?? []),
               ].map((dep) =>
-                dep.replaceAll(
-                  '{{tailwindMergeVersion}}',
-                  tailwind === 3 ? '^2.6.0' : '^3.0.0'
-                )
+                dep
+                  .replaceAll(
+                    '{{tailwindMergeVersion}}',
+                    tailwind === 3 ? '^2.6.0' : '^3.0.0'
+                  )
+                  .replaceAll('{{uiThemeVersion}}', uiThemeVersion)
               )
             ),
           ];
@@ -361,7 +420,7 @@ export async function buildRegistry(
                 tailwind,
                 language,
                 webVersion: '^2.0.0',
-                cliVersion: '^1.0.0',
+                cliVersion,
                 ...compatibleRanges(metadata, dependencies),
               },
             },
@@ -393,6 +452,9 @@ export async function buildRegistry(
 
   await immutableFiles(join(releaseDir, 'v1'), join(outDir, 'v1'));
 
+  // uitheme-cli 1.x keeps the frozen manifest and its archived revision
+  const legacyManifest = await legacyRegistryManifest(releaseDir, outDir);
+
   const index = {
     name: 'uitheme',
     homepage: 'https://www.ui-theme.dev',
@@ -405,14 +467,17 @@ export async function buildRegistry(
       revision,
       index: `${origin}/v1/${revision}/registry.json`,
       webVersion: '^2.0.0',
-      cliVersion: '^1.0.0',
+      cliVersion,
     },
   };
 
   const output = [
     ...records,
     { path: `v1/${revision}/registry.json`, item: index },
-    { path: 'manifest.json', item: manifest },
+    { path: manifestPath, item: manifest },
+    ...(legacyManifest
+      ? [{ path: legacyManifestPath, item: legacyManifest }]
+      : []),
   ];
 
   for (const record of output) {
@@ -420,7 +485,7 @@ export async function buildRegistry(
     await mkdir(dirname(path), { recursive: true });
     const serialized = `${JSON.stringify(record.item, null, 2)}\n`;
 
-    if (record.path !== 'manifest.json') {
+    if (record.path !== manifestPath && record.path !== legacyManifestPath) {
       try {
         const previous = await readFile(path, 'utf8');
 
@@ -500,12 +565,10 @@ async function writeShadcnStyles(
         title: item.title,
         description: item.description,
         // shadcn overwrites an app's declared version with every versioned
-        // spec, so shared libraries use bare names. The controls need the v2
-        // runtime, so uitheme-web keeps its range.
-        dependencies: [
-          ...item.dependencies.map((spec) => packageName(spec)),
-          'uitheme-web@^2.0.0',
-        ],
+        // spec, so shared libraries use bare names. The runtime keeps its range.
+        dependencies: item.dependencies.map((spec) =>
+          spec.startsWith('@ui-theme/') ? spec : packageName(spec)
+        ),
         registryDependencies: ['utils', ...dependencies],
         files: item.files,
         docs: `${item.title} needs the UI-Theme provider in your app. See ${installationDocs}.`,

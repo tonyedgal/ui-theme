@@ -7,7 +7,7 @@ description: Set up dark mode and color themes in a Next.js App Router applicati
 ## Install
 
 ```sh
-npm install uitheme-web@latest
+npm install @ui-theme/core @ui-theme/react
 ```
 
 ## Create a client provider
@@ -15,7 +15,7 @@ npm install uitheme-web@latest
 ```tsx title="app/providers.tsx"
 'use client';
 
-import { NextUIThemeProvider } from 'uitheme-web/next';
+import { NextUIThemeProvider } from '@ui-theme/react/next';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -47,7 +47,7 @@ export default function RootLayout({
 }
 ```
 
-Keep theme hooks and interactive controls in Client Components. Use `uitheme-web/next/server` when you need server-safe bootstrap helpers. Do not import browser hooks into server code.
+Keep theme hooks and interactive controls in Client Components. Use `@ui-theme/react/next/server` when you need server-safe bootstrap helpers. Do not import browser hooks into server code.
 
 ## Add a control
 

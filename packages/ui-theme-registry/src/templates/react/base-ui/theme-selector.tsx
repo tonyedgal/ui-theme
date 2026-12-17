@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 import { cn } from '@/lib/utils';
-import type { ThemeControlTransitionProps } from 'uitheme-web/react';
+import type { ThemeControlTransitionProps } from '@ui-theme/react';
 import { SunIcon, MoonIcon, MonitorIcon } from 'lucide-react';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { Select } from '@base-ui/react/select';

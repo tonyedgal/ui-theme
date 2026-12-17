@@ -13,12 +13,43 @@ export interface RegistryFrameworkDefinition {
   id: string;
   label: string;
   languages: readonly ('ts' | 'js')[];
+  // the @ui-theme package that the controls of this framework import
+  runtime: string;
 }
 
 // the registry emits frameworks in this order.
 const registryFrameworkDefinitions = [
-  { id: 'react', label: 'React', languages: ['ts', 'js'] },
-  { id: 'vue', label: 'Vue', languages: ['ts', 'js'] },
+  {
+    id: 'react',
+    label: 'React',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/react',
+  },
+  {
+    id: 'vue',
+    label: 'Vue',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/vue',
+  },
+  {
+    id: 'svelte',
+    label: 'Svelte',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/svelte',
+  },
+  {
+    id: 'solid',
+    label: 'Solid',
+    languages: ['ts', 'js'],
+    runtime: '@ui-theme/solid',
+  },
+  // angular components are typescript classes, so there is no javascript variant
+  {
+    id: 'angular',
+    label: 'Angular',
+    languages: ['ts'],
+    runtime: '@ui-theme/angular',
+  },
 ] as const satisfies readonly RegistryFrameworkDefinition[];
 
 export type RegistryFramework =
@@ -35,6 +66,18 @@ export const frameworkLabels = Object.fromEntries(
   ])
 ) as Record<RegistryFramework, string>;
 
+export const coreRuntime = '@ui-theme/core';
+
+export function runtimePackage(framework: RegistryFramework): string {
+  return registryFrameworkDefinitions.find((item) => item.id === framework)!
+    .runtime;
+}
+
+export const runtimePackages: readonly string[] = [
+  coreRuntime,
+  ...registryFrameworkDefinitions.map((framework) => framework.runtime),
+];
+
 export function registryFrameworkLanguages(
   framework: RegistryFramework
 ): readonly ('ts' | 'js')[] {
@@ -48,6 +91,8 @@ export interface AppFrameworkDefinition {
   package: string;
   // a vite framework applies only when no other framework package matches.
   vite?: string;
+  // the import alias the framework provides when the app config names none.
+  alias?: { prefix: string; directory: string };
 }
 
 const appFrameworkDefinitions = [
@@ -56,6 +101,15 @@ const appFrameworkDefinitions = [
   { id: 'next', registry: 'react', package: 'next' },
   { id: 'tanstack', registry: 'react', package: '@tanstack/react-start' },
   { id: 'nuxt', registry: 'vue', package: 'nuxt' },
+  { id: 'vite-svelte', registry: 'svelte', package: 'vite', vite: 'svelte' },
+  {
+    id: 'sveltekit',
+    registry: 'svelte',
+    package: '@sveltejs/kit',
+    alias: { prefix: '$lib', directory: 'src/lib' },
+  },
+  { id: 'vite-solid', registry: 'solid', package: 'vite', vite: 'solid-js' },
+  { id: 'angular', registry: 'angular', package: '@angular/core' },
 ] as const satisfies readonly AppFrameworkDefinition[];
 
 export type Framework = (typeof appFrameworkDefinitions)[number]['id'];
@@ -73,6 +127,12 @@ export function registryFramework(framework: Framework): RegistryFramework {
 
 export function frameworkPackage(framework: Framework): string {
   return appFramework(framework).package;
+}
+
+export function frameworkAlias(
+  framework: Framework
+): { prefix: string; directory: string } | undefined {
+  return appFramework(framework).alias;
 }
 
 export function frameworkCandidates(
@@ -203,6 +263,36 @@ const builtInBases = [
       vue: {
         templates: 'vue/ui-sdk',
         packages: ['@ui-sdk/vue'],
+        css: { layer: 'ui-sdk' },
+      },
+      svelte: {
+        templates: 'svelte/ui-sdk',
+        packages: ['@ui-sdk/svelte'],
+        requires: {
+          package: 'svelte',
+          range: '>=5.33',
+          note: 'Upgrade Svelte to 5.33 or later.',
+        },
+        css: { layer: 'ui-sdk' },
+      },
+      solid: {
+        templates: 'solid/ui-sdk',
+        packages: ['@ui-sdk/solid'],
+        requires: {
+          package: 'solid-js',
+          range: '>=2',
+          note: 'Upgrade Solid to 2.0 or later.',
+        },
+        css: { layer: 'ui-sdk' },
+      },
+      angular: {
+        templates: 'angular/ui-sdk',
+        packages: ['@ui-sdk/angular'],
+        requires: {
+          package: '@angular/core',
+          range: '>=21',
+          note: 'Upgrade Angular to 21 or later.',
+        },
         css: { layer: 'ui-sdk' },
       },
     },

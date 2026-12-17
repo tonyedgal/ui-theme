@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 import { SunIcon, MoonIcon } from 'lucide-react';
-import type { Theme, ThemeControlTransitionProps } from 'uitheme-web/react';
-import { useUITheme } from 'uitheme-web/react';
+import type { Theme, ThemeControlTransitionProps } from '@ui-theme/react';
+import { useUITheme } from '@ui-theme/react';
 import { cn } from '@/lib/utils';
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 

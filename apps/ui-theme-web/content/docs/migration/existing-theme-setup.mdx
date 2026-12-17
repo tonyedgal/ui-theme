@@ -5,7 +5,7 @@ description: What init does when your app already has a theme provider, and how 
 
 ## What init checks first
 
-`uitheme-cli init` first detects the framework of the app. Then it looks for a
+`@ui-theme/cli init` first detects the framework of the app. Then it looks for a
 theme setup that the app already has. It does this before it adds the UI-Theme
 provider, so it never puts a second provider next to the first one.
 
@@ -16,7 +16,7 @@ provider, so it never puts a second provider next to the first one.
 | None                                   | No theme setup.                                                                         | Adds the UI-Theme provider.                                      | `0`        |
 | UI-Theme, correct                      | The right UI-Theme provider for the framework.                                          | Changes nothing.                                                 | `0`        |
 | [UI-Theme, wrong or partial](#upgrade) | A UI-Theme provider that does not fit the framework, or a setup from an earlier `init`. | Upgrades the setup in place.                                     | `0` or `2` |
-| [UI-Theme 1](#v1)                      | `@ui-theme/web` or `uitheme-vue`.                                                       | Asks you to run `uitheme-cli migrate` first.                     | `2`        |
+| [UI-Theme 1](#v1)                      | `@ui-theme/web` 1.x or `uitheme-vue`.                                                   | Asks you to run `@ui-theme/cli migrate` first.                   | `2`        |
 | [next-themes](#next-themes)            | `next-themes` in a Next.js, TanStack Start, or Vite React app.                          | Converts the provider and the hooks, then removes `next-themes`. | `0` or `2` |
 | [shadcn provider](#shadcn-provider)    | The theme provider from the shadcn dark mode guide for Vite or TanStack Start.          | Rewrites the provider file on top of UI-Theme.                   | `0` or `2` |
 | [Other library](#other-library)        | Another theme library, such as `@nuxtjs/color-mode`.                                    | Changes no theme file. Prints the next steps.                    | `2`        |
@@ -25,7 +25,7 @@ provider, so it never puts a second provider next to the first one.
 
 Exit code `2` means that a step remains for you. In every class, `init` still
 writes the theme CSS, `uitheme.json`, and the `cn` utility, and installs
-`uitheme-web`.
+`@ui-theme/core` and the package for your framework.
 
 ## Choose what init does
 
@@ -60,9 +60,9 @@ Then `init` converts when a converter applies. In all other cases, it uses
 `manual`. Use `--existing` to choose without a question:
 
 ```sh
-npx uitheme-cli init --existing convert
-npx uitheme-cli init --existing manual
-npx uitheme-cli init --existing alongside
+npx @ui-theme/cli init --existing convert
+npx @ui-theme/cli init --existing manual
+npx @ui-theme/cli init --existing alongside
 ```
 
 If the choice does not apply to the class, `init` says so and uses `manual`.
@@ -72,7 +72,7 @@ differ from the uitheme version.
 Preview the result before you apply it:
 
 ```sh
-npx uitheme-cli init --dry-run
+npx @ui-theme/cli init --dry-run
 ```
 
 The plan shows the line `existing theme setup: <class> -> <choice>`, the signals,
@@ -112,12 +112,12 @@ rest of the file does not change.
 | `ThemeProvider`      | `NextUIThemeProvider`      | `TanStackUIThemeProvider`      | `UIThemeProvider`      |
 | `useTheme`           | `useNextUITheme`           | `useTanStackUITheme`           | `useUITheme`           |
 | `ThemeProviderProps` | `NextUIThemeProviderProps` | `TanStackUIThemeProviderProps` | `UIThemeProviderProps` |
-| Import path          | `uitheme-web/next`         | `uitheme-web/react`            | `uitheme-web/react`    |
+| Import path          | `@ui-theme/react/next`     | `@ui-theme/react`              | `@ui-theme/react`      |
 
 A file that has `import { useTheme } from 'next-themes'` gets this line in Next.js:
 
 ```tsx
-import { useNextUITheme as useTheme } from 'uitheme-web/next';
+import { useNextUITheme as useTheme } from '@ui-theme/react/next';
 ```
 
 ### Prop mapping
@@ -246,9 +246,9 @@ Vite React accepts `UIThemeProvider` and `ViteUIThemeProvider`.
 or when a file imports them. Run the migration first, then run `init` again:
 
 ```sh
-npx uitheme-cli migrate --dry-run
-npx uitheme-cli migrate
-npx uitheme-cli init
+npx @ui-theme/cli migrate --dry-run
+npx @ui-theme/cli migrate
+npx @ui-theme/cli init
 ```
 
 See [Migrate to v2](/docs/migration).
@@ -296,7 +296,7 @@ Common patterns and what to change:
 | A boolean dark mode                           | Use `resolvedTheme === 'dark'` to read it. Use `setTheme('dark')` and `setTheme('light')` to change it. A boolean stored as `true` is not a theme value, so the saved choice resets once. |
 | A `data-theme` attribute                      | In Next.js, set `attribute="data-theme"`. In other frameworks, change your CSS to use the `dark` class.                                                                                   |
 | A store with persistence, such as Zustand     | Remove the theme from the store. Read and change it with `useUITheme`.                                                                                                                    |
-| A cookie read on the server                   | In TanStack Start, use the cookie helpers in `uitheme-web/tanstack`. See the [TanStack Start guide](/docs/guides/tanstack-start#render-from-a-saved-cookie).                              |
+| A cookie read on the server                   | In TanStack Start, use the cookie helpers in `@ui-theme/react/tanstack`. See the [TanStack Start guide](/docs/guides/tanstack-start#render-from-a-saved-cookie).                          |
 | CSS only, with `prefers-color-scheme`         | Keep the media query or move it to the `dark` class. Set `defaultTheme="system"`.                                                                                                         |
 | An inline script that sets the class          | Remove it. The UI-Theme provider or theme script applies the class before the first paint.                                                                                                |
 | Many palettes                                 | Keep light and dark as the theme. Move each palette to a color theme with `colorThemes`.                                                                                                  |
@@ -305,19 +305,23 @@ Common patterns and what to change:
 
 Use these steps after `manual` or `alongside`, or when `init` stops.
 
-1. Install the runtime:
+1. Install the runtime packages:
 
    ```sh
-   npm install uitheme-web@latest
+   # React, Next.js, or TanStack Start
+   npm install @ui-theme/core @ui-theme/react
+
+   # Vue or Nuxt
+   npm install @ui-theme/core @ui-theme/vue
    ```
 
 2. Import the provider for your framework:
 
-   | Framework      | Provider                  | Hook                 | Import path         |
-   | -------------- | ------------------------- | -------------------- | ------------------- |
-   | Next.js        | `NextUIThemeProvider`     | `useNextUITheme`     | `uitheme-web/next`  |
-   | TanStack Start | `TanStackUIThemeProvider` | `useTanStackUITheme` | `uitheme-web/react` |
-   | Vite React     | `UIThemeProvider`         | `useUITheme`         | `uitheme-web/react` |
+   | Framework      | Provider                  | Hook                 | Import path            |
+   | -------------- | ------------------------- | -------------------- | ---------------------- |
+   | Next.js        | `NextUIThemeProvider`     | `useNextUITheme`     | `@ui-theme/react/next` |
+   | TanStack Start | `TanStackUIThemeProvider` | `useTanStackUITheme` | `@ui-theme/react`      |
+   | Vite React     | `UIThemeProvider`         | `useUITheme`         | `@ui-theme/react`      |
 
    `useUITheme` works under every React provider. The installed controls use it.
 

@@ -1,5 +1,8 @@
 {
-  "dependencies": [],
+  "dependencies": [
+    "@ui-theme/core@{{uiThemeVersion}}",
+    "@ui-theme/react@{{uiThemeVersion}}"
+  ],
   "compatibleDependencies": {
     "lucide-react": ">=0.397.0 <2.0.0"
   },

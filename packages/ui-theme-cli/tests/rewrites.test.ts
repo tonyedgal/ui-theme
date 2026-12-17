@@ -128,7 +128,7 @@ describe('Vue plugin', () => {
       });
 
       expect(entry(`src/main.${extension}`)).toBe(
-        `import { createUITheme } from 'uitheme-web/vue';\n${source.replace(
+        `import { createUITheme } from '@ui-theme/vue';\n${source.replace(
           'app.mount',
           "app.use(createUITheme({ defaultTheme: 'system', defaultColorTheme: 'default', colorThemes: ['default'] })).mount"
         )}`
@@ -160,9 +160,9 @@ describe('Nuxt module', () => {
 
     expect(entry(`nuxt.config.${extension}`)).toBe(
       {
-        ts: 'export default defineNuxtConfig({\n  modules: [\n    "@nuxt/ui", // ui\n  \'uitheme-web/nuxt\'],\n} satisfies object);\n',
-        js: 'export default defineNuxtConfig({ modules: ["@nuxt/ui",\'uitheme-web/nuxt\'] });\n',
-        mjs: "export default defineNuxtConfig({ ssr: false, /* keep */ \n  modules: ['uitheme-web/nuxt']\n});\n",
+        ts: 'export default defineNuxtConfig({\n  modules: [\n    "@nuxt/ui", // ui\n  \'@ui-theme/vue/nuxt\'],\n} satisfies object);\n',
+        js: 'export default defineNuxtConfig({ modules: ["@nuxt/ui",\'@ui-theme/vue/nuxt\'] });\n',
+        mjs: "export default defineNuxtConfig({ ssr: false, /* keep */ \n  modules: ['@ui-theme/vue/nuxt']\n});\n",
       }[extension]
     );
   });
@@ -228,7 +228,9 @@ export const App = () => (
   it.each(['ts', 'mjs'])('rewrites module names in a .%s file', (extension) => {
     const script = `export * from '@ui-theme/web/react';\nconst theme = require(\`@ui-theme/web\`);\nexport const name = theme.UIThemeSelector;\n`;
 
-    expect(rewriteScript(script, `theme.${extension}`, {})).toEqual({
+    expect(
+      rewriteScript(script, `theme.${extension}`, {}, { legacyWeb: true })
+    ).toEqual({
       text: `export * from 'uitheme-web/react';\nconst theme = require(\`uitheme-web\`);\nexport const name = theme.UIThemeSelector;\n`,
       diagnostics: [
         'Removed styled control re-exports need manual migration to local registry components.',
@@ -256,7 +258,7 @@ export const App = () => (
     const manifest =
       '{\n  "name": "app",\n  "dependencies": {\n    "@ui-theme/web": "^1.0.0",\n    "react": "^19.0.0"\n  }\n}\n';
 
-    expect(rewriteManifest(manifest)).toBe(
+    expect(rewriteManifest(manifest, { legacyWeb: true })).toBe(
       '{\n  "name": "app",\n  "dependencies": {\n    "react": "^19.0.0",\n    "uitheme-web": "^2.0.0"\n  }\n}\n'
     );
   });
