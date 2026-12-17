@@ -4,7 +4,6 @@
   "commit": false,
   "fixed": [
     [
-      "uitheme-web",
       "@ui-theme/core",
       "@ui-theme/react",
       "@ui-theme/vue",
