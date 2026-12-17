@@ -32,11 +32,18 @@ minimumReleaseAgeExclude:
   - '@ui-sdk/core@0.1.0-beta.25'
   - '@ui-sdk/react@0.1.0-beta.25'
   - '@ui-sdk/vue@0.1.0-beta.25'
+  - '@ui-sdk/svelte@0.1.0-beta.25'
+  - '@ui-sdk/solid@0.1.0-beta.25'
+  - '@ui-sdk/angular@0.1.0-beta.25'
 allowBuilds:
+  # angular/build installs prebuilt binaries for these; their scripts only rebuild them.
+  '@parcel/watcher': false
   '@swc/core': true
   '@tailwindcss/oxide': true
   core-js: false
   esbuild: true
+  lmdb: false
+  msgpackr-extract: false
   sharp: true
   unrs-resolver: true
   vue-demi: true

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ThemeAnimationType } from 'uitheme-web/react';
+import { ThemeAnimationType } from '@ui-theme/react';
 import { PreviewCard as DogEarCard } from '@/components/ui/preview-card';
 import { ThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/theme-toggle';
 import { IconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/icon-theme-toggle';

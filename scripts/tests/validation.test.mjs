@@ -20,15 +20,40 @@ test('native changes do not select browser suites', () => {
   assert.deepEqual(plan.browsers, []);
 });
 
-test('shared core changes protect both bindings and the website', () => {
+test('shared core changes protect every binding and the website', () => {
   const plan = selectChecks(['packages/core/src/animations.ts']);
   assert.deepEqual(plan.packages, [
+    '@ui-theme/angular',
     '@ui-theme/core',
     '@ui-theme/react',
+    '@ui-theme/solid',
+    '@ui-theme/svelte',
     '@ui-theme/vue',
     'uitheme-web',
   ]);
-  assert.deepEqual(plan.browsers, ['react', 'vue', 'website']);
+  assert.deepEqual(plan.browsers, [
+    'angular',
+    'react',
+    'solid',
+    'svelte',
+    'vue',
+    'website',
+  ]);
+  assert.deepEqual(plan.consumers, [
+    'angular',
+    'registry',
+    'solid',
+    'svelte',
+    'vue',
+  ]);
+  assert.equal(plan.website, true);
+});
+
+test('Svelte sources select the Svelte package, consumers, and website', () => {
+  const plan = selectChecks(['packages/svelte/src/sveltekit.ts']);
+  assert.deepEqual(plan.packages, ['@ui-theme/svelte']);
+  assert.deepEqual(plan.browsers, ['svelte', 'website']);
+  assert.deepEqual(plan.consumers, ['registry', 'svelte']);
   assert.equal(plan.website, true);
 });
 
@@ -47,9 +72,25 @@ test('Vue browser fixtures select the Vue browser suite', () => {
   assert.deepEqual(plan.browsers, ['vue']);
 });
 
+test('Solid sources select the Solid package, consumers, and website', () => {
+  const plan = selectChecks(['packages/solid/src/context.ts']);
+  assert.deepEqual(plan.packages, ['@ui-theme/solid']);
+  assert.deepEqual(plan.browsers, ['solid', 'website']);
+  assert.deepEqual(plan.consumers, ['registry', 'solid']);
+  assert.equal(plan.website, true);
+});
+
+test('Angular sources select the Angular package, consumers, and website', () => {
+  const plan = selectChecks(['packages/angular/src/ssr.ts']);
+  assert.deepEqual(plan.packages, ['@ui-theme/angular']);
+  assert.deepEqual(plan.browsers, ['angular', 'website']);
+  assert.deepEqual(plan.consumers, ['angular', 'registry']);
+  assert.equal(plan.website, true);
+});
+
 test('CI global changes protect products without running browsers', () => {
   const plan = selectChecks(['pnpm-lock.yaml'], { ci: true });
-  assert.equal(plan.packages.length, 7);
+  assert.equal(plan.packages.length, 10);
   assert.equal(plan.website, true);
   assert.deepEqual(plan.browsers, []);
 });
@@ -68,8 +109,8 @@ test('Nuxt public configuration selects the independent consumer', () => {
 
 test('unknown runtime paths fail conservatively to full local validation', () => {
   const plan = selectChecks(['new-runtime/bridge.ts']);
-  assert.equal(plan.packages.length, 7);
-  assert.equal(plan.consumers.length, 3);
+  assert.equal(plan.packages.length, 10);
+  assert.equal(plan.consumers.length, 6);
 });
 
 test('website content selects its production browser smoke', () => {
@@ -152,7 +193,7 @@ test('registry source protects schema, installer and website in CI', () => {
     { ci: true }
   );
 
-  assert.deepEqual(plan.packages, ['@ui-theme/registry', 'uitheme-cli']);
+  assert.deepEqual(plan.packages, ['@ui-theme/cli', '@ui-theme/registry']);
   assert.equal(plan.website, true);
   assert.deepEqual(plan.browsers, []);
 });
@@ -162,7 +203,7 @@ test('CLI source protects installer without rebuilding mobile or website', () =>
     ci: true,
   });
 
-  assert.deepEqual(plan.packages, ['uitheme-cli']);
+  assert.deepEqual(plan.packages, ['@ui-theme/cli']);
   assert.equal(plan.website, false);
 });
 

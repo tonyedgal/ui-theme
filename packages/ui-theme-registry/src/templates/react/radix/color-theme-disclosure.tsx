@@ -1,10 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import {
-  useUITheme,
-  type ThemeControlTransitionProps,
-} from 'uitheme-web/react';
+import { useUITheme, type ThemeControlTransitionProps } from '@ui-theme/react';
 import { ChevronDownIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

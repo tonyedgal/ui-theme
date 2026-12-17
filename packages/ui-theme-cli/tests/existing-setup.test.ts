@@ -226,6 +226,22 @@ describe('UI-Theme 1', () => {
       expect(await read(cwd, 'uitheme.json')).toContain('schemaVersion');
     }
   );
+  it('treats @ui-theme/web 2.x as another package', async () => {
+    const cwd = await app(
+      'vite-react',
+      {
+        'src/App.tsx':
+          "import { register } from '@ui-theme/web'\nexport default function App() { return null }\n",
+      },
+      { '@ui-theme/web': '^2.0.0' }
+    );
+
+    const result = await init(cwd);
+
+    expect(result.code).toBe(0);
+    expect(result.output).not.toContain('Run `uitheme migrate` first');
+    expect(await read(cwd, 'src/main.tsx')).toContain('<ThemeProvider>');
+  });
 });
 
 const customProvider = `import { createContext, useEffect, useState } from 'react'
@@ -605,7 +621,7 @@ describe('shadcn theme providers', () => {
       'Converted the shadcn theme provider for Vite to UI-Theme in 1 files.'
     );
     expect(provider).toContain(
-      "import { UIThemeProvider, useUITheme, type Theme } from 'uitheme-web/react'"
+      "import { UIThemeProvider, useUITheme, type Theme } from '@ui-theme/react'"
     );
     expect(provider).toContain('storageKey = "vite-ui-theme",');
     expect(provider).toContain('export const useTheme = useUITheme');

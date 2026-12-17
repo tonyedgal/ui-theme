@@ -74,11 +74,7 @@ function tool(folder, name, args, log) {
 }
 
 function pack(name) {
-  const folder = join(
-    root,
-    'packages',
-    name === 'web' ? 'ui-theme' : `ui-theme-${name}`
-  );
+  const folder = join(root, 'packages', name);
 
   command(
     folder,
@@ -90,14 +86,15 @@ function pack(name) {
   return join(
     directory,
     readdirSync(directory).find(
-      (file) => file.startsWith(`uitheme-${name}-`) && file.endsWith('.tgz')
+      (file) => file.startsWith(`ui-theme-${name}-`) && file.endsWith('.tgz')
     )
   );
 }
 
 try {
   {
-    const vueArchive = pack('web');
+    const coreArchive = pack('core');
+    const vueArchive = pack('vue');
 
     const vue = join(directory, 'vue');
     write(
@@ -106,7 +103,11 @@ try {
       JSON.stringify({
         private: true,
         type: 'module',
-        dependencies: { 'uitheme-web': `file:${vueArchive}`, vue: '3.5.44' },
+        dependencies: {
+          '@ui-theme/core': `file:${coreArchive}`,
+          '@ui-theme/vue': `file:${vueArchive}`,
+          vue: '3.5.44',
+        },
         devDependencies: { typescript: '5.9.3', '@types/node': '22.20.5' },
       })
     );
@@ -117,8 +118,8 @@ try {
       `
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { createUITheme, useUITheme } from 'uitheme-web/vue';
-import { getThemeScript } from 'uitheme-web/vue/bootstrap';
+import { createUITheme, useUITheme } from '@ui-theme/vue';
+import { getThemeScript } from '@ui-theme/vue/bootstrap';
 const app = createSSRApp({ setup() { const {theme} = useUITheme(); return () => h('p', theme.value); } });
 app.use(createUITheme({defaultTheme:'dark'}));
 const output = await renderToString(app);
@@ -162,12 +163,12 @@ if (getThemeScript({defaultTheme:'dark'}).includes('</script>')) throw new Error
     write(
       vue,
       'nuxt.config.ts',
-      `export default defineNuxtConfig({ compatibilityDate: '2026-10-23', modules:['uitheme-web/nuxt'], uiTheme:{colorThemes:['default','mocha']}, devtools:{enabled:false} });`
+      `export default defineNuxtConfig({ compatibilityDate: '2026-10-23', modules:['@ui-theme/vue/nuxt'], uiTheme:{colorThemes:['default','mocha']}, devtools:{enabled:false} });`
     );
     write(
       vue,
       'app/app.vue',
-      `<script setup lang="ts">import { useUITheme } from 'uitheme-web/vue'; const {theme,colorTheme,mounted,setTheme,setColorTheme}=useUITheme();</script><template><main :data-ready="mounted"><label>Appearance<select aria-label="Appearance" :value="theme" @change="setTheme(($event.target as HTMLSelectElement).value as 'light'|'dark'|'system')"><option>light</option><option>dark</option><option>system</option></select></label><label>Color theme<select aria-label="Color theme" :value="colorTheme" @change="setColorTheme(($event.target as HTMLSelectElement).value)"><option>default</option><option>mocha</option></select></label><p>{{theme}}/{{colorTheme}}</p></main></template>`
+      `<script setup lang="ts">import { useUITheme } from '@ui-theme/vue'; const {theme,colorTheme,mounted,setTheme,setColorTheme}=useUITheme();</script><template><main :data-ready="mounted"><label>Appearance<select aria-label="Appearance" :value="theme" @change="setTheme(($event.target as HTMLSelectElement).value as 'light'|'dark'|'system')"><option>light</option><option>dark</option><option>system</option></select></label><label>Color theme<select aria-label="Color theme" :value="colorTheme" @change="setColorTheme(($event.target as HTMLSelectElement).value)"><option>default</option><option>mocha</option></select></label><p>{{theme}}/{{colorTheme}}</p></main></template>`
     );
     write(
       vue,
