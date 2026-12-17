@@ -43,6 +43,11 @@ packages/vue/                  # @ui-theme/vue: plugin, provider, and composable
 packages/svelte/               # @ui-theme/svelte: context provider and SvelteKit hooks (ESM only)
   src/sveltekit.ts             # SvelteKit handle and cookie storage (./sveltekit)
   tests/svelte-browser/        # Svelte and SvelteKit browser fixtures
+packages/solid/                # @ui-theme/solid: provider and useUITheme for Solid 2 (ESM only)
+  tests/solid-browser/         # Solid and Solid SSR browser fixtures
+packages/angular/              # @ui-theme/angular: providers and signals for Angular 21 and 22 (ESM only)
+  src/ssr.ts                   # Angular SSR response helpers (./ssr)
+  tests/angular-browser/       # Angular SSR browser fixture
 packages/ui-theme/             # uitheme-web: compatibility bundle of core, React, and Vue
 packages/ui-theme-cli/         # Optional installation and migration CLI
 packages/ui-theme-registry/    # Private templates, builder, and immutable release archives
@@ -68,6 +73,8 @@ pnpm --filter @ui-theme/react test:types
 pnpm --filter @ui-theme/react test:browser
 pnpm --filter @ui-theme/vue test:browser
 pnpm --filter @ui-theme/svelte test:browser
+pnpm --filter @ui-theme/solid test:browser
+pnpm --filter @ui-theme/angular test:browser
 pnpm --filter uitheme-web build
 pnpm --filter uitheme-web test:package
 pnpm --filter ui-theme-web dev
@@ -82,6 +89,12 @@ uses port 3000. Check for an existing server before starting another server.
 Build `@ui-theme/core` before a framework package, and build a package before
 testing a consumer: the browser fixtures import the published entry points from
 `dist`, rather than importing source files directly.
+
+`uitheme-web` 2.3.0 and `uitheme-cli` 1.4.0 are frozen: they stay public on npm
+and never release again. `@ui-theme/cli` releases in the same fixed group as the
+runtime packages. `uitheme-cli` 1.4.0 reads `/r/manifest.json`, so that file
+stays frozen in `packages/ui-theme-registry/releases/manifest.json`.
+`@ui-theme/cli` reads `/r/v2/manifest.json`.
 
 `uitheme-web` must keep the exports, formats, and names of 2.3.0.
 `packages/ui-theme/tests/uitheme-web-2.3.0.json` records them, and
@@ -286,7 +299,7 @@ height when the scroll limit changes.
 
 Use one `SiteThemeProvider` for the full website. It wraps `NextUIThemeProvider`
 from `@ui-theme/react/next`. Disable the Fumadocs appearance provider. Header controls
-and registry previews must consume the same UITheme state. Vue previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
+and registry previews must consume the same UITheme state. Vue, Svelte, Solid, and Angular previews run in an isolated iframe: they follow the site theme, but their own changes stay in the preview. Set transition
 overrides on each control through its props. Other controls keep their own settings.
 
 Define default light and dark tokens in `apps/ui-theme-web/app/global.css`.

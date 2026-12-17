@@ -1,0 +1,93 @@
+---
+title: SvelteKit
+metaTitle: SvelteKit dark mode and themes
+description: Render the saved theme on the server in a SvelteKit 2 application. Use UI SDK controls.
+---
+
+## Install
+
+The helpers support SvelteKit 2 and Svelte 5.33 and later.
+
+```sh
+npm install @ui-theme/core @ui-theme/svelte
+```
+
+`@ui-theme/svelte/sveltekit` is ES module only. It does not import `@sveltejs/kit`. The [Svelte guide](/docs/guides/svelte) describes `provideUITheme` and `useUITheme`.
+
+## How the server knows the theme
+
+SvelteKit renders each page on the server. The server cannot read `localStorage`, so the theme uses cookies. The browser saves each choice in a cookie. On the next request, the server reads the cookies and renders the page with the saved theme. This prevents a flash and a hydration mismatch.
+
+Three files work together:
+
+1. `src/hooks.server.ts` adds the theme classes and the no-flash script to each page.
+2. `src/routes/+layout.server.ts` reads the cookies for the layout.
+3. `src/routes/+layout.svelte` provides the theme with cookie storage.
+
+Pass the same options in each file.
+
+## Add the server hook
+
+```ts title="src/hooks.server.ts"
+import { uiThemeHandle } from '@ui-theme/svelte/sveltekit';
+
+export const handle = uiThemeHandle({ colorThemes: ['default', 'caffeine'] });
+```
+
+`uiThemeHandle` reads the cookies. It adds the theme classes to `<html>` and the no-flash script to the start of `<head>`. Invalid cookie values fall back to the defaults. If the app already has a `handle`, combine the two with `sequence` from `@sveltejs/kit/hooks`.
+
+The script is inline. If the app sets [`kit.csp`](https://svelte.dev/docs/kit/configuration#csp), give the script the request nonce. Put this tag in the `<head>` of `src/app.html`:
+
+```html title="src/app.html"
+<script nonce="%sveltekit.nonce%">
+  %uitheme.script%
+</script>
+```
+
+SvelteKit fills `%sveltekit.nonce%`, and `uiThemeHandle` fills `%uitheme.script%` with the script. Without this tag, `uiThemeHandle` adds its own `<script>` tag, which a nonce policy blocks.
+
+## Read the theme in the layout
+
+```ts title="src/routes/+layout.server.ts"
+import type { LayoutServerLoad } from './$types';
+import { readUITheme } from '@ui-theme/svelte/sveltekit';
+
+export const load: LayoutServerLoad = ({ cookies }) => ({
+  uiTheme: readUITheme(cookies, { colorThemes: ['default', 'caffeine'] }),
+});
+```
+
+`readUITheme` returns the provider options, with the saved theme and palette as the defaults.
+
+## Provide the theme
+
+```svelte title="src/routes/+layout.svelte"
+<script lang="ts">
+  import { provideUITheme } from '@ui-theme/svelte';
+  import { cookieStorage } from '@ui-theme/svelte/sveltekit';
+
+  let { data, children } = $props();
+
+  provideUITheme(() => ({ ...data.uiTheme, storage: cookieStorage }));
+</script>
+
+{@render children()}
+```
+
+Pass a function to `provideUITheme`. It calls the function once, when the layout initializes. With a function, Svelte reads `data` lazily and does not warn. `cookieStorage` saves each choice in a cookie for one year, with `SameSite=Lax`. Cookies do not synchronize the theme between open tabs.
+
+## Install controls
+
+Install the app's dependencies first, so that `svelte-kit sync` writes `.svelte-kit/tsconfig.json`. With Tailwind configured, preview the changes:
+
+```sh
+npx @ui-theme/cli init --dry-run
+npx @ui-theme/cli init
+npx @ui-theme/cli add theme-toggle theme-selector color-theme-selector
+```
+
+`init` creates the three files when they do not exist. For an existing file, `init` prints the step instead. The CLI puts controls in `src/lib/components/ui` and the `cn` utility in `src/lib/utils`, and imports them through `$lib`.
+
+## Check the setup
+
+Choose dark mode and a palette, then reload the page. The server HTML has the `dark` class and the palette class on `<html>`, and the console shows no hydration warning.

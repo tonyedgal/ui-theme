@@ -22,7 +22,7 @@ import {
   readPreviewMessage,
   type PreviewMessage,
   type PreviewState,
-} from '../lib/vue-preview-protocol';
+} from '../lib/preview-protocol';
 
 const props = defineProps<{
   post: (message: PreviewMessage) => void;

@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 import { SitePaletteSelector } from '@/components/site-theme';
 
 import type { NavigationSection } from '@/lib/docs-navigation';
+import type { DocsVersion } from '@/lib/docs-versions';
+import { DocsVersionSelect } from './version-select';
 
 function subscribeNavigation(callback: () => void) {
   window.addEventListener('docs-navigation-change', callback);
@@ -174,9 +176,11 @@ export function DocsThemeToggle() {
 export function DocsMobileNavigation({
   sections,
   pathname,
+  versionPages,
 }: {
   sections: NavigationSection[];
   pathname: string;
+  versionPages?: Record<DocsVersion, readonly string[]>;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -240,6 +244,17 @@ export function DocsMobileNavigation({
               <span className="text-sm text-muted-foreground">Color theme</span>
               <SitePaletteSelector />
             </div>
+            {versionPages && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm text-muted-foreground">
+                  Docs version
+                </span>
+                <DocsVersionSelect
+                  pages={versionPages}
+                  onNavigate={() => setOpen(false)}
+                />
+              </div>
+            )}
           </div>
           <SidebarNav
             sections={sections}
