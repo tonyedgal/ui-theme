@@ -148,7 +148,7 @@ jobs:
         run: pnpm build:packages
 
       - name: Test the CLI
-        run: pnpm --filter uitheme-cli test
+        run: pnpm --filter @ui-theme/cli test
 
       - name: Test the CLI package
-        run: pnpm --filter uitheme-cli test:package
+        run: pnpm --filter @ui-theme/cli test:package
