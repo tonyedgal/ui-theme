@@ -25,7 +25,7 @@ export function componentMarkdown({
   markdownSource: string;
   selected?: ComponentSource;
 }) {
-  const command = `npx uitheme-cli add ${doc.name} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
+  const command = `npx @ui-theme/cli add ${doc.name} --base ${componentBase(base).base} --tailwind ${tailwind} --language ${language}`;
   const entry = componentBase(base);
   const framework = frameworkFor(entry.framework);
   const facts = componentBaseFacts(doc, base);
@@ -68,12 +68,17 @@ export function componentMarkdown({
   );
 
   const tags = Object.values(frameworkDocs)
-    .map((item) => item.tag)
+    .flatMap((item) => (item ? [item.tag] : []))
     .join('|');
 
+  // a hidden block drops its trailing blank line, so new frameworks add no gaps.
   const visibleMarkdown = markdownSource.replace(
-    new RegExp(`<Registry(${tags})>\\s*([\\s\\S]*?)\\s*<\\/Registry\\1>`, 'g'),
-    (_, tag: string, body: string) => (tag === framework.tag ? body : '')
+    new RegExp(
+      `<Registry(${tags})>\\s*([\\s\\S]*?)\\s*<\\/Registry\\1>(\\n\\n)?`,
+      'g'
+    ),
+    (_, tag: string, body: string, after = '') =>
+      tag === framework.tag ? `${body}${after}` : ''
   );
 
   const shadcnMarkdown = visibleMarkdown.replace(

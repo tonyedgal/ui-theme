@@ -1,6 +1,7 @@
 /* eslint-disable anti-slop/no-runtime-typeof -- validate project configuration at this boundary */
 import { dirname, join, resolve, extname, relative, sep } from 'node:path';
 import { readFileSync, statSync } from 'node:fs';
+import { frameworkAlias } from '../bases.ts';
 import { isRecord } from '../config.ts';
 import { parseJsonc } from '../jsonc.ts';
 import { moduleName, parseModule, type t } from '../parse.ts';
@@ -317,10 +318,15 @@ export async function planSharedUtils(
       ? appConfig.aliases
       : {};
 
+  const frameworkDefault = frameworkAlias(profile.framework);
+
+  // a framework alias such as $lib already points at the lib folder.
   const importPath =
     typeof aliases.utils === 'string'
       ? aliases.utils
-      : `${profile.aliasPrefix}/lib/utils`;
+      : frameworkDefault?.prefix === profile.aliasPrefix
+        ? `${profile.aliasPrefix}/utils`
+        : `${profile.aliasPrefix}/lib/utils`;
 
   const compiler = nearestProjectConfig(owner.cwd);
 

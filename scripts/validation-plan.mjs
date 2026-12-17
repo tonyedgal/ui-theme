@@ -1,16 +1,19 @@
 const products = [
+  '@ui-theme/angular',
+  '@ui-theme/cli',
   '@ui-theme/core',
   '@ui-theme/react',
   '@ui-theme/registry',
+  '@ui-theme/solid',
   '@ui-theme/svelte',
   '@ui-theme/vue',
-  'uitheme-cli',
   'uitheme-rn',
   'uitheme-web',
 ];
 
 // framework packages built on @ui-theme/core. each has its own browser suite.
 // compat: uitheme-web bundles it. registry: registry controls install it.
+// website: the website previews use it.
 export const adapters = [
   {
     name: 'react',
@@ -33,6 +36,24 @@ export const adapters = [
     package: '@ui-theme/svelte',
     directory: 'packages/svelte/',
     consumer: true,
+    registry: true,
+    website: true,
+  },
+  {
+    name: 'solid',
+    package: '@ui-theme/solid',
+    directory: 'packages/solid/',
+    consumer: true,
+    registry: true,
+    website: true,
+  },
+  {
+    name: 'angular',
+    package: '@ui-theme/angular',
+    directory: 'packages/angular/',
+    consumer: true,
+    registry: true,
+    website: true,
   },
 ];
 
@@ -86,7 +107,7 @@ export function selectChecks(files, { ci = false } = {}) {
   function all() {
     core();
     native();
-    packages.add('uitheme-cli');
+    packages.add('@ui-theme/cli');
     packages.add('@ui-theme/registry');
     browsers.add('registry');
     consumers.add('rn');
@@ -113,16 +134,20 @@ export function selectChecks(files, { ci = false } = {}) {
       binding(adapter);
 
       if (adapter.compat) web();
+      else if (adapter.website) {
+        website = true;
+        browsers.add('website');
+      }
 
       if (adapter.consumer) consumers.add(adapter.name);
     } else if (adapter && file.startsWith(adapter.directory)) {
       packages.add(adapter.package);
     } else if (file.startsWith('packages/ui-theme-cli/')) {
-      packages.add('uitheme-cli');
+      packages.add('@ui-theme/cli');
       consumers.add('registry');
     } else if (file.startsWith('packages/ui-theme-registry/')) {
       packages.add('@ui-theme/registry');
-      packages.add('uitheme-cli');
+      packages.add('@ui-theme/cli');
       consumers.add('registry');
       website = true;
       browsers.add('website');
