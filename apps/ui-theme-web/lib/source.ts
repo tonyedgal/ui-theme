@@ -1,4 +1,5 @@
-import { docs } from 'fumadocs-mdx:collections/server';
+import { docs, legacyDocs } from 'fumadocs-mdx:collections/server';
+import { legacyDocsBase } from './docs-versions';
 import { type InferPageType, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 
@@ -6,6 +7,13 @@ import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 export const source = loader({
   baseUrl: '/docs',
   source: docs.toFumadocsSource(),
+  plugins: [lucideIconsPlugin()],
+});
+
+// the frozen docs for uitheme-web 2.3, at /docs/v2.3
+export const legacySource = loader({
+  baseUrl: legacyDocsBase,
+  source: legacyDocs.toFumadocsSource(),
   plugins: [lucideIconsPlugin()],
 });
 
