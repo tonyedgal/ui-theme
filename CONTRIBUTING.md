@@ -18,8 +18,10 @@ requests. For a new component or a large change, open a
 | `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings  |
 | `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                        |
 | `packages/svelte`            | `@ui-theme/svelte`   | Svelte and SvelteKit bindings                |
+| `packages/solid`             | `@ui-theme/solid`    | Solid bindings                               |
+| `packages/angular`           | `@ui-theme/angular`  | Angular and Angular SSR bindings             |
 | `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of core, React, and Vue |
-| `packages/ui-theme-cli`      | `uitheme-cli`        | CLI that sets up apps and installs controls  |
+| `packages/ui-theme-cli`      | `@ui-theme/cli`      | CLI that sets up apps and installs controls  |
 | `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build     |
 | `packages/ui-theme-rn`       | `uitheme-rn`         | React Native runtime                         |
 | `apps/ui-theme-web`          | `ui-theme-web`       | Website and documentation                    |
@@ -58,7 +60,7 @@ Use `pnpm --filter <workspace>` to run a script in one workspace. For example:
 ```sh
 pnpm --filter ui-theme-web dev
 pnpm --filter @ui-theme/react test
-pnpm --filter uitheme-cli test
+pnpm --filter @ui-theme/cli test
 ```
 
 The website opens at `http://localhost:3000`.
@@ -67,8 +69,14 @@ The website opens at `http://localhost:3000`.
 
 The control templates are in `packages/ui-theme-registry/src/templates`, with
 one folder for each primitive base and framework: `react/base-ui`,
-`react/radix`, `react/ui-sdk`, `vue/reka`, and `vue/ui-sdk`. Write TypeScript for
-Tailwind 4. The build creates the other variants.
+`react/radix`, `react/ui-sdk`, `vue/reka`, `vue/ui-sdk`, `svelte/ui-sdk`,
+`solid/ui-sdk`, and `angular/ui-sdk`. Write TypeScript for Tailwind 4. The build creates the other
+variants. In Svelte templates, keep TypeScript in the `<script lang="ts">`
+block. The build removes the types from that block only, so the markup must be
+plain JavaScript. Solid templates use Solid 2 JSX: `class`, not `className`.
+Import their icons from `@lucide/solid`, not `lucide-solid`, which is for Solid 1.
+Angular templates are standalone components with inline templates. They have
+no JavaScript variant, so the build emits TypeScript only.
 
 When you add or change a control:
 
@@ -97,7 +105,7 @@ pull request.
 
 ### Install from the local registry with the CLI
 
-`pnpm uitheme` runs the CLI from this repository. `npx uitheme-cli` runs the
+`pnpm uitheme` runs the CLI from this repository. `npx @ui-theme/cli` runs the
 published version, so it does not include your changes.
 
 1. Build the packages. Do this again after you change the CLI:
@@ -156,8 +164,9 @@ The documentation is MDX in `apps/ui-theme-web/content`. Follow the
 
 - Run `pnpm lint:check` and `pnpm format:check`.
 - For a change to a published package, such as `@ui-theme/react`,
-  `uitheme-cli`, or `uitheme-rn`, add a changeset with `pnpm changeset`. The
-  `@ui-theme` runtime packages and `uitheme-web` release together.
+  `@ui-theme/cli`, or `uitheme-rn`, add a changeset with `pnpm changeset`. The
+  `@ui-theme` packages and `@ui-theme/cli` release together with one version.
+  `uitheme-web` and `uitheme-cli` do not change.
 
 ## Commit convention
 
