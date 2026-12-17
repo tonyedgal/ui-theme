@@ -119,7 +119,7 @@ try {
     "import { useTheme } from '@ui-theme/web/react';\n"
   );
   const before = readFileSync(join(app, 'legacy.ts'), 'utf8');
-  assert.match(run('migrate', '--cwd', app, '--dry-run'), /uitheme-web\/react/);
+  assert.match(run('migrate', '--cwd', app, '--dry-run'), /'@ui-theme\/react'/);
   assert.equal(readFileSync(join(app, 'legacy.ts'), 'utf8'), before);
   writeFileSync(
     join(app, 'current.ts'),
