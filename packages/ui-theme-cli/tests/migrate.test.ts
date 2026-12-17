@@ -43,14 +43,17 @@ test('preview reports migration without changing files or unrelated string liter
     })
   ).toBe(0);
   expect(output.join('\n')).toContain('src.ts');
+  expect(output.join('\n')).toContain(
+    'Dependencies: @ui-theme/core@^2.4.0 @ui-theme/react@^2.4.0.'
+  );
   expect(await readFile(join(root, 'src.ts'), 'utf8')).toBe(source);
   expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(0);
   expect(await readFile(join(root, 'src.ts'), 'utf8')).toBe(
-    source.replace("from '@ui-theme/web/react'", "from 'uitheme-web/react'")
+    source.replace("from '@ui-theme/web/react'", "from '@ui-theme/react'")
   );
   expect(
     JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
-  ).toEqual({ 'uitheme-web': '^2.0.0' });
+  ).toEqual({ '@ui-theme/core': '^2.4.0', '@ui-theme/react': '^2.4.0' });
 });
 
 test('Vue SFC imports and Nuxt module entries migrate while template text and comments remain exact', async () => {
@@ -65,18 +68,15 @@ test('Vue SFC imports and Nuxt module entries migrate while template text and co
   expect(await runMigration(['--cwd', root, '--yes'], {})).toBe(0);
   expect(await readFile(join(root, 'App.vue'), 'utf8')).toBe(
     source
-      .replace("from 'uitheme-vue'", "from 'uitheme-web/vue'")
-      .replace(
-        "from 'uitheme-vue/bootstrap'",
-        "from 'uitheme-web/vue/bootstrap'"
-      )
+      .replace("from 'uitheme-vue'", "from '@ui-theme/vue'")
+      .replace("from 'uitheme-vue/bootstrap'", "from '@ui-theme/vue/bootstrap'")
   );
   expect(await readFile(join(root, 'nuxt.config.ts'), 'utf8')).toContain(
-    "'uitheme-web/nuxt'"
+    "'@ui-theme/vue/nuxt'"
   );
   expect(
     JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
-  ).toEqual({ 'uitheme-web': '^2.0.0' });
+  ).toEqual({ '@ui-theme/core': '^2.4.0', '@ui-theme/vue': '^2.4.0' });
 });
 
 test('missing local controls and custom props stop all writes with actionable manual status', async () => {
@@ -91,7 +91,7 @@ test('missing local controls and custom props stop all writes with actionable ma
   ).toBe(2);
   expect(errors.join('\n')).toMatch(/manual-required/);
   expect(errors.join('\n')).toMatch(/UIThemeSwitcher/);
-  expect(errors.join('\n')).toMatch(/install uitheme-web@latest/i);
+  expect(errors.join('\n')).toMatch(/install @ui-theme\/core/i);
   expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest);
   expect(await readFile(join(root, 'App.tsx'), 'utf8')).toBe(source);
 });

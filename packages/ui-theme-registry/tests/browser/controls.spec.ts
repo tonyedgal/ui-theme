@@ -10,7 +10,13 @@ const providers: Record<RegistryFramework, readonly string[]> = {
   react: ['ui', 'next', 'vite', 'tanstack'],
   vue: [],
   svelte: [],
+  solid: [],
+  angular: [],
 };
+
+// the angular controls run in their own app, built by the angular cli
+const fixture = (framework: string) =>
+  framework === 'angular' ? 'http://127.0.0.1:4288/' : '/';
 
 const queries = registryFrameworks.flatMap((framework) =>
   providers[framework].length
@@ -28,7 +34,9 @@ for (const query of queries) {
   }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`/?${query}`);
+    await page.goto(
+      `${fixture(new URLSearchParams(query).get('framework') ?? '')}?${query}`
+    );
     await expect(page.locator('#state')).toHaveText('light/default');
 
     const appearance = page.getByRole('combobox', {
@@ -132,7 +140,9 @@ for (const { framework, base } of frameworks) {
   test(`${framework} ${base} tactile toggle switches with Space and Enter`, async ({
     page,
   }) => {
-    await page.goto(`/?framework=${framework}&base=${base}`);
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
 
     const tactile = page.getByRole('switch', {
       name: 'Dark theme',
@@ -156,7 +166,9 @@ for (const { framework, base } of frameworks) {
   test(`${framework} ${base} select popup opens below its trigger inside the viewport`, async ({
     page,
   }) => {
-    await page.goto(`/?framework=${framework}&base=${base}`);
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
 
     const trigger = page.getByRole('combobox', { name: 'Theme', exact: true });
 

@@ -1,12 +1,18 @@
-import { resolveThemeConfig } from '@ui-theme/core/internal';
+import {
+  htmlClass,
+  readThemeCookies,
+  resolveThemeConfig,
+  themeClasses,
+  type ThemeCookies,
+  type UIThemeServerOptions,
+} from '@ui-theme/core/internal';
 import { getThemeScript } from '@ui-theme/core/server';
-import type { Theme, ThemeConfig, ThemeStorage } from '@ui-theme/core';
+import type { Theme } from '@ui-theme/core';
 
-export type UIThemeServerOptions = ThemeConfig;
-
-export interface ThemeCookies {
-  get: (name: string) => string | undefined;
-}
+export type {
+  ThemeCookies,
+  UIThemeServerOptions,
+} from '@ui-theme/core/internal';
 
 export interface UIThemeHandleInput<Event extends { cookies: ThemeCookies }> {
   event: Event;
@@ -21,8 +27,6 @@ export interface UIThemeHandleInput<Event extends { cookies: ThemeCookies }> {
   ) => Response | Promise<Response>;
 }
 
-const maxAge = 60 * 60 * 24 * 365;
-
 // app.html can hold <script nonce="%sveltekit.nonce%">%uitheme.script%</script>
 export const themeScriptPlaceholder = '%uitheme.script%';
 
@@ -30,28 +34,8 @@ export function readUITheme(
   cookies: ThemeCookies,
   options: UIThemeServerOptions = {}
 ): UIThemeServerOptions & { defaultTheme: Theme; defaultColorTheme: string } {
-  const config = resolveThemeConfig(options);
-  const theme = cookies.get(config.storageKey);
-  const colorTheme = cookies.get(config.colorStorageKey);
-
-  return {
-    ...options,
-    defaultTheme:
-      config.themes.find((item) => item === theme) ?? config.defaultTheme,
-    defaultColorTheme:
-      config.colorThemes.find((item) => item === colorTheme) ??
-      config.defaultColorTheme,
-  };
+  return readThemeCookies(cookies, options);
 }
-
-const htmlClass = (tag: string, classes: string) =>
-  /\sclass="/i.test(tag)
-    ? tag.replace(
-        /(\sclass=")([^"]*)"/i,
-        (_, start: string, value: string) =>
-          `${start}${[value, classes].filter(Boolean).join(' ')}"`
-      )
-    : tag.replace(/^<html/i, `<html class="${classes}"`);
 
 export function uiThemeHandle(options: UIThemeServerOptions = {}) {
   resolveThemeConfig(options);
@@ -61,14 +45,7 @@ export function uiThemeHandle(options: UIThemeServerOptions = {}) {
     resolve,
   }: UIThemeHandleInput<Event>) => {
     const initial = readUITheme(event.cookies, options);
-    const config = resolveThemeConfig(initial);
-
-    const classes = [
-      initial.defaultTheme === 'dark' ? config.globalClassName : '',
-      `${config.colorThemePrefix}${initial.defaultColorTheme}`,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const classes = themeClasses(initial);
 
     const body = getThemeScript({ ...initial, storage: false });
     let html = false;
@@ -103,21 +80,6 @@ export function uiThemeHandle(options: UIThemeServerOptions = {}) {
   };
 }
 
-export const cookieStorage: ThemeStorage = {
-  getItem: (key) => {
-    if (typeof document === 'undefined') return null;
-
-    const entry = document.cookie
-      .split('; ')
-      .find((item) => item.startsWith(`${encodeURIComponent(key)}=`));
-
-    return entry === undefined
-      ? null
-      : decodeURIComponent(entry.slice(entry.indexOf('=') + 1));
-  },
-  setItem: (key, value) => {
-    document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax`;
-  },
-};
+export { cookieStorage } from '@ui-theme/core/internal';
 
 export { getThemeScript } from '@ui-theme/core/server';

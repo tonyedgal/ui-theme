@@ -6,7 +6,7 @@ description: Animate dark mode and color theme changes with the View Transitions
 
 UI-Theme animates theme changes with the browser's View Transitions API.
 The same engine animates light and dark mode changes and color theme changes.
-React, Next.js, TanStack Start, Vue, Nuxt, Svelte, and SvelteKit use the same transition options.
+React, Next.js, TanStack Start, Vue, Nuxt, Svelte, SvelteKit, Solid, and Angular use the same transition options.
 
 ## How a transition works
 
@@ -75,6 +75,20 @@ In Svelte, pass the click event the same way:
 
 ```svelte
 <button onclick={(event) => theme.switchTheme('dark', event)}>Use dark mode</button>
+```
+
+In Solid, pass the click event the same way:
+
+```tsx
+<button onClick={(event) => theme.switchTheme('dark', event)}>
+  Use dark mode
+</button>
+```
+
+In Angular, pass the click event the same way:
+
+```html
+<button (click)="theme.switchTheme('dark', $event)">Use dark mode</button>
 ```
 
 A `circle` or `blur-circle` call with no origin, position, or element changes the theme without animation.
