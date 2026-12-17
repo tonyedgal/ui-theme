@@ -1,5 +1,5 @@
 ---
-'uitheme-cli': minor
+'@ui-theme/cli': minor
 ---
 
 `init` and `add` now install the runtime packages that the registry items list,
