@@ -999,7 +999,7 @@ div:has(> .site-palette-popup) {
 }
 
 [data-docs-code] .shiki,
-[data-docs-code] .shiki span[style] {
+[data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-light, var(--code-foreground));
   font-style: var(--shiki-light-font-style, normal);
   font-weight: var(--shiki-light-font-weight, normal);
@@ -1007,7 +1007,7 @@ div:has(> .site-palette-popup) {
 }
 
 .dark [data-docs-code] .shiki,
-.dark [data-docs-code] .shiki span[style] {
+.dark [data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-dark, var(--code-foreground));
   font-style: var(--shiki-dark-font-style, normal);
   font-weight: var(--shiki-dark-font-weight, normal);
@@ -1015,7 +1015,7 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-bearnie [data-docs-code] .shiki,
-.theme-bearnie [data-docs-code] .shiki span[style] {
+.theme-bearnie [data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-custom-light, var(--code-foreground));
   font-style: var(--shiki-custom-light-font-style, normal);
   font-weight: var(--shiki-custom-light-font-weight, normal);
@@ -1023,7 +1023,10 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-bearnie.dark [data-docs-code] .shiki,
-.theme-bearnie.dark [data-docs-code] .shiki span[style] {
+.theme-bearnie.dark
+  [data-docs-code]
+  .shiki
+  :is(span[style], span[class^='sk-']) {
   color: var(--shiki-custom-dark, var(--code-foreground));
   font-style: var(--shiki-custom-dark-font-style, normal);
   font-weight: var(--shiki-custom-dark-font-weight, normal);
@@ -1031,7 +1034,7 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-caffeine [data-docs-code] .shiki,
-.theme-caffeine [data-docs-code] .shiki span[style] {
+.theme-caffeine [data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-caffeine-light, var(--code-foreground));
   font-style: var(--shiki-caffeine-light-font-style, normal);
   font-weight: var(--shiki-caffeine-light-font-weight, normal);
@@ -1039,7 +1042,10 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-caffeine.dark [data-docs-code] .shiki,
-.theme-caffeine.dark [data-docs-code] .shiki span[style] {
+.theme-caffeine.dark
+  [data-docs-code]
+  .shiki
+  :is(span[style], span[class^='sk-']) {
   color: var(--shiki-caffeine-dark, var(--code-foreground));
   font-style: var(--shiki-caffeine-dark-font-style, normal);
   font-weight: var(--shiki-caffeine-dark-font-weight, normal);
@@ -1047,7 +1053,7 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-mono [data-docs-code] .shiki,
-.theme-mono [data-docs-code] .shiki span[style] {
+.theme-mono [data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-mono-light, var(--code-foreground));
   font-style: var(--shiki-mono-light-font-style, normal);
   font-weight: var(--shiki-mono-light-font-weight, normal);
@@ -1055,7 +1061,7 @@ div:has(> .site-palette-popup) {
 }
 
 .theme-mono.dark [data-docs-code] .shiki,
-.theme-mono.dark [data-docs-code] .shiki span[style] {
+.theme-mono.dark [data-docs-code] .shiki :is(span[style], span[class^='sk-']) {
   color: var(--shiki-mono-dark, var(--code-foreground));
   font-style: var(--shiki-mono-dark-font-style, normal);
   font-weight: var(--shiki-mono-dark-font-weight, normal);
