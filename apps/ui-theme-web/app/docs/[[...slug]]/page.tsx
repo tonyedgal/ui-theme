@@ -4,7 +4,7 @@ import { getDocsNavigation, getDocsPagination } from '@/lib/docs-navigation';
 import { getPageImage, source } from '@/lib/source';
 import { DocsPage } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
-import { getMDXComponents } from '@/mdx-components';
+import { getMDXComponents, MdxLink } from '@/mdx-components';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { Prose } from '@/components/docs/prose';
@@ -75,7 +75,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       <Prose>
         <MDX
           components={getMDXComponents({
-            a: createRelativeLink(source, page),
+            a: createRelativeLink(source, page, MdxLink),
           })}
         />
       </Prose>
