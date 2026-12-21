@@ -35,7 +35,7 @@ import {
 import { JsonLd } from '@/components/json-ld';
 import { docsArticleData } from '@/lib/structured-data';
 import registry from '@/.generated/registry.json';
-import { highlightCode } from '@/lib/highlight-code';
+import { codeTokenCss, highlightCode } from '@/lib/highlight-code';
 import { componentUsage, componentExamples } from '@/lib/component-docs';
 import { frameworkFor } from '@/lib/component-frameworks';
 import {
@@ -129,6 +129,16 @@ export default async function Page({
     ''
   );
 
+  const highlighted: string[] = [];
+
+  async function highlight(code: string, language?: string) {
+    const html = await highlightCode(code, language);
+
+    highlighted.push(html);
+
+    return html;
+  }
+
   const records = await Promise.all(
     registry.records
       .filter(
@@ -142,7 +152,7 @@ export default async function Page({
         files: await Promise.all(
           record.files.map(async (file) => ({
             ...file,
-            html: await highlightCode(file.content, file.path.split('.').pop()),
+            html: await highlight(file.content, file.path.split('.').pop()),
           }))
         ),
       }))
@@ -156,7 +166,7 @@ export default async function Page({
 
           return [
             `${language}:${example?.id ?? 'default'}`,
-            await highlightCode(
+            await highlight(
               language === 'js' ? source.replace(' lang="ts"', '') : source,
               frameworkFor(base.framework).codeLanguage(language)
             ),
@@ -170,10 +180,7 @@ export default async function Page({
     await Promise.all(
       packageManagers.map(async (pm) => [
         pm,
-        await highlightCode(
-          packageCommand(shadcnCommand(doc.name), pm),
-          'bash'
-        ),
+        await highlight(packageCommand(shadcnCommand(doc.name), pm), 'bash'),
       ])
     )
   );
@@ -189,7 +196,7 @@ export default async function Page({
             await Promise.all(
               packageManagers.map(async (pm) => [
                 pm,
-                await highlightCode(packageCommand(command, pm), 'bash'),
+                await highlight(packageCommand(command, pm), 'bash'),
               ])
             )
           ),
@@ -197,6 +204,8 @@ export default async function Page({
       })
     )
   );
+
+  const tokenCss = codeTokenCss(highlighted);
 
   const toc = content.toc;
 
@@ -211,6 +220,7 @@ export default async function Page({
       tableOfContent={{ component: <TableOfContents items={toc} /> }}
       tableOfContentPopover={{ enabled: false }}
     >
+      <style dangerouslySetInnerHTML={{ __html: tokenCss }} />
       <JsonLd
         data={docsArticleData({
           path: componentDocUrl(base.name, doc.name),
