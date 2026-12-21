@@ -1,6 +1,6 @@
 {
   "name": "@ui-theme/angular",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Dark mode, color themes, and view transitions for Angular and Angular SSR",
   "keywords": [
     "uitheme",
