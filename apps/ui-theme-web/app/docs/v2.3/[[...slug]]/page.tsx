@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
-import FumadocsLink from 'fumadocs-core/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DocsPage } from 'fumadocs-ui/layouts/docs/page';
@@ -10,7 +9,7 @@ import { legacyDocsTree } from '@/lib/docs-tree';
 import { getDocsNavigation, getDocsPagination } from '@/lib/docs-navigation';
 import { legacyDocsHref } from '@/lib/docs-versions';
 import { legacySource } from '@/lib/source';
-import { getMDXComponents, MdxCard } from '@/mdx-components';
+import { getMDXComponents, MdxCard, MdxLink } from '@/mdx-components';
 import { Prose } from '@/components/docs/prose';
 import { DocsPagination, PaginationArrows } from '@/components/docs/pagination';
 import { TableOfContents } from '@/components/docs/table-of-contents';
@@ -87,10 +86,7 @@ export default async function Page(props: PageProps<'/docs/v2.3/[[...slug]]'>) {
           components={getMDXComponents({
             // links to a page that exists in 2.3 stay in the 2.3 docs
             a: ({ href, ...rest }: ComponentProps<'a'>) => (
-              <FumadocsLink
-                {...rest}
-                href={href && legacyDocsHref(href, pages)}
-              />
+              <MdxLink {...rest} href={href && legacyDocsHref(href, pages)} />
             ),
             Card: ({ href, ...rest }: CardProps) => (
               <MdxCard {...rest} href={href && legacyDocsHref(href, pages)} />
