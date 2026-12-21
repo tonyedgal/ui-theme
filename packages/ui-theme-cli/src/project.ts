@@ -6,9 +6,14 @@ import { resolve, dirname, join } from 'node:path';
 import semver from 'semver';
 import {
   baseFlagHint,
+  frameworkAlias,
+  frameworkCandidates,
+  frameworkPackage,
   detectBase,
   findBase,
+  frameworkLabels,
   registryFramework,
+  registryFrameworkLanguages,
   supportsFramework,
   unmetRequirement,
 } from './bases.ts';
@@ -154,19 +159,7 @@ export async function detectProject(
 
   if (nuxtVersion && semver.minVersion(nuxtVersion)?.major !== 4)
     throw new Error('Nuxt 3 is unsupported; automatic setup requires Nuxt 4');
-  const choices: Framework[] = [];
-
-  if (dependencies.next) choices.push('next');
-
-  if (dependencies['@tanstack/react-start']) choices.push('tanstack');
-
-  if (dependencies.nuxt) choices.push('nuxt');
-
-  if (dependencies.vite && !choices.length) {
-    if (dependencies.react) choices.push('vite-react');
-
-    if (dependencies.vue) choices.push('vite-vue');
-  }
+  const choices = frameworkCandidates(dependencies);
 
   const framework =
     overrides.framework ??
@@ -180,24 +173,32 @@ export async function detectProject(
         : 'Unable to detect framework; select framework explicitly'
     );
 
-  const frameworkPackage = {
-    next: 'next',
-    tanstack: '@tanstack/react-start',
-    nuxt: 'nuxt',
-    'vite-react': 'vite',
-    'vite-vue': 'vite',
-  }[framework];
-
-  const frameworkVersion = version(frameworkPackage);
+  const frameworkVersion = version(frameworkPackage(framework));
 
   if (!frameworkVersion)
-    throw new Error(`Selected framework is not installed: ${frameworkPackage}`);
+    throw new Error(
+      `Selected framework is not installed: ${frameworkPackage(framework)}`
+    );
 
   if (
     framework === 'tanstack' &&
     semver.minVersion(frameworkVersion)?.major !== 1
   )
     throw new Error('Unsupported TanStack Start version');
+
+  if (
+    framework === 'sveltekit' &&
+    semver.minVersion(frameworkVersion)?.major !== 2
+  )
+    throw new Error('Unsupported SvelteKit version; SvelteKit 2 is required');
+
+  if (
+    framework === 'sveltekit' &&
+    !(await exists(join(cwd, '.svelte-kit/tsconfig.json')))
+  )
+    throw new Error(
+      'SvelteKit has not generated .svelte-kit/tsconfig.json. Run npx svelte-kit sync or install the dependencies, then run the CLI again.'
+    );
 
   if (
     framework === 'next' &&
@@ -238,18 +239,21 @@ export async function detectProject(
 
   const aliasKey = Object.keys(paths).find((key) => key.endsWith('/*'));
 
+  const frameworkDefault = frameworkAlias(framework);
+
   const aliasPrefix =
     overrides.aliasPrefix ??
     saved?.aliasPrefix ??
     existing?.aliases?.components?.replace(/\/components.*$/, '') ??
+    frameworkDefault?.prefix ??
     aliasKey?.slice(0, -2) ??
     '@';
 
-  const aliasTarget = aliasDirectory(
-    cwd,
-    realpathSync(cwd),
-    paths[`${aliasPrefix}/*`]?.[0]
-  );
+  const aliasTarget =
+    aliasDirectory(cwd, realpathSync(cwd), paths[`${aliasPrefix}/*`]?.[0]) ??
+    (frameworkDefault?.prefix === aliasPrefix
+      ? join(cwd, frameworkDefault.directory)
+      : undefined);
 
   const explicitComponents =
     overrides.componentsDir ??
@@ -373,15 +377,24 @@ export async function detectProject(
       file === componentsDir && explicitComponents ? workspaceRoot : cwd
     );
 
+  const language =
+    overrides.language ??
+    saved?.language ??
+    (hasTypeScriptConfig ? 'ts' : 'js');
+
+  if (
+    !registryFrameworkLanguages(registryFramework(framework)).includes(language)
+  )
+    throw new Error(
+      `${frameworkLabels[registryFramework(framework)]} controls are available in TypeScript only. Add a tsconfig.json or pass --language ts.`
+    );
+
   return {
     cwd,
     workspaceRoot,
     framework,
     frameworkVersion,
-    language:
-      overrides.language ??
-      saved?.language ??
-      (hasTypeScriptConfig ? 'ts' : 'js'),
+    language,
     packageManager:
       overrides.packageManager ?? saved?.packageManager ?? packageManager,
     tailwind,

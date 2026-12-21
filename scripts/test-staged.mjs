@@ -84,10 +84,10 @@ try {
 
   for (const path of [
     'test-results',
-    'packages/ui-theme/test-results',
-    'packages/ui-theme/playwright-report',
-    'packages/ui-theme/tests/vue-browser/test-results',
-    'packages/ui-theme/tests/vue-browser/playwright-report',
+    'packages/react/test-results',
+    'packages/react/playwright-report',
+    'packages/vue/tests/vue-browser/test-results',
+    'packages/vue/tests/vue-browser/playwright-report',
     'packages/ui-theme-registry/test-results',
     'apps/ui-theme-web/test-results',
   ]) {

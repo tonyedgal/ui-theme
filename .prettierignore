@@ -16,6 +16,7 @@ pnpm-lock.yaml
 **/playwright-report
 
 **/.nuxt/
+**/.svelte-kit/
 
 # Immutable generated registry releases
 packages/ui-theme-registry/releases/
@@ -23,3 +24,6 @@ apps/ui-theme-web/public/r/
 
 apps/ui-theme-web/.generated/
 apps/ui-theme-web/public/vue-preview/
+apps/ui-theme-web/public/svelte-preview/
+apps/ui-theme-web/public/solid-preview/
+apps/ui-theme-web/public/angular-preview/

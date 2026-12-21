@@ -1,5 +1,5 @@
 import { createApp } from 'vue';
-import { createUITheme } from 'uitheme-web/vue';
+import { createUITheme } from '@ui-theme/vue';
 import App from './vue-app.vue';
 
 createApp(App)

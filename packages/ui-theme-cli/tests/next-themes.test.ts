@@ -213,12 +213,12 @@ const accepts: Accept[] = [
     files: shadcn,
     has: {
       'components/theme-provider.tsx': [
-        'import { NextUIThemeProvider as NextThemesProvider } from "uitheme-web/next"',
+        'import { NextUIThemeProvider as NextThemesProvider } from "@ui-theme/react/next"',
         '"use client"',
         '{...props}',
       ],
       'components/mode-toggle.tsx': [
-        'import { useNextUITheme as useTheme } from "uitheme-web/next"',
+        'import { useNextUITheme as useTheme } from "@ui-theme/react/next"',
       ],
       'app/layout.tsx': [
         '<ThemeProvider defaultTheme="system" disableTransitionOnChange>',
@@ -234,7 +234,7 @@ const accepts: Accept[] = [
     files: { 'app/layout.tsx': direct('attribute="class"') },
     has: {
       'app/layout.tsx': [
-        'import { NextUIThemeProvider as ThemeProvider } from "uitheme-web/next"',
+        'import { NextUIThemeProvider as ThemeProvider } from "@ui-theme/react/next"',
         '<ThemeProvider>',
       ],
     },
@@ -304,7 +304,7 @@ const accepts: Accept[] = [
     },
     has: {
       'app/layout.tsx': [
-        'import { NextUIThemeProvider as NT } from "uitheme-web/next"',
+        'import { NextUIThemeProvider as NT } from "@ui-theme/react/next"',
       ],
     },
   },
@@ -322,7 +322,7 @@ const accepts: Accept[] = [
         'NextUIThemeProvider as ThemeProvider, useNextUITheme as useMode',
       ],
       'components/a.tsx': [
-        "import { useNextUITheme as useTheme } from 'uitheme-web/next'",
+        "import { useNextUITheme as useTheme } from '@ui-theme/react/next'",
       ],
     },
   },
@@ -334,7 +334,7 @@ const accepts: Accept[] = [
     },
     has: {
       'components/t.ts': [
-        "import type { NextUIThemeProviderProps as ThemeProviderProps } from 'uitheme-web/next'",
+        "import type { NextUIThemeProviderProps as ThemeProviderProps } from '@ui-theme/react/next'",
       ],
     },
   },
@@ -351,7 +351,7 @@ const accepts: Accept[] = [
           'export function m() { const { theme } = useTheme(); return theme }'
         ),
     },
-    has: { 'app/layout.jsx': ['uitheme-web/next'] },
+    has: { 'app/layout.jsx': ['@ui-theme/react/next'] },
   },
   {
     name: 'a vite app gets the react provider and hook',
@@ -361,7 +361,7 @@ const accepts: Accept[] = [
     },
     has: {
       'src/main.tsx': [
-        "import { UIThemeProvider as ThemeProvider, useUITheme as useTheme } from 'uitheme-web/react'",
+        "import { UIThemeProvider as ThemeProvider, useUITheme as useTheme } from '@ui-theme/react'",
         '<ThemeProvider><App /></ThemeProvider>',
       ],
     },
@@ -594,7 +594,7 @@ describe('next-themes on TanStack Start', () => {
     expect(result.code).toBe(2);
     expect(result.removals).toEqual([{ cwd, packages: ['next-themes'] }]);
     expect(root).toContain(
-      "import { TanStackUIThemeProvider as ThemeProvider, useTanStackUITheme as useTheme } from 'uitheme-web/react'"
+      "import { TanStackUIThemeProvider as ThemeProvider, useTanStackUITheme as useTheme } from '@ui-theme/react'"
     );
     expect(root).toContain(
       '<ThemeProvider systemThemeMode="js" disableTransitionOnChange>'
@@ -687,7 +687,7 @@ describe('next-themes removal', () => {
     );
     expect(result.output).not.toContain('Setup complete');
     expect(await read(cwd, 'components/mode-toggle.tsx')).toContain(
-      'uitheme-web/next'
+      '@ui-theme/react/next'
     );
   });
   it('rolls every file back and keeps the package when the install fails', async () => {
@@ -753,12 +753,11 @@ describe('next-themes end to end', () => {
 
     expect(result.code).toBe(0);
 
-    const library = join(
-      dirname(fileURLToPath(import.meta.url)),
-      '../../ui-theme'
-    );
+    const packages = join(dirname(fileURLToPath(import.meta.url)), '../..'),
+      library = join(packages, 'react');
 
     await mkdir(join(cwd, 'node_modules/@types'), { recursive: true });
+    await mkdir(join(cwd, 'node_modules/@ui-theme'), { recursive: true });
     await symlink(
       join(library, 'node_modules/react'),
       join(cwd, 'node_modules/react'),
@@ -769,7 +768,16 @@ describe('next-themes end to end', () => {
       join(cwd, 'node_modules/@types/react'),
       'junction'
     );
-    await symlink(library, join(cwd, 'node_modules/uitheme-web'), 'junction');
+    await symlink(
+      library,
+      join(cwd, 'node_modules/@ui-theme/react'),
+      'junction'
+    );
+    await symlink(
+      join(packages, 'core'),
+      join(cwd, 'node_modules/@ui-theme/core'),
+      'junction'
+    );
     await writeFile(
       join(cwd, 'tsconfig.json'),
       JSON.stringify({
@@ -840,7 +848,7 @@ describe('next-themes modes', () => {
       expect(result.code).toBe(0);
       expect(result.removals).toHaveLength(1);
       expect(await read(cwd, 'components/theme-provider.tsx')).toContain(
-        'uitheme-web/next'
+        '@ui-theme/react/next'
       );
       expect(asked.calls[0].prompt).toBe('What should init do with it? [C/m]');
       expect(asked.calls[0].keys).toEqual(['c', 'm']);

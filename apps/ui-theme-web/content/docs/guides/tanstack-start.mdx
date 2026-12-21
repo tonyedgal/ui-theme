@@ -9,7 +9,7 @@ description: Choose client bootstrap or cookie-based rendering in TanStack Start
 Use an existing TanStack Start application.
 
 ```sh
-npm install uitheme-web@latest
+npm install @ui-theme/core @ui-theme/react
 ```
 
 ## Apply the appearance before hydration
@@ -17,7 +17,7 @@ npm install uitheme-web@latest
 Put the theme script in your root document's head. Keep your existing `HeadContent`, `Scripts`, and route setup.
 
 ```tsx
-import { TanStackStartThemeScript } from 'uitheme-web/react';
+import { TanStackStartThemeScript } from '@ui-theme/react';
 
 <head>
   <TanStackStartThemeScript defaultTheme="system" systemThemeMode="js" />
@@ -28,7 +28,7 @@ import { TanStackStartThemeScript } from 'uitheme-web/react';
 Add `suppressHydrationWarning` to the root `html` element. Wrap your route content in the matching provider:
 
 ```tsx
-import { TanStackUIThemeProvider } from 'uitheme-web/react';
+import { TanStackUIThemeProvider } from '@ui-theme/react';
 
 <TanStackUIThemeProvider defaultTheme="system" systemThemeMode="js">
   <Outlet />
@@ -67,7 +67,7 @@ For a saved `light` or `dark` theme, both values set or remove the `dark` class.
 
 ## Render from a saved cookie
 
-Choose cookie-based rendering when the server must know the saved preference. The helpers in `uitheme-web/tanstack` build the initial theme data, HTML attributes, and bootstrap script.
+Choose cookie-based rendering when the server must know the saved preference. The helpers in `@ui-theme/react/tanstack` build the initial theme data, HTML attributes, and bootstrap script.
 
 Create theme data separately for each request. Read and write cookies through your server functions. Pass the returned initial values to the provider and connect preference-change callbacks to your persistence code.
 

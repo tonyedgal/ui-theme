@@ -1,9 +1,6 @@
-export type Framework =
-  'vite-react' | 'vite-vue' | 'next' | 'tanstack' | 'nuxt';
+import type { Base, Framework, RegistryFramework } from './bases.ts';
 
-import type { Base } from './bases.ts';
-
-export type { Base };
+export type { Base, Framework };
 
 export type Language = 'ts' | 'js';
 
@@ -45,7 +42,7 @@ export interface SavedConfig extends Partial<
 }
 
 export interface RegistryVariant {
-  framework: 'react' | 'vue';
+  framework: RegistryFramework;
   base: Base;
   tailwind: 3 | 4;
   language: Language;

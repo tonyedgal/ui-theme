@@ -1,6 +1,6 @@
 'use client';
 
-import { useUITheme } from 'uitheme-web/react';
+import { useUITheme } from '@ui-theme/react';
 import { useThemeTagline } from '@/hooks/use-theme-tagline';
 
 const words = ['Light,', 'dark,', 'and', 'everything', 'in', 'between.'];

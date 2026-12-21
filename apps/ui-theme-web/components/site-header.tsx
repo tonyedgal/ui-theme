@@ -14,9 +14,20 @@ import {
 } from './docs/navigation';
 import { SitePaletteSelector, SiteAppearanceToggle } from './site-theme';
 import Icon, { IconNames } from './shared/icon';
+import { DocsVersionSelect } from './docs/version-select';
+import { docsVersionFor, type DocsVersion } from '@/lib/docs-versions';
 
-export function SiteHeader({ tree }: { tree: Root }) {
+export function SiteHeader({
+  tree,
+  legacyTree,
+  versionPages,
+}: {
+  tree: Root;
+  legacyTree: Root;
+  versionPages: Record<DocsVersion, readonly string[]>;
+}) {
   const pathname = usePathname();
+  const docs = pathname === '/docs' || pathname.startsWith('/docs/');
   useBrowserThemeColor();
   const components = pathname.startsWith('/docs/components');
 
@@ -90,6 +101,11 @@ export function SiteHeader({ tree }: { tree: Root }) {
           >
             <Icon name={IconNames.github} w={14} h={14} />
           </a>
+          {docs && (
+            <div className="hidden lg:block">
+              <DocsVersionSelect pages={versionPages} />
+            </div>
+          )}
           <div className="hidden lg:block">
             <DocsSearch />
           </div>
@@ -103,8 +119,12 @@ export function SiteHeader({ tree }: { tree: Root }) {
             <SiteAppearanceToggle />
           </div>
           <DocsMobileNavigation
-            sections={getDocsNavigation(tree, activeBase)}
+            sections={getDocsNavigation(
+              docsVersionFor(pathname) === '2.3' ? legacyTree : tree,
+              activeBase
+            )}
             pathname={pathname}
+            versionPages={docs ? versionPages : undefined}
           />
         </div>
       </div>

@@ -15,22 +15,26 @@ export function MdxLink(props: ComponentProps<typeof Link>) {
   return <Link {...props} prefetch={false} />;
 }
 
+export function MdxCard({ className, ...props }: CardProps) {
+  return (
+    <LinkCard
+      {...props}
+      prefetch={false}
+      className={cn(
+        'not-prose font-normal no-underline [&>p]:text-xs [&>p]:font-light [&>p]:leading-5',
+        className
+      )}
+    />
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
     a: MdxLink,
     pre: MdxPre,
     table: ScrollableTable,
-    Card: ({ className, ...props }: CardProps) => (
-      <LinkCard
-        {...props}
-        prefetch={false}
-        className={cn(
-          'not-prose font-normal no-underline [&>p]:text-xs [&>p]:font-light [&>p]:leading-5',
-          className
-        )}
-      />
-    ),
+    Card: MdxCard,
     ...components,
   };
 }

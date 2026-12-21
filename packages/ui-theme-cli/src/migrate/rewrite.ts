@@ -32,14 +32,24 @@ export function applyEdits(source: string, edits: Edit[]): string {
     );
 }
 
-function specifier(value: string): string {
+export interface MigrationOptions {
+  // @ui-theme/web is v1 only when the app declares a 1.x range
+  legacyWeb?: boolean;
+}
+
+// @ui-theme/web 1.x entry points. from 2.0, @ui-theme/web is a new package.
+const v1Web = /^@ui-theme\/web\/(?:core|react|vue|tanstack|svelte|angular)$/;
+
+function specifier(value: string, options: MigrationOptions): string {
   if (value === 'uitheme-vue') return 'uitheme-web/vue';
 
   if (value === 'uitheme-vue/nuxt') return 'uitheme-web/nuxt';
 
   if (value === 'uitheme-vue/bootstrap') return 'uitheme-web/vue/bootstrap';
 
-  return value.replace(/^@ui-theme\/web(?=\/|$)/, 'uitheme-web');
+  return v1Web.test(value) || (options.legacyWeb && value === '@ui-theme/web')
+    ? value.replace(/^@ui-theme\/web/, 'uitheme-web')
+    : value;
 }
 
 const removed = new Set([
@@ -83,7 +93,8 @@ function identifierName(node: t.Node): string | undefined {
 export function rewriteScript(
   source: string,
   filename: string,
-  controls: LocalControls
+  controls: LocalControls,
+  options: MigrationOptions = {}
 ) {
   let ast: t.Program;
 
@@ -275,7 +286,7 @@ export function rewriteScript(
       diagnostics.push(
         `Unsupported legacy entry ${module.value}: choose an explicit uitheme-web subpath before migration.`
       );
-    const value = specifier(module.value);
+    const value = specifier(module.value, options);
 
     if (value !== module.value)
       edits.push({
@@ -344,7 +355,7 @@ export function rewriteScript(
           diagnostics.push(
             'Dynamic or require theme imports need a manual check for removed styled controls. Use explicit named imports first.'
           );
-        const next = specifier(value);
+        const next = specifier(value, options);
 
         if (next !== value)
           edits.push({
@@ -371,19 +382,22 @@ export function rewriteScript(
 export function rewriteSource(
   source: string,
   filename: string,
-  controls: LocalControls
+  controls: LocalControls,
+  options: MigrationOptions = {}
 ) {
   if (filename.endsWith('.css'))
     return {
-      text: source.replace(
-        /node_modules\/@ui-theme\/web(?=\/|[\s'";)])/g,
-        'node_modules/uitheme-web'
-      ),
+      text: options.legacyWeb
+        ? source.replace(
+            /node_modules\/@ui-theme\/web(?=\/|[\s'";)])/g,
+            'node_modules/uitheme-web'
+          )
+        : source,
       diagnostics: [],
     };
 
   if (!filename.endsWith('.vue'))
-    return rewriteScript(source, filename, controls);
+    return rewriteScript(source, filename, controls, options);
   const edits: Edit[] = [];
   const diagnostics: string[] = [];
 
@@ -396,7 +410,7 @@ export function rewriteSource(
     }
 
     const start = match.index! + match[0].indexOf('>') + 1;
-    const result = rewriteScript(match[2], filename + '.ts', {});
+    const result = rewriteScript(match[2], filename + '.ts', {}, options);
     diagnostics.push(...result.diagnostics);
     edits.push({ start, end: start + match[2].length, text: result.text });
   }
@@ -404,7 +418,36 @@ export function rewriteSource(
   return { text: applyEdits(source, edits), diagnostics };
 }
 
-export function rewriteManifest(source: string): string {
+export function rewriteManifest(
+  source: string,
+  options: MigrationOptions = {}
+): string {
+  const legacy = [
+    'uitheme-vue',
+    'uitheme-web',
+    ...(options.legacyWeb ? ['@ui-theme/web'] : []),
+  ];
+
+  return editDependencyBlocks(source, (values) => {
+    if (!legacy.some((name) => name in values)) return;
+    const next = { ...values };
+
+    if (options.legacyWeb) delete next['@ui-theme/web'];
+    delete next['uitheme-vue'];
+    next['uitheme-web'] = '^2.0.0';
+
+    return next;
+  });
+}
+
+/** Rewrites each dependency block of package.json that `update` changes. */
+export function editDependencyBlocks(
+  source: string,
+  update: (
+    values: Record<string, string>,
+    field: string
+  ) => Record<string, string> | undefined
+): string {
   const manifest = JSON.parse(source);
   const expression = parseObjectExpression(source);
 
@@ -432,19 +475,9 @@ export function rewriteManifest(source: string): string {
     const values = manifest[key];
 
     if (property.value.type !== 'ObjectExpression') continue;
+    const next = update(values, key);
 
-    if (
-      !['@ui-theme/web', 'uitheme-vue', 'uitheme-web'].some(
-        (name) => name in values
-      )
-    )
-      continue;
-    const next = { ...values };
-    delete next['@ui-theme/web'];
-    delete next['uitheme-vue'];
-    next['uitheme-web'] = '^2.0.0';
-
-    if (JSON.stringify(next) === JSON.stringify(values)) continue;
+    if (!next || JSON.stringify(next) === JSON.stringify(values)) continue;
     const indent = /^([ \t]+)"/m.exec(source)?.[1] ?? '  ';
 
     const prefix = source.slice(

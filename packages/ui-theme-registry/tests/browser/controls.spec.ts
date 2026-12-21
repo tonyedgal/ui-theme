@@ -1,17 +1,32 @@
 import { expect, test } from '@playwright/test';
-import { basesFor } from '../../../ui-theme-cli/src/bases.ts';
+import {
+  basesFor,
+  registryFrameworks,
+  type RegistryFramework,
+} from '../../../ui-theme-cli/src/bases.ts';
 
-const reactBases = basesFor('react');
+// the fixture mounts each react base under every provider.
+const providers: Record<RegistryFramework, readonly string[]> = {
+  react: ['ui', 'next', 'vite', 'tanstack'],
+  vue: [],
+  svelte: [],
+  solid: [],
+  angular: [],
+};
 
-const vueBases = basesFor('vue');
+// the angular controls run in their own app, built by the angular cli
+const fixture = (framework: string) =>
+  framework === 'angular' ? 'http://127.0.0.1:4288/' : '/';
 
-const queries = ['ui', 'next', 'vite', 'tanstack']
-  .flatMap((provider) =>
-    reactBases.map(
-      (base) => `framework=react&base=${base}&provider=${provider}`
-    )
-  )
-  .concat(vueBases.map((base) => `framework=vue&base=${base}`));
+const queries = registryFrameworks.flatMap((framework) =>
+  providers[framework].length
+    ? providers[framework].flatMap((provider) =>
+        basesFor(framework).map(
+          (base) => `framework=${framework}&base=${base}&provider=${provider}`
+        )
+      )
+    : basesFor(framework).map((base) => `framework=${framework}&base=${base}`)
+);
 
 for (const query of queries) {
   test(`${query} shares preferences and supports keyboard controls`, async ({
@@ -19,7 +34,9 @@ for (const query of queries) {
   }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`/?${query}`);
+    await page.goto(
+      `${fixture(new URLSearchParams(query).get('framework') ?? '')}?${query}`
+    );
     await expect(page.locator('#state')).toHaveText('light/default');
 
     const appearance = page.getByRole('combobox', {
@@ -115,16 +132,17 @@ for (const query of queries) {
   });
 }
 
-const frameworks = [
-  ...reactBases.map((base) => ({ framework: 'react', base })),
-  ...vueBases.map((base) => ({ framework: 'vue', base })),
-];
+const frameworks = registryFrameworks.flatMap((framework) =>
+  basesFor(framework).map((base) => ({ framework, base }))
+);
 
 for (const { framework, base } of frameworks) {
   test(`${framework} ${base} tactile toggle switches with Space and Enter`, async ({
     page,
   }) => {
-    await page.goto(`/?framework=${framework}&base=${base}`);
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
 
     const tactile = page.getByRole('switch', {
       name: 'Dark theme',
@@ -148,7 +166,9 @@ for (const { framework, base } of frameworks) {
   test(`${framework} ${base} select popup opens below its trigger inside the viewport`, async ({
     page,
   }) => {
-    await page.goto(`/?framework=${framework}&base=${base}`);
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
 
     const trigger = page.getByRole('combobox', { name: 'Theme', exact: true });
 

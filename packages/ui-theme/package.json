@@ -145,20 +145,13 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && tsup --config tsup.vue.config.ts && node scripts/mark-react-client.mjs",
-    "dev": "tsup --watch",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/use-compat-imports.mjs && node scripts/mark-react-client.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests --exclude \"tests/browser/**\" --exclude \"tests/vue-browser/**\"",
-    "test:watch": "vitest --exclude \"tests/browser/**\" --exclude \"tests/vue-browser/**\"",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "prepublishOnly": "npm run build",
-    "test:browser": "playwright test",
-    "test:browser:serve": "vite tests/browser --host 127.0.0.1 --port 4179 --strictPort",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test:types": "tsc --noEmit -p tests/types/tsconfig.json",
-    "test:package": "node scripts/smoke-v2-package.mjs && node scripts/check-client-directives.mjs && node scripts/check-size-budget.mjs",
-    "test:browser:vue": "playwright test --config playwright.vue.config.ts"
+    "test:package": "node scripts/check-compat-exports.mjs && node scripts/smoke-v2-package.mjs && node scripts/check-client-directives.mjs && node ../../scripts/check-size-budget.mjs"
   },
   "peerDependencies": {
     "react": ">=18.0.0 <20",
@@ -181,17 +174,11 @@
     }
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "nuxt": "4.6.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vite": "^8.3.5",
-    "jsdom": "30.1.3",
-    "vue": "^3.5.44",
-    "@vue/compiler-sfc": "^3.5.44",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "vue-tsc": "^3.3.13",
-    "nuxt": "4.6.2"
+    "vue": "^3.5.44"
   }
 }

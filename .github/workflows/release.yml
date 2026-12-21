@@ -179,8 +179,14 @@ jobs:
       # pnpm pack does not run prepublishOnly, so the package smoke tests run here.
       - name: Test packed packages
         run: |
+          pnpm --filter @ui-theme/core test:package
+          pnpm --filter @ui-theme/react test:package
+          pnpm --filter @ui-theme/vue test:package
+          pnpm --filter @ui-theme/svelte test:package
+          pnpm --filter @ui-theme/solid test:package
+          pnpm --filter @ui-theme/angular test:package
           pnpm --filter uitheme-web test:package
-          pnpm --filter uitheme-cli test:package
+          pnpm --filter @ui-theme/cli test:package
           pnpm --filter uitheme-rn test:package
 
       - name: Pack packages
