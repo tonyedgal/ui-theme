@@ -1,5 +1,42 @@
 # uitheme-cli
 
+## 2.4.0
+
+### Minor Changes
+
+- 786cf12: Add Angular apps. The CLI detects an Angular 21 or 22 app, installs `@ui-theme/core` and `@ui-theme/angular`, and the UI SDK base installs all eight controls as standalone components. `init` adds `provideUITheme()` from `@ui-theme/angular` to the providers in `src/app/app.config.ts`, and prints the server step for an app with server rendering. Angular controls are TypeScript only, so the CLI refuses `--language js` for Angular. The CLI refuses the UI SDK base for Angular 20 and earlier before it writes a file.
+- 860f929: The CLI is now `@ui-theme/cli` and releases with the same version as the
+  `@ui-theme` packages. Run it with `npx @ui-theme/cli`. The command is still
+  `uitheme`. `uitheme-cli` 1.4.0 stays on npm for apps on `uitheme-web` 2.3.0.
+
+  `@ui-theme/cli` reads the registry from `/r/v2/manifest.json`. A registry
+  revision from before the `@ui-theme` packages needs `uitheme-cli` 1.4.0, so
+  `--revision` with such a revision prints the command to use.
+
+  `migrate` now moves a UI-Theme 1 app straight to `@ui-theme/core` and the
+  package for its framework. You do not need to run `migrate packages` after it.
+
+- 358027e: `init` and `add` now install the runtime packages that the registry items list,
+  `@ui-theme/core` and `@ui-theme/react` or `@ui-theme/vue`, and the new controls
+  import these packages. In an app on `uitheme-web`, `init` and `add` change
+  nothing and print the migration command. The new `uitheme migrate packages`
+  command moves the imports and `package.json` from `uitheme-web` to the
+  `@ui-theme` packages.
+
+  `UITHEME_PACKAGES` replaces `UITHEME_WEB_VERSION`. It selects a dist-tag, a
+  version, or a packed `.tgz` file for each runtime package, for example
+  `UITHEME_PACKAGES=@ui-theme/core@next,@ui-theme/react@next`.
+
+- 5e32c13: Add Solid apps. The CLI detects a Vite Solid app, installs `@ui-theme/core` and `@ui-theme/solid`, and the UI SDK base installs all eight controls for Solid 2. `init` wraps the element in the `render()` call of `src/index.tsx` or `src/main.tsx` in `<UIThemeProvider>` from `@ui-theme/solid`. The CLI refuses the UI SDK base for Solid 1 before it writes a file.
+- 1a54cc8: Add Svelte and SvelteKit apps. The CLI detects a Vite Svelte app and a SvelteKit 2 app, installs `@ui-theme/core` and `@ui-theme/svelte`, and the UI SDK base installs all eight controls for Svelte 5.33 and later. In a SvelteKit app, `init` creates the server hook, the layout `load` function and the provider layout, and uses the `$lib` alias for the controls and the `cn` utility.
+
+### Patch Changes
+
+- 358027e: `init` and `migrate` treat `@ui-theme/web` as UI-Theme 1 only when
+  `package.json` declares a 1.x range or an import uses a 1.x entry point. From
+  version 2, `@ui-theme/web` is a different package, and the CLI leaves it
+  unchanged.
+
 ## 1.4.0
 
 ### Minor Changes
