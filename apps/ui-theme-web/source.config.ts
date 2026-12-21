@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { remarkComponentSections } from './lib/remark-component-sections';
 import { codeThemes } from './lib/code-themes';
+import { rehypeTokenClasses } from './lib/rehype-token-classes';
 import {
   applyMdxPreset,
   defineConfig,
@@ -33,6 +34,7 @@ export const componentContent = defineCollections({
   postprocess: { includeProcessedMarkdown: true },
   mdxOptions: applyMdxPreset({
     remarkPlugins: [remarkComponentSections],
+    rehypePlugins: [rehypeTokenClasses],
     rehypeCodeOptions: {
       themes: codeThemes,
       defaultColor: false,
@@ -43,6 +45,7 @@ export const componentContent = defineCollections({
 export default defineConfig({
   plugins: [lastModified()],
   mdxOptions: {
+    rehypePlugins: [rehypeTokenClasses],
     rehypeCodeOptions: {
       themes: codeThemes,
       defaultColor: false,
