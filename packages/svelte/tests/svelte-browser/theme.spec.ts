@@ -316,10 +316,14 @@ test('SvelteKit runs the no-flash script under a nonce Content Security Policy',
   const nonce = /'nonce-([^']+)'/.exec(policy)?.[1];
 
   expect(nonce).toBeTruthy();
+
   // prettier may wrap the placeholder in app.html, so allow whitespace
-  expect(await response!.text()).toMatch(
-    new RegExp(`<script nonce="${nonce}">\\s*\\(function\\(\\)\\{`)
-  );
+  const [, scriptNonce] =
+    /<script nonce="([^"]+)">\s*\(function\(\)\{/.exec(
+      await response!.text()
+    ) ?? [];
+
+  expect(scriptNonce).toBe(nonce);
   await expect(page.locator('html')).toHaveAttribute(
     'data-first-paint-class',
     /\bdark\b/
