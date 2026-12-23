@@ -56,15 +56,18 @@ from one package and a control from the other do not share the theme state.
 The React Native package is now `@ui-theme/react-native`. `uitheme-rn` 1.0.4
 stays on npm and does not change.
 
-Install the new package and remove the old one:
+Let the CLI change the imports and the dependency:
 
 ```sh
-npm install @ui-theme/react-native
-npm uninstall uitheme-rn
+npx @ui-theme/cli migrate packages
+npx @ui-theme/cli migrate packages --yes
 ```
 
-Then replace `uitheme-rn` with `@ui-theme/react-native` in each import. The
-entry points keep their names:
+The first command shows the changes. The second command writes them. Run your
+package manager to install the new package. The command does not install it.
+
+To migrate manually, install `@ui-theme/react-native`, remove `uitheme-rn`,
+and replace the package name in each import. The entry points keep their names:
 
 ```ts
 import { UIThemeProvider } from '@ui-theme/react-native';

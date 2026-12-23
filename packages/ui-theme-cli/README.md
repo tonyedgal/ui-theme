@@ -81,6 +81,15 @@ The `migrate` command previews the changes. Add `--yes` to apply them.
 npx @ui-theme/cli migrate
 ```
 
+Use `migrate packages` to move an app from `uitheme-web` or `uitheme-rn` to the
+`@ui-theme` packages. The command changes imports and dependencies. Run your
+package manager after you apply the changes.
+
+```bash
+npx @ui-theme/cli migrate packages
+npx @ui-theme/cli migrate packages --yes
+```
+
 ## Documentation
 
 Visit https://www.ui-theme.dev/docs/cli to view the documentation.
