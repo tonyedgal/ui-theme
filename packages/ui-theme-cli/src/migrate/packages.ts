@@ -23,6 +23,25 @@ const firstVersion = '2.4.0';
 
 const oldModule = /(['"`])uitheme-web(?:\/[^'"`]*)?\1/;
 
+export const nativePackage = '@ui-theme/react-native';
+
+export const nativeRange = '^2.5.0';
+
+const nativeEntries = new Map(
+  [
+    '',
+    '/core',
+    '/expo',
+    '/reanimated',
+    '/transitions',
+    '/nativewind',
+    '/uniwind',
+    '/package.json',
+  ].map((entry) => [`uitheme-rn${entry}`, `${nativePackage}${entry}`])
+);
+
+const oldNativeModule = /(['"`])uitheme-rn(?:\/[^'"`]*)?\1/;
+
 const frameworkPackage = (entry: string) =>
   /^@ui-theme\/(?:react|vue)/.exec(entry)?.[0];
 
@@ -30,6 +49,7 @@ export interface PackageRewrite {
   text: string;
   // the file still names uitheme-web, for example in an unknown entry point
   remaining: boolean;
+  remainingNative: boolean;
   // the framework packages that the file imports after the rewrite
   frameworks: string[];
 }
@@ -41,13 +61,22 @@ function moduleString(node: t.Node): string | undefined {
     return node.quasis[0].value.cooked ?? undefined;
 }
 
-function rewriteScript(source: string, filename: string): PackageRewrite {
+function rewriteScript(
+  source: string,
+  filename: string,
+  includeNative: boolean
+): PackageRewrite {
   let ast: t.Program;
 
   try {
     ast = parseModule(filename, source);
   } catch {
-    return { text: source, remaining: oldModule.test(source), frameworks: [] };
+    return {
+      text: source,
+      remaining: oldModule.test(source),
+      remainingNative: includeNative && oldNativeModule.test(source),
+      frameworks: [],
+    };
   }
 
   const edits: Edit[] = [];
@@ -77,7 +106,9 @@ function rewriteScript(source: string, filename: string): PackageRewrite {
             parents.at(-2)?.type === 'TSImportType'))) ||
       (nuxtConfig && value === 'uitheme-web/nuxt');
 
-    const next = packageEntries.get(value);
+    const next =
+      packageEntries.get(value) ??
+      (includeNative ? nativeEntries.get(value) : undefined);
 
     if (isModule && next)
       edits.push({ start: node.start! + 1, end: node.end! - 1, text: next });
@@ -88,6 +119,7 @@ function rewriteScript(source: string, filename: string): PackageRewrite {
   return {
     text,
     remaining: oldModule.test(text),
+    remainingNative: includeNative && oldNativeModule.test(text),
     frameworks: [...packageEntries.values()]
       .filter((entry) => new RegExp(`(['"\`])${entry}\\1`).test(text))
       .flatMap((entry) => frameworkPackage(entry) ?? []),
@@ -96,22 +128,31 @@ function rewriteScript(source: string, filename: string): PackageRewrite {
 
 export function rewritePackageImports(
   source: string,
-  filename: string
+  filename: string,
+  includeNative = false
 ): PackageRewrite {
   if (filename.endsWith('.css'))
-    return { text: source, remaining: false, frameworks: [] };
+    return {
+      text: source,
+      remaining: false,
+      remainingNative: false,
+      frameworks: [],
+    };
 
-  if (!filename.endsWith('.vue')) return rewriteScript(source, filename);
+  if (!filename.endsWith('.vue'))
+    return rewriteScript(source, filename, includeNative);
   const edits: Edit[] = [];
   const frameworks = new Set<string>();
   let remaining = false;
+  let remainingNative = false;
 
   for (const match of source.matchAll(
     /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi
   )) {
     const start = match.index! + match[0].indexOf('>') + 1;
-    const result = rewriteScript(match[2], filename + '.ts');
+    const result = rewriteScript(match[2], filename + '.ts', includeNative);
     remaining ||= result.remaining;
+    remainingNative ||= result.remainingNative;
     result.frameworks.forEach((name) => frameworks.add(name));
     edits.push({ start, end: start + match[2].length, text: result.text });
   }
@@ -119,6 +160,7 @@ export function rewritePackageImports(
   return {
     text: applyEdits(source, edits),
     remaining,
+    remainingNative,
     frameworks: [...frameworks],
   };
 }
@@ -151,6 +193,28 @@ export function rewritePackageManifest(
         next[name] = range;
 
     if (removeWeb) delete next['uitheme-web'];
+
+    return next;
+  });
+}
+
+export function rewriteNativeManifest(
+  source: string,
+  removeNative: boolean
+): string {
+  const manifest: PackageManifest = JSON.parse(source);
+
+  return editDependencyBlocks(source, (values, field) => {
+    if (!('uitheme-rn' in values)) return;
+    const next = { ...values };
+
+    if (
+      !(nativePackage in next) &&
+      !declaredElsewhere(manifest, field, nativePackage)
+    )
+      next[nativePackage] = nativeRange;
+
+    if (removeNative) delete next['uitheme-rn'];
 
     return next;
   });
