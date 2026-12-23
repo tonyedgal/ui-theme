@@ -6,7 +6,7 @@ import {
   useUITheme,
   toThemeVariables,
   themeVariableNames,
-} from 'uitheme-rn';
+} from '@ui-theme/react-native';
 import { colorsFromVariables } from './css-variables';
 import type { ThemeStyleScopes } from './styling-types';
 

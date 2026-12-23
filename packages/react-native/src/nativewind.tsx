@@ -17,7 +17,7 @@ import {
   toThemeVariables,
   themeVariableNames,
   type ThemeColors,
-} from 'uitheme-rn';
+} from '@ui-theme/react-native';
 import { colorsFromVariables } from './css-variables';
 import { assertDomElement } from './validators';
 import type { ThemeStyleScopes } from './styling-types';

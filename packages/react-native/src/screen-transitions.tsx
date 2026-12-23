@@ -32,7 +32,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { useReducedMotion, useUITheme } from 'uitheme-rn';
+import { useReducedMotion, useUITheme } from '@ui-theme/react-native';
 import type { Theme } from './core/types';
 
 export const screenTransitionTypes = [

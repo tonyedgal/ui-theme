@@ -15,8 +15,8 @@ import { selectChecks } from '../validation-plan.mjs';
 import { selectReleaseVersion } from '../release-version.mjs';
 
 test('native changes do not select browser suites', () => {
-  const plan = selectChecks(['packages/ui-theme-rn/src/provider.tsx']);
-  assert.deepEqual(plan.packages, ['uitheme-rn']);
+  const plan = selectChecks(['packages/react-native/src/provider.tsx']);
+  assert.deepEqual(plan.packages, ['@ui-theme/react-native']);
   assert.deepEqual(plan.browsers, []);
 });
 
@@ -147,15 +147,15 @@ function snapshotCheck(staged, working, passes) {
       copyFileSync(resolve('scripts', file), join(root, 'scripts', file));
     }
 
-    mkdirSync(join(root, 'packages/ui-theme-rn/src'), { recursive: true });
+    mkdirSync(join(root, 'packages/react-native/src'), { recursive: true });
     writeFileSync(join(root, 'package.json'), '{"private":true}');
     writeFileSync(join(root, 'pnpm-lock.yaml'), 'test lock');
-    writeFileSync(join(root, 'packages/ui-theme-rn/src/provider.tsx'), 'base');
+    writeFileSync(join(root, 'packages/react-native/src/provider.tsx'), 'base');
     git('add', '.');
     git('commit', '-qm', 'fixture');
-    const source = join(root, 'packages/ui-theme-rn/src/provider.tsx');
+    const source = join(root, 'packages/react-native/src/provider.tsx');
     writeFileSync(source, staged);
-    git('add', 'packages/ui-theme-rn/src/provider.tsx');
+    git('add', 'packages/react-native/src/provider.tsx');
     writeFileSync(source, working);
     const tree = git('write-tree');
     const bin = join(root, 'test-bin');
@@ -164,7 +164,7 @@ function snapshotCheck(staged, working, passes) {
     writeFileSync(output, 'release=true\n');
     writeFileSync(
       join(bin, 'pnpm'),
-      `#!/bin/sh\nif [ "$1" = install ]; then exit 0; fi\nif [ "$(cat packages/ui-theme-rn/src/provider.tsx)" = broken ]; then exit 17; fi\nexit 0\n`,
+      `#!/bin/sh\nif [ "$1" = install ]; then exit 0; fi\nif [ "$(cat packages/react-native/src/provider.tsx)" = broken ]; then exit 17; fi\nexit 0\n`,
       { mode: 0o755 }
     );
 
@@ -227,7 +227,7 @@ test('release consumers use related changesets and retain current versions after
   assert.equal(selectReleaseVersion('uitheme-web', '2.0.1', []), '2.0.1');
   assert.equal(
     selectReleaseVersion('uitheme-web', '2.0.1', [
-      { name: 'uitheme-rn', type: 'major', newVersion: '2.0.0' },
+      { name: '@ui-theme/react-native', type: 'major', newVersion: '2.0.0' },
     ]),
     '2.0.1'
   );

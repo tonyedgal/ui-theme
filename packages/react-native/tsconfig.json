@@ -6,7 +6,7 @@
     "jsx": "react-jsx",
     "composite": false,
     "paths": {
-      "uitheme-rn": ["./src/index.ts"]
+      "@ui-theme/react-native": ["./src/index.ts"]
     }
   },
   "include": ["src", "tests"],

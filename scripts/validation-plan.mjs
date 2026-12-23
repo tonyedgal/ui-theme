@@ -3,11 +3,11 @@ const products = [
   '@ui-theme/cli',
   '@ui-theme/core',
   '@ui-theme/react',
+  '@ui-theme/react-native',
   '@ui-theme/registry',
   '@ui-theme/solid',
   '@ui-theme/svelte',
   '@ui-theme/vue',
-  'uitheme-rn',
   'uitheme-web',
 ];
 
@@ -101,7 +101,7 @@ export function selectChecks(files, { ci = false } = {}) {
   }
 
   function native() {
-    packages.add('uitheme-rn');
+    packages.add('@ui-theme/react-native');
   }
 
   function all() {
@@ -157,7 +157,7 @@ export function selectChecks(files, { ci = false } = {}) {
     } else if (adapter) {
       binding(adapter);
       consumers.add(adapter.name);
-    } else if (file.startsWith('packages/ui-theme-rn/')) {
+    } else if (file.startsWith('packages/react-native/')) {
       native();
 
       if (

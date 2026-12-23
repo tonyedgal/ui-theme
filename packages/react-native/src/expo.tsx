@@ -1,6 +1,6 @@
 import { Button, Column, Host, Picker, Row, Spacer, Text } from '@expo/ui';
 import type { Theme } from './core/types';
-import { useUITheme, themeTokens } from 'uitheme-rn';
+import { useUITheme, themeTokens } from '@ui-theme/react-native';
 
 export interface UIThemeSelectorProps {
   label?: string;

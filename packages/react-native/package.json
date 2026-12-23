@@ -1,5 +1,5 @@
 {
-  "name": "uitheme-rn",
+  "name": "@ui-theme/react-native",
   "version": "1.0.4",
   "description": "Native appearance and color palettes for React Native and Expo",
   "keywords": [
@@ -20,7 +20,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tonyedgal/ui-theme.git",
-    "directory": "packages/ui-theme-rn"
+    "directory": "packages/react-native"
   },
   "homepage": "https://www.ui-theme.dev/docs/guides/expo",
   "bugs": "https://github.com/tonyedgal/ui-theme/issues",
