@@ -131,7 +131,7 @@ if (
     )
       release = true;
 
-    for (const folder of ['ui-theme', 'ui-theme-rn', 'ui-theme-cli']) {
+    for (const folder of ['ui-theme', 'react-native', 'ui-theme-cli']) {
       const file = `packages/${folder}/package.json`;
 
       if (!files.includes(file)) continue;

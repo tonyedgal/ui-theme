@@ -22,7 +22,7 @@ export default defineConfig({
     'react-native-reanimated',
     'react-native-worklets',
     '@shopify/react-native-skia',
-    'uitheme-rn',
+    '@ui-theme/react-native',
     'nativewind',
     'uniwind',
   ],

@@ -70,7 +70,7 @@ function tool(folder, name, args, log) {
 }
 
 function pack(name) {
-  const folder = join(root, 'packages', `ui-theme-${name}`);
+  const folder = join(root, 'packages', name);
   command(
     folder,
     'pnpm',
@@ -81,13 +81,13 @@ function pack(name) {
   return join(
     directory,
     readdirSync(directory).find(
-      (file) => file.startsWith(`uitheme-${name}-`) && file.endsWith('.tgz')
+      (file) => file.startsWith(`ui-theme-${name}-`) && file.endsWith('.tgz')
     )
   );
 }
 
 try {
-  const rnArchive = pack('rn');
+  const rnArchive = pack('react-native');
   const rn = join(directory, 'rn');
   write(
     rn,
@@ -96,7 +96,7 @@ try {
       private: true,
       type: 'module',
       dependencies: {
-        'uitheme-rn': `file:${rnArchive}`,
+        '@ui-theme/react-native': `file:${rnArchive}`,
         react: '19.2.3',
         'react-native': '0.86.3',
       },
@@ -107,7 +107,7 @@ try {
   write(
     rn,
     'consumer.mts',
-    `import {createThemeStore} from 'uitheme-rn/core'; import {UIThemeProvider, useUITheme, defaultPalettes} from 'uitheme-rn'; const store=createThemeStore({colorThemes:['default']}); store.setTheme('dark'); if(store.getSnapshot().resolvedTheme!=='dark') throw new Error('state'); void UIThemeProvider; void useUITheme; void defaultPalettes;`
+    `import {createThemeStore} from '@ui-theme/react-native/core'; import {UIThemeProvider, useUITheme, defaultPalettes} from '@ui-theme/react-native'; const store=createThemeStore({colorThemes:['default']}); store.setTheme('dark'); if(store.getSnapshot().resolvedTheme!=='dark') throw new Error('state'); void UIThemeProvider; void useUITheme; void defaultPalettes;`
   );
   write(
     rn,
@@ -149,12 +149,12 @@ try {
 import {registerRootComponent} from 'expo';
 import {createElement} from 'react';
 import {View} from 'react-native';
-import {UIThemeProvider} from 'uitheme-rn';
-import {UIThemeSelector} from 'uitheme-rn/expo';
-import {useThemeTransition} from 'uitheme-rn/reanimated';
-import {UIThemeTransitionProvider} from 'uitheme-rn/transitions';
-import {NativeWindTheme} from 'uitheme-rn/nativewind';
-import {UniwindTheme} from 'uitheme-rn/uniwind';
+import {UIThemeProvider} from '@ui-theme/react-native';
+import {UIThemeSelector} from '@ui-theme/react-native/expo';
+import {useThemeTransition} from '@ui-theme/react-native/reanimated';
+import {UIThemeTransitionProvider} from '@ui-theme/react-native/transitions';
+import {NativeWindTheme} from '@ui-theme/react-native/nativewind';
+import {UniwindTheme} from '@ui-theme/react-native/uniwind';
 const entries=[UIThemeSelector,useThemeTransition,UIThemeTransitionProvider,NativeWindTheme,UniwindTheme];
 if(entries.some(entry=>!entry))throw new Error('missing entry');
 function App(){return createElement(UIThemeProvider,{children:createElement(View)});}

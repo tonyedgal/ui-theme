@@ -187,7 +187,7 @@ jobs:
           pnpm --filter @ui-theme/angular test:package
           pnpm --filter uitheme-web test:package
           pnpm --filter @ui-theme/cli test:package
-          pnpm --filter uitheme-rn test:package
+          pnpm --filter @ui-theme/react-native test:package
 
       - name: Pack packages
         id: pack

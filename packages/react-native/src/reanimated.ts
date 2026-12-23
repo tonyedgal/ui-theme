@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { cubicBezier } from 'react-native-reanimated';
 import type { CSSTransitionProperties } from 'react-native-reanimated';
-import { useReducedMotion, useUITheme } from 'uitheme-rn';
+import { useReducedMotion, useUITheme } from '@ui-theme/react-native';
 
 const easeOut = cubicBezier(0.23, 1, 0.32, 1);
 

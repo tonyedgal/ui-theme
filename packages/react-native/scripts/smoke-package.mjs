@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
-const directory = mkdtempSync(join(tmpdir(), 'uitheme-rn-package-'));
+const directory = mkdtempSync(join(tmpdir(), 'ui-theme-react-native-package-'));
 
 try {
   const result = JSON.parse(
@@ -85,7 +85,7 @@ try {
     JSON.stringify({
       private: true,
       dependencies: {
-        'uitheme-rn': `file:${join(directory, result[0].filename)}`,
+        '@ui-theme/react-native': `file:${join(directory, result[0].filename)}`,
       },
     })
   );
@@ -116,7 +116,7 @@ try {
     assert.equal(existsSync(join(consumer, 'node_modules', peer)), false);
   }
 
-  const packed = join(consumer, 'node_modules', 'uitheme-rn');
+  const packed = join(consumer, 'node_modules', '@ui-theme/react-native');
 
   const esm = await import(
     pathToFileURL(join(packed, manifest.exports['./core'].import.default)).href

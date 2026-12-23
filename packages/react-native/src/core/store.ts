@@ -52,6 +52,7 @@ export function createThemeStore(options: ThemeStoreOptions) {
     throw new Error('Invalid default appearance mode.');
   }
 
+  // apps saved choices under this key before the package was renamed
   const storageKey = options.storageKey ?? 'uitheme-rn:preferences';
 
   const listeners = new Set<() => void>();
