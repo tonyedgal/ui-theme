@@ -222,12 +222,18 @@ do not apply.
 
 ### migrate packages
 
-Move an app from `uitheme-web` to the `@ui-theme` packages. The command changes
+Move an app from `uitheme-web` or `uitheme-rn` to the `@ui-theme` packages.
+For web apps, the command changes
 each `uitheme-web` import to the matching `@ui-theme` entry point, for example
 `uitheme-web/next` to `@ui-theme/react/next`. It adds `@ui-theme/core` and the
 package for the framework that the imports use. It removes `uitheme-web` from
 `package.json` only when no file imports it anymore. Otherwise it lists the files
 that still import `uitheme-web` and exits with `2`.
+
+For React Native apps, the command replaces `uitheme-rn` with
+`@ui-theme/react-native` in imports and `package.json`. It does not add web
+packages. If a file still imports `uitheme-rn`, the command keeps the old
+dependency, lists the file, and exits with `2`.
 
 ```sh
 npx @ui-theme/cli migrate packages
