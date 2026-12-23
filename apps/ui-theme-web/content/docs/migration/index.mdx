@@ -1,6 +1,6 @@
 ---
 title: Migrate
-description: Move from uitheme-web or v1 to the @ui-theme packages, and move styled controls into your app.
+description: Move from uitheme-web, uitheme-rn, or v1 to the @ui-theme packages, and move styled controls into your app.
 ---
 
 ## From uitheme-web
@@ -50,6 +50,29 @@ They print the `migrate packages` command and exit with `2`.
 
 Do not use `uitheme-web` and the `@ui-theme` packages in the same app. A provider
 from one package and a control from the other do not share the theme state.
+
+## From uitheme-rn
+
+The React Native package is now `@ui-theme/react-native`. `uitheme-rn` 1.0.4
+stays on npm and does not change.
+
+Install the new package and remove the old one:
+
+```sh
+npm install @ui-theme/react-native
+npm uninstall uitheme-rn
+```
+
+Then replace `uitheme-rn` with `@ui-theme/react-native` in each import. The
+entry points keep their names:
+
+```ts
+import { UIThemeProvider } from '@ui-theme/react-native';
+import { UIThemeSelector } from '@ui-theme/react-native/expo';
+```
+
+The exports, options, and saved choices do not change. The default storage key
+is still `uitheme-rn:preferences`.
 
 ## From v1
 

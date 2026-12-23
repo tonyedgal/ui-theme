@@ -29,8 +29,11 @@ workspace configuration and NativeWind example for the tested setup.
 Create a scope name for each light and dark palette in your stylesheet. Use the same names in the adapter map:
 
 ```tsx
-import { UIThemeProvider } from 'uitheme-rn';
-import { NativeWindTheme, type ThemeStyleScopes } from 'uitheme-rn/nativewind';
+import { UIThemeProvider } from '@ui-theme/react-native';
+import {
+  NativeWindTheme,
+  type ThemeStyleScopes,
+} from '@ui-theme/react-native/nativewind';
 
 const scopes: ThemeStyleScopes = {
   default: { light: 'default-light', dark: 'default-dark' },
@@ -49,7 +52,7 @@ Import your global CSS through the app entry. Start from the example's CSS and t
 
 ## Use one source of state
 
-Read preferences and change themes with `useUITheme` from `uitheme-rn`. Let `NativeWindTheme` synchronize the class-based appearance. Add custom palette keys to both the provider and scope map.
+Read preferences and change themes with `useUITheme` from `@ui-theme/react-native`. Let `NativeWindTheme` synchronize the class-based appearance. Add custom palette keys to both the provider and scope map.
 
 Check the selected appearance, registered palette, saved preference after reload, and reduced motion. Keep your Expo-compatible versions of React Native and Reanimated.
 

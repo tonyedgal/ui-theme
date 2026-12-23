@@ -15,8 +15,11 @@ Register your global CSS entry with `withUniwindConfig` from `uniwind/metro`. In
 Use the same scope names in your CSS, Metro configuration, and UI-Theme adapter map:
 
 ```tsx
-import { UIThemeProvider } from 'uitheme-rn';
-import { UniwindTheme, type ThemeStyleScopes } from 'uitheme-rn/uniwind';
+import { UIThemeProvider } from '@ui-theme/react-native';
+import {
+  UniwindTheme,
+  type ThemeStyleScopes,
+} from '@ui-theme/react-native/uniwind';
 
 const scopes: ThemeStyleScopes = {
   default: { light: 'default-light', dark: 'default-dark' },
@@ -33,7 +36,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
 ## Use the adapter
 
-Read preferences and change themes with `useUITheme` from `uitheme-rn`. The adapter keeps Uniwind synchronized with the selected appearance and palette. Register custom palette keys with the provider and add their scopes to the map.
+Read preferences and change themes with `useUITheme` from `@ui-theme/react-native`. The adapter keeps Uniwind synchronized with the selected appearance and palette. Register custom palette keys with the provider and add their scopes to the map.
 
 Use semantic utility classes for your controls. Keep their colors, radii, and other supported values in the active theme. Check both appearances, palette changes, persistence after reload, and reduced motion.
 

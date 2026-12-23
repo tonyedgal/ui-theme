@@ -1,9 +1,9 @@
-# uitheme-rn
+# @ui-theme/react-native
 
-uitheme-rn is UI-Theme for React Native. It brings light and dark mode support
-to Android and iOS, and also support for color themes, so that apps can use
-several design systems along with theme transitions. uitheme-rn comes with
-native pickers for Android and iOS.
+`@ui-theme/react-native` is UI-Theme for React Native. It brings light and dark
+mode support to Android and iOS, and also support for color themes, so that apps
+can use several design systems along with theme transitions. It comes with native
+pickers for Android and iOS.
 
 - Light, dark and system modes, plus palettes that work on top of either
 - Nine full-screen transitions: fade, circular reveal, wipe, slide, split,
@@ -18,7 +18,7 @@ native pickers for Android and iOS.
 ## Install
 
 ```sh
-npm install uitheme-rn
+npm install @ui-theme/react-native
 ```
 
 Want the native pickers? Add Expo UI too:
@@ -33,7 +33,7 @@ Wrap your app in the provider, then read the colors anywhere:
 
 ```tsx
 import { Pressable, Text, View } from 'react-native';
-import { UIThemeProvider, useUITheme } from 'uitheme-rn';
+import { UIThemeProvider, useUITheme } from '@ui-theme/react-native';
 
 export default function App() {
   return (
@@ -86,7 +86,7 @@ import {
   UIThemeSelector,
   UIColorThemeSelector,
   UIThemeSwitcher,
-} from 'uitheme-rn/expo';
+} from '@ui-theme/react-native/expo';
 
 <UIThemeSelector />;
 <UIColorThemeSelector />;
@@ -98,7 +98,7 @@ import {
 Start from the defaults and change what you need:
 
 ```tsx
-import { defaultPalettes } from 'uitheme-rn';
+import { defaultPalettes } from '@ui-theme/react-native';
 
 const palettes = {
   ...defaultPalettes,
@@ -127,8 +127,8 @@ npx expo install react-native-reanimated react-native-worklets
 
 ```tsx
 import Animated from 'react-native-reanimated';
-import { useUITheme } from 'uitheme-rn';
-import { useThemeTransition } from 'uitheme-rn/reanimated';
+import { useUITheme } from '@ui-theme/react-native';
+import { useThemeTransition } from '@ui-theme/react-native/reanimated';
 
 function Card() {
   const { colors } = useUITheme();
@@ -160,11 +160,11 @@ npx expo install @shopify/react-native-skia react-native-reanimated react-native
 
 ```tsx
 import { Button } from 'react-native';
-import { UIThemeProvider } from 'uitheme-rn';
+import { UIThemeProvider } from '@ui-theme/react-native';
 import {
   UIThemeTransitionProvider,
   useAnimatedUITheme,
-} from 'uitheme-rn/transitions';
+} from '@ui-theme/react-native/transitions';
 
 export default function App() {
   return (
@@ -204,7 +204,7 @@ Pick any of the nine effects per call, and tune `duration`, `origin` and
 Put the adapter inside the provider, and your utility classes follow the theme:
 
 ```tsx
-import { NativeWindTheme } from 'uitheme-rn/nativewind';
+import { NativeWindTheme } from '@ui-theme/react-native/nativewind';
 
 <UIThemeProvider>
   <NativeWindTheme>
@@ -215,7 +215,7 @@ import { NativeWindTheme } from 'uitheme-rn/nativewind';
 
 `bg-background`, `text-foreground`, `bg-primary` and friends now use the same
 colors as `useUITheme()`. For Uniwind, use `UniwindTheme` from
-`uitheme-rn/uniwind`.
+`@ui-theme/react-native/uniwind`.
 
 The guides cover the setup for
 [NativeWind](https://www.ui-theme.dev/docs/guides/nativewind) and

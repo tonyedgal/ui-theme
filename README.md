@@ -76,17 +76,17 @@ to add the provider for each framework.
 
 ## Packages
 
-| Package                                    | Purpose                                           |
-| ------------------------------------------ | ------------------------------------------------- |
-| [`@ui-theme/core`](./packages/core)        | Theme state, storage, and transitions for the web |
-| [`@ui-theme/react`](./packages/react)      | React, Next.js, and TanStack Start bindings       |
-| [`@ui-theme/vue`](./packages/vue)          | Vue and Nuxt bindings                             |
-| [`@ui-theme/svelte`](./packages/svelte)    | Svelte and SvelteKit bindings                     |
-| [`@ui-theme/solid`](./packages/solid)      | Solid bindings                                    |
-| [`@ui-theme/angular`](./packages/angular)  | Angular and Angular SSR bindings                  |
-| [`@ui-theme/cli`](./packages/ui-theme-cli) | Adds ready-made controls to your app              |
-| [`uitheme-rn`](./packages/ui-theme-rn)     | Themes and screen transitions for React Native    |
-| [`uitheme-web`](./packages/ui-theme)       | The earlier single package, with the same imports |
+| Package                                             | Purpose                                           |
+| --------------------------------------------------- | ------------------------------------------------- |
+| [`@ui-theme/core`](./packages/core)                 | Theme state, storage, and transitions for the web |
+| [`@ui-theme/react`](./packages/react)               | React, Next.js, and TanStack Start bindings       |
+| [`@ui-theme/vue`](./packages/vue)                   | Vue and Nuxt bindings                             |
+| [`@ui-theme/svelte`](./packages/svelte)             | Svelte and SvelteKit bindings                     |
+| [`@ui-theme/solid`](./packages/solid)               | Solid bindings                                    |
+| [`@ui-theme/angular`](./packages/angular)           | Angular and Angular SSR bindings                  |
+| [`@ui-theme/cli`](./packages/ui-theme-cli)          | Adds ready-made controls to your app              |
+| [`@ui-theme/react-native`](./packages/react-native) | Themes and screen transitions for React Native    |
+| [`uitheme-web`](./packages/ui-theme)                | The earlier single package, with the same imports |
 
 ## Contributing
 
