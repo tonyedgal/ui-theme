@@ -6,10 +6,10 @@ description: Use UI-Theme with native StyleSheet controls and Expo Router.
 
 ## Install
 
-Use `uitheme-rn` for native apps. The web runtime and web registry controls are separate.
+Use `@ui-theme/react-native` for native apps. The web runtime and web registry controls are separate.
 
 ```sh
-npx expo install uitheme-rn
+npx expo install @ui-theme/react-native
 ```
 
 ## Add the provider
@@ -18,7 +18,7 @@ Wrap the root layout or application in `UIThemeProvider`. With Expo Router, keep
 
 ```tsx title="src/app/_layout.tsx"
 import { Stack } from 'expo-router';
-import { UIThemeProvider } from 'uitheme-rn';
+import { UIThemeProvider } from '@ui-theme/react-native';
 
 export default function RootLayout() {
   return (
@@ -33,7 +33,7 @@ export default function RootLayout() {
 
 ```tsx
 import { Text, View } from 'react-native';
-import { useUITheme } from 'uitheme-rn';
+import { useUITheme } from '@ui-theme/react-native';
 
 export function Screen() {
   const { colors } = useUITheme();

@@ -92,7 +92,7 @@ Each one has a short guide:
 [React SPA build tools](https://www.ui-theme.dev/docs/guides/spa-build-tools)
 
 Building for mobile? Check out
-[`uitheme-rn`](https://www.npmjs.com/package/uitheme-rn) for React Native.
+[`@ui-theme/react-native`](https://www.npmjs.com/package/@ui-theme/react-native) for React Native.
 
 Coming from v1? The [migration guide](https://www.ui-theme.dev/docs/migration)
 walks you through it.

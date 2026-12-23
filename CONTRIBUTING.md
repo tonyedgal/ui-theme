@@ -12,19 +12,19 @@ requests. For a new component or a large change, open a
 
 ## Structure
 
-| Path                         | Workspace            | Contents                                     |
-| ---------------------------- | -------------------- | -------------------------------------------- |
-| `packages/core`              | `@ui-theme/core`     | Framework-free web runtime                   |
-| `packages/react`             | `@ui-theme/react`    | React, Next.js, and TanStack Start bindings  |
-| `packages/vue`               | `@ui-theme/vue`      | Vue and Nuxt bindings                        |
-| `packages/svelte`            | `@ui-theme/svelte`   | Svelte and SvelteKit bindings                |
-| `packages/solid`             | `@ui-theme/solid`    | Solid bindings                               |
-| `packages/angular`           | `@ui-theme/angular`  | Angular and Angular SSR bindings             |
-| `packages/ui-theme`          | `uitheme-web`        | Compatibility bundle of core, React, and Vue |
-| `packages/ui-theme-cli`      | `@ui-theme/cli`      | CLI that sets up apps and installs controls  |
-| `packages/ui-theme-registry` | `@ui-theme/registry` | Control templates and the registry build     |
-| `packages/ui-theme-rn`       | `uitheme-rn`         | React Native runtime                         |
-| `apps/ui-theme-web`          | `ui-theme-web`       | Website and documentation                    |
+| Path                         | Workspace                | Contents                                     |
+| ---------------------------- | ------------------------ | -------------------------------------------- |
+| `packages/core`              | `@ui-theme/core`         | Framework-free web runtime                   |
+| `packages/react`             | `@ui-theme/react`        | React, Next.js, and TanStack Start bindings  |
+| `packages/vue`               | `@ui-theme/vue`          | Vue and Nuxt bindings                        |
+| `packages/svelte`            | `@ui-theme/svelte`       | Svelte and SvelteKit bindings                |
+| `packages/solid`             | `@ui-theme/solid`        | Solid bindings                               |
+| `packages/angular`           | `@ui-theme/angular`      | Angular and Angular SSR bindings             |
+| `packages/ui-theme`          | `uitheme-web`            | Compatibility bundle of core, React, and Vue |
+| `packages/ui-theme-cli`      | `@ui-theme/cli`          | CLI that sets up apps and installs controls  |
+| `packages/ui-theme-registry` | `@ui-theme/registry`     | Control templates and the registry build     |
+| `packages/react-native`      | `@ui-theme/react-native` | React Native runtime                         |
+| `apps/ui-theme-web`          | `ui-theme-web`           | Website and documentation                    |
 
 `@ui-theme/*` and `uitheme-web` are libraries. `ui-theme-web` is the website.
 
@@ -164,8 +164,9 @@ The documentation is MDX in `apps/ui-theme-web/content`. Follow the
 
 - Run `pnpm lint:check` and `pnpm format:check`.
 - For a change to a published package, such as `@ui-theme/react`,
-  `@ui-theme/cli`, or `uitheme-rn`, add a changeset with `pnpm changeset`. The
-  `@ui-theme` packages and `@ui-theme/cli` release together with one version.
+  `@ui-theme/cli`, or `@ui-theme/react-native`, add a changeset with
+  `pnpm changeset`. All public `@ui-theme` packages release together with one
+  version.
   `uitheme-web` and `uitheme-cli` do not change.
 
 ## Commit convention
