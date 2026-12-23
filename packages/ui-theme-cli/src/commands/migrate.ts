@@ -11,7 +11,10 @@ import {
   runtimePackage,
 } from '../bases.ts';
 import {
+  nativePackage,
+  nativeRange,
   packageRange,
+  rewriteNativeManifest,
   rewritePackageImports,
   rewritePackageManifest,
 } from '../migrate/packages.ts';
@@ -172,7 +175,7 @@ export async function runMigration(
 
     if (values.help) {
       stdout(
-        'uitheme migrate [--cwd <app>] [--dry-run|--preview] [--yes]\nPreview or apply the package and import migration from UI-Theme 1 to the @ui-theme packages. Custom styled controls require manual migration.\n\nuitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web to the @ui-theme packages.'
+        'uitheme migrate [--cwd <app>] [--dry-run|--preview] [--yes]\nPreview or apply the package and import migration from UI-Theme 1 to the @ui-theme packages. Custom styled controls require manual migration.\n\nuitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web or uitheme-rn to the @ui-theme packages.'
       );
 
       return 0;
@@ -354,7 +357,7 @@ async function runPackagesMigration(
 
     if (values.help) {
       stdout(
-        'uitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web to the @ui-theme packages. Changes the imports and package.json. Preview by default.'
+        'uitheme migrate packages [path] [--dry-run|--preview] [--yes]\nMove an app from uitheme-web or uitheme-rn to the @ui-theme packages. Changes the imports and package.json. Preview by default.'
       );
 
       return 0;
@@ -366,17 +369,20 @@ async function runPackagesMigration(
     const parsed = JSON.parse(manifest);
     const declared = { ...parsed.devDependencies, ...parsed.dependencies };
     const sources: Change[] = [];
-    const remaining: string[] = [];
+    const remainingWeb: string[] = [];
+    const remainingNative: string[] = [];
     const frameworks = new Set<string>();
 
     for (const file of await sourceFiles(root)) {
       const before = await readFile(file, 'utf8');
-      const result = rewritePackageImports(before, file);
+      const result = rewritePackageImports(before, file, true);
 
       if (result.text !== before)
         sources.push({ file, before, after: result.text });
 
-      if (result.remaining) remaining.push(displayPath(root, file));
+      if (result.remaining) remainingWeb.push(displayPath(root, file));
+
+      if (result.remainingNative) remainingNative.push(displayPath(root, file));
       result.frameworks.forEach((name) => frameworks.add(name));
     }
 
@@ -385,10 +391,21 @@ async function runPackagesMigration(
       for (const framework of frameworkCandidates(declared))
         frameworks.add(runtimePackage(registryFramework(framework)));
 
-    const nextManifest =
+    const webManifest =
       'uitheme-web' in declared
-        ? rewritePackageManifest(manifest, [...frameworks], !remaining.length)
+        ? rewritePackageManifest(
+            manifest,
+            [...frameworks],
+            !remainingWeb.length
+          )
         : manifest;
+
+    const nextManifest = rewriteNativeManifest(
+      webManifest,
+      !remainingNative.length
+    );
+
+    const remaining = [...new Set([...remainingWeb, ...remainingNative])];
 
     const changes = [
       ...(nextManifest === manifest
@@ -400,10 +417,31 @@ async function runPackagesMigration(
     const preview = values['dry-run'] || values.preview || !values.yes;
     const range = packageRange(declared['uitheme-web']);
 
+    const next = JSON.parse(nextManifest);
+
     const added = Object.keys({
-      ...JSON.parse(nextManifest).dependencies,
-      ...JSON.parse(nextManifest).devDependencies,
-    }).filter((name) => name.startsWith('@ui-theme/') && !(name in declared));
+      ...next.dependencies,
+      ...next.devDependencies,
+    }).filter(
+      (name) =>
+        name !== nativePackage &&
+        name.startsWith('@ui-theme/') &&
+        !(name in declared)
+    );
+
+    const hadNative = [
+      parsed.dependencies,
+      parsed.devDependencies,
+      parsed.peerDependencies,
+      parsed.optionalDependencies,
+    ].some((block) => block?.[nativePackage] !== undefined);
+
+    const hasNative = [
+      next.dependencies,
+      next.devDependencies,
+      next.peerDependencies,
+      next.optionalDependencies,
+    ].some((block) => block?.[nativePackage] !== undefined);
 
     const report = {
       status: remaining.length
@@ -418,13 +456,18 @@ async function runPackagesMigration(
         before: change.before,
         after: change.after,
       })),
-      dependencies: added.map((name) => `${name}@${range}`),
+      dependencies: [
+        ...added.map((name) => `${name}@${range}`),
+        ...(!hadNative && hasNative ? [`${nativePackage}@${nativeRange}`] : []),
+      ],
       remaining,
     };
 
     if (values.json) stdout(JSON.stringify(report, null, 2));
     else if (!changes.length && !remaining.length)
-      stdout('Nothing to migrate. The app does not use uitheme-web.');
+      stdout(
+        'Nothing to migrate. The app does not use uitheme-web or uitheme-rn.'
+      );
     else
       stdout(
         [
@@ -441,10 +484,14 @@ async function runPackagesMigration(
         ].join('\n')
       );
 
-    if (remaining.length)
-      stderr(
-        `These files still import uitheme-web, so package.json keeps it:\n${remaining.map((path) => `  ${path}`).join('\n')}\nChange these imports to the @ui-theme packages, then run \`uitheme migrate packages\` again.`
-      );
+    for (const [name, paths] of [
+      ['uitheme-web', remainingWeb],
+      ['uitheme-rn', remainingNative],
+    ] as const)
+      if (paths.length)
+        stderr(
+          `These files still import ${name}, so package.json keeps it:\n${paths.map((path) => `  ${path}`).join('\n')}\nChange these imports to the @ui-theme packages, then run \`uitheme migrate packages\` again.`
+        );
 
     if (!changes.length) return remaining.length ? 2 : 0;
 
