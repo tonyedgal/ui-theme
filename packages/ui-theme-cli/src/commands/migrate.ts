@@ -35,11 +35,14 @@ const ignored = new Set([
   '.turbo',
   '.vercel',
   '.cache',
+  '.expo',
   'build',
   'coverage',
   'dist',
   'out',
 ]);
+
+const nativeProjects = new Set(['ios', 'android']);
 
 const extensions = new Set([
   '.ts',
@@ -64,11 +67,18 @@ const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
 async function sourceFiles(directory: string): Promise<string[]> {
   const files: string[] = [];
+  const entries = await readdir(directory, { withFileTypes: true });
+  // src/ios can hold app source, so skip only the folders beside a package.json
+  const isAppRoot = entries.some((entry) => entry.name === 'package.json');
 
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
+  for (const entry of entries) {
     const file = resolve(directory, entry.name);
 
-    if (entry.isDirectory() && !ignored.has(entry.name))
+    if (
+      entry.isDirectory() &&
+      !ignored.has(entry.name) &&
+      !(isAppRoot && nativeProjects.has(entry.name))
+    )
       files.push(...(await sourceFiles(file)));
     else if (entry.isFile() && extensions.has(extname(file))) files.push(file);
   }
