@@ -166,6 +166,15 @@ export async function detectProject(
     saved?.framework ??
     (choices.length === 1 ? choices[0] : undefined);
 
+  if (
+    !framework &&
+    !choices.length &&
+    (dependencies.expo || dependencies['react-native'])
+  )
+    throw new Error(
+      'The CLI does not set up Expo or React Native apps. Install @ui-theme/react-native and follow https://www.ui-theme.dev/docs/guides/expo'
+    );
+
   if (!framework)
     throw new Error(
       choices.length
