@@ -1,14 +1,15 @@
 ---
 title: Installation
-metaTitle: Install dark mode and themes for React, Vue, Svelte, Solid, and Angular
+metaTitle: Install dark mode for React, Vue, Svelte, Solid, Angular, and React Native
 description: Install the UI-Theme packages, then add theme controls with the UI-Theme CLI or the shadcn registry.
 ---
 
 ## Choose an install path
 
-Each path uses `@ui-theme/core` and the package for your framework:
+For a web app, each path uses `@ui-theme/core` and the package for your framework:
 `@ui-theme/react`, `@ui-theme/vue`, `@ui-theme/svelte`, `@ui-theme/solid`, or
-`@ui-theme/angular`. Pick one path.
+`@ui-theme/angular`. Pick one path. For Expo and React Native, use the runtime
+only. The CLI and shadcn do not install native controls.
 
 | Path                                  | Use it when                                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -34,9 +35,12 @@ npm install @ui-theme/core @ui-theme/solid
 
 # Angular
 npm install @ui-theme/core @ui-theme/angular
+
+# Expo or React Native
+npm install @ui-theme/react-native
 ```
 
-The runtime changes theme classes and CSS variables. Supply your own styles.
+The web runtime changes theme classes and CSS variables. Supply your own styles.
 The CLI and shadcn copy editable [controls](/docs/components) into your app.
 The CLI requires an existing Tailwind setup. It does not create an app or
 upgrade Tailwind.
