@@ -48,6 +48,10 @@ packages/solid/                # @ui-theme/solid: provider and useUITheme for So
 packages/angular/              # @ui-theme/angular: providers and signals for Angular 21 and 22 (ESM only)
   src/ssr.ts                   # Angular SSR response helpers (./ssr)
   tests/angular-browser/       # Angular SSR browser fixture
+packages/react-native/         # @ui-theme/react-native: provider, native pickers, and styling adapters
+  src/core/                    # Own theme store; does not use @ui-theme/core
+  src/expo.tsx                 # Expo UI pickers (./expo)
+  src/screen-transitions.tsx   # Skia screen transitions (./transitions)
 packages/ui-theme/             # uitheme-web: compatibility bundle of core, React, and Vue
 packages/ui-theme-cli/         # Optional installation and migration CLI
 packages/ui-theme-registry/    # Private templates, builder, and immutable release archives
