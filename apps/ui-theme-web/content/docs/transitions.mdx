@@ -7,6 +7,7 @@ description: Animate dark mode and color theme changes with the View Transitions
 UI-Theme animates theme changes with the browser's View Transitions API.
 The same engine animates light and dark mode changes and color theme changes.
 React, Next.js, TanStack Start, Vue, Nuxt, Svelte, SvelteKit, Solid, and Angular use the same transition options.
+React Native has its own options. See [React Native](#react-native).
 
 ## How a transition works
 
@@ -120,3 +121,52 @@ The dark appearance and the color theme stay separate.
 Follow [Tailwind and palette setup](/docs/installation#tailwind-and-palettes) to define palette styles.
 
 For a Content Security Policy in React, pass a `nonce` to the provider. UI-Theme adds the nonce to each `<style>` element that it injects for a transition.
+
+## React Native
+
+React Native has no View Transitions API. `@ui-theme/react-native/transitions`
+animates a snapshot of the screen instead. It requires `@shopify/react-native-skia`,
+`react-native-reanimated`, and `react-native-worklets`.
+
+Put `UIThemeTransitionProvider` inside `UIThemeProvider`, around your navigation.
+Then change the theme with `useAnimatedUITheme()`:
+
+```tsx
+import { useRef } from 'react';
+import type { ComponentRef } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { useAnimatedUITheme } from '@ui-theme/react-native/transitions';
+
+export function AppearanceButton() {
+  const origin = useRef<ComponentRef<typeof View>>(null);
+  const { toggleTheme } = useAnimatedUITheme();
+
+  return (
+    <Pressable
+      onPress={() =>
+        void toggleTheme({
+          transition: 'circularReveal',
+          origin,
+          duration: 350,
+        })
+      }
+    >
+      <View ref={origin}>
+        <Text>Change appearance</Text>
+      </View>
+    </Pressable>
+  );
+}
+```
+
+- `transition` is `circularReveal`, `fade`, `wipe`, `slide`, `split`, `heart`, `star`, `pixelize`, or `dissolve`. The default is `circularReveal`.
+- `origin` is a view ref, or a point such as `{ x: 0, y: 0 }`. The default is the center of the provider.
+- `duration` sets the length in milliseconds. The default is 350.
+- `animated: false` changes the theme without animation once.
+
+The theme changes without animation when the user turns on Reduce Motion, when
+the app is not active, and on the web. During a transition, a new animated
+change is ignored.
+
+To animate the colors of one view, use `useThemeTransition()` from
+`@ui-theme/react-native/reanimated`.
