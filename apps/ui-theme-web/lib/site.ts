@@ -19,6 +19,7 @@ export const siteKeywords = [
   '@ui-theme/svelte',
   '@ui-theme/solid',
   '@ui-theme/angular',
+  '@ui-theme/react-native',
   'theming library',
   'theme library',
   'theme switcher',
