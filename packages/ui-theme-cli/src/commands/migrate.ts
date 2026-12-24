@@ -3,6 +3,7 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, extname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { CliIO } from './index.ts';
+import { cliVersion } from './version.ts';
 import { readConfig, writeFileAtomic } from '../config.ts';
 import { displayPath, isInside, samePath } from '../paths.ts';
 import {
@@ -12,7 +13,6 @@ import {
 } from '../bases.ts';
 import {
   nativePackage,
-  nativeRange,
   packageRange,
   rewriteNativeManifest,
   rewritePackageImports,
@@ -381,6 +381,7 @@ async function runPackagesMigration(
     const sources: Change[] = [];
     const remainingWeb: string[] = [];
     const remainingNative: string[] = [];
+    let movedNative = false;
     const frameworks = new Set<string>();
 
     for (const file of await sourceFiles(root)) {
@@ -393,6 +394,7 @@ async function runPackagesMigration(
       if (result.remaining) remainingWeb.push(displayPath(root, file));
 
       if (result.remainingNative) remainingNative.push(displayPath(root, file));
+      movedNative ||= result.movedNative;
       result.frameworks.forEach((name) => frameworks.add(name));
     }
 
@@ -410,9 +412,13 @@ async function runPackagesMigration(
           )
         : manifest;
 
+    // the @ui-theme packages release together, so the CLI version is also theirs
+    const nativeRange = `^${await cliVersion()}`;
+
     const nextManifest = rewriteNativeManifest(
       webManifest,
-      !remainingNative.length
+      !remainingNative.length,
+      nativeRange
     );
 
     const remaining = [...new Set([...remainingWeb, ...remainingNative])];
@@ -502,6 +508,11 @@ async function runPackagesMigration(
         stderr(
           `These files still import ${name}, so package.json keeps it:\n${paths.map((path) => `  ${path}`).join('\n')}\nChange these imports to the @ui-theme packages, then run \`uitheme migrate packages\` again.`
         );
+
+    if (movedNative && !hasNative)
+      stderr(
+        `package.json does not declare uitheme-rn, so the migration does not add ${nativePackage} to it. Add ${nativePackage}@${nativeRange} to the package.json that declares your React Native dependencies.`
+      );
 
     if (!changes.length) return remaining.length ? 2 : 0;
 
