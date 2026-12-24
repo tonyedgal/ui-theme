@@ -476,7 +476,7 @@ async function runPackagesMigration(
             (change) =>
               `--- ${displayPath(root, change.file)}\n${change.before}\n+++ ${displayPath(root, change.file)}\n${change.after}`
           ),
-          ...(added.length
+          ...(report.dependencies.length
             ? [
                 `Dependencies: ${report.dependencies.join(' ')}. Run your package manager after migration to install them.`,
               ]
