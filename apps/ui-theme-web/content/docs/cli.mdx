@@ -42,6 +42,9 @@ folder. Later installs reuse it and repair a missing file. A valid callable `cn`
 export is preserved, including when `--overwrite` is set. If validation cannot
 resolve an import, fix that import before replacing the file.
 
+`init` and `add` do not support Expo or React Native apps. Follow the
+[Expo guide](/docs/guides/expo) to set up `@ui-theme/react-native`.
+
 Review the plan before applying changes.
 
 ```sh
@@ -233,7 +236,13 @@ that still import `uitheme-web` and exits with `2`.
 For React Native apps, the command replaces `uitheme-rn` with
 `@ui-theme/react-native` in imports and `package.json`. It does not add web
 packages. If a file still imports `uitheme-rn`, the command keeps the old
-dependency, lists the file, and exits with `2`.
+dependency, lists the file, and exits with `2`. If `package.json` does not
+declare `uitheme-rn`, the command changes the imports and warns you to add
+`@ui-theme/react-native` yourself.
+
+The command also changes the package name in `jest.mock`, `jest.requireActual`,
+and `vi.mock` calls. It does not read `.expo`, or the `ios` and `android`
+folders next to a `package.json`.
 
 ```sh
 npx @ui-theme/cli migrate packages
