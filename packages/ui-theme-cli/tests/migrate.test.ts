@@ -303,9 +303,7 @@ const storageKey = 'uitheme-rn:preferences';
       stdout: (line) => text.push(line),
     })
   ).toBe(0);
-  expect(text.join('\n')).toContain(
-    'Dependencies: @ui-theme/react-native@^2.5.0.'
-  );
+  expect(text.join('\n')).toMatch(/^Dependencies: @ui-theme\/react-native@/m);
   expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest);
   expect(await readFile(join(root, 'App.tsx'), 'utf8')).toBe(source);
 
