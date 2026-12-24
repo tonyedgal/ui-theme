@@ -127,6 +127,7 @@ try {
   );
   assert.match(run('migrate', 'packages', app), /'@ui-theme\/react'/);
   const nativeApp = join(directory, 'native');
+  const nativeRange = `^${manifest.version}`;
   mkdirSync(nativeApp);
   const nativeManifest = '{"dependencies":{"uitheme-rn":"^1.0.4"}}';
   const nativeSource = "import { UIThemeSelector } from 'uitheme-rn/expo';\n";
@@ -134,7 +135,9 @@ try {
   writeFileSync(join(nativeApp, 'App.tsx'), nativeSource);
   const preview = JSON.parse(run('migrate', 'packages', nativeApp, '--json'));
   assert.equal(preview.status, 'preview');
-  assert.deepEqual(preview.dependencies, ['@ui-theme/react-native@^2.5.0']);
+  assert.deepEqual(preview.dependencies, [
+    `@ui-theme/react-native@${nativeRange}`,
+  ]);
   assert.equal(readFileSync(join(nativeApp, 'App.tsx'), 'utf8'), nativeSource);
   assert.equal(
     readFileSync(join(nativeApp, 'package.json'), 'utf8'),
@@ -148,7 +151,7 @@ try {
   assert.deepEqual(
     JSON.parse(readFileSync(join(nativeApp, 'package.json'), 'utf8'))
       .dependencies,
-    { '@ui-theme/react-native': '^2.5.0' }
+    { '@ui-theme/react-native': nativeRange }
   );
   assert.match(run('migrate', 'packages', nativeApp), /Nothing to migrate/);
 

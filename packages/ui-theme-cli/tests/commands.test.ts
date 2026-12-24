@@ -2,6 +2,7 @@ import {
   chmod,
   mkdtemp,
   mkdir,
+  readdir,
   readFile,
   writeFile,
   rm,
@@ -107,6 +108,25 @@ describe('CLI commands in existing applications', () => {
     expect(await runCli(['--version'], out)).toBe(0);
     expect(out.output()).toContain(pkg.version);
   });
+  it.each(['init', 'add'])(
+    '%s sends Expo and React Native apps to the Expo guide',
+    async (command) => {
+      for (const name of ['expo', 'react-native']) {
+        const cwd = await mkdtemp(join(tmpdir(), 'uitheme-native-'));
+        roots.push(cwd);
+        await writeFile(
+          join(cwd, 'package.json'),
+          JSON.stringify({ dependencies: { [name]: '*', react: '19' } })
+        );
+        const out = io();
+        expect(await runCli([command, '--cwd', cwd, '--yes'], out)).toBe(1);
+        expect(out.output()).toContain(
+          'https://www.ui-theme.dev/docs/guides/expo'
+        );
+        expect(await readdir(cwd)).toEqual(['package.json']);
+      }
+    }
+  );
   it('rejects an installed v1 web runtime before contacting the registry', async () => {
     const cwd = await appWithRuntime('1.4.0'),
       out = io();

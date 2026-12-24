@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { afterEach, expect, test } from 'vitest';
+import pkg from '../package.json' with { type: 'json' };
 import { runMigration } from '../src/commands/migrate.ts';
+
+const nativeRange = `^${pkg.version}`;
 
 const roots: string[] = [];
 
@@ -290,7 +293,7 @@ const storageKey = 'uitheme-rn:preferences';
   ).toBe(0);
   expect(JSON.parse(output[0])).toMatchObject({
     status: 'preview',
-    dependencies: ['@ui-theme/react-native@^2.5.0'],
+    dependencies: [`@ui-theme/react-native@${nativeRange}`],
     remaining: [],
   });
   expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest);
@@ -304,7 +307,7 @@ const storageKey = 'uitheme-rn:preferences';
     JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).dependencies
   ).toEqual({
     'react-native': '^0.88.0',
-    '@ui-theme/react-native': '^2.5.0',
+    '@ui-theme/react-native': nativeRange,
   });
 
   const again: string[] = [];
@@ -346,7 +349,7 @@ test('migrate packages keeps each legacy dependency only when its own imports re
     dependencies: expect.arrayContaining([
       '@ui-theme/core@^2.4.0',
       '@ui-theme/react@^2.4.0',
-      '@ui-theme/react-native@^2.5.0',
+      `@ui-theme/react-native@${nativeRange}`,
     ]),
   });
   expect(
@@ -355,7 +358,7 @@ test('migrate packages keeps each legacy dependency only when its own imports re
     'uitheme-rn': '^1.0.4',
     '@ui-theme/core': '^2.4.0',
     '@ui-theme/react': '^2.4.0',
-    '@ui-theme/react-native': '^2.5.0',
+    '@ui-theme/react-native': nativeRange,
   });
   expect(await readFile(join(root, 'native.ts'), 'utf8')).toBe(
     "import { UIThemeProvider } from '@ui-theme/react-native';\n"
@@ -394,6 +397,88 @@ test('migrate packages preserves native dependency fields and an existing scoped
   expect(
     JSON.parse(await readFile(join(peer, 'package.json'), 'utf8'))
   ).toEqual({
-    peerDependencies: { '@ui-theme/react-native': '^2.5.0' },
+    peerDependencies: { '@ui-theme/react-native': nativeRange },
   });
+});
+
+test('migrate packages warns when rewritten native imports have no declared dependency', async () => {
+  const source = "import { UIThemeProvider } from 'uitheme-rn';\n";
+
+  const run = async (dependencies: Record<string, string>) => {
+    const root = await fixture({
+      'package.json': JSON.stringify({ dependencies }),
+      'App.tsx': source,
+    });
+
+    const errors: string[] = [];
+
+    const code = await runMigration(['packages', root], {
+      stdout: () => {},
+      stderr: (text) => errors.push(text),
+    });
+
+    return { code, errors: errors.join('\n') };
+  };
+
+  const undeclared = await run({ 'react-native': '^0.88.0' });
+  expect(undeclared.code).toBe(0);
+  expect(undeclared.errors).toContain(`@ui-theme/react-native@${nativeRange}`);
+  expect((await run({ 'uitheme-rn': '^1.0.4' })).errors).toBe('');
+  expect((await run({ '@ui-theme/react-native': '^2.6.0' })).errors).toBe('');
+});
+
+test('migrate packages rewrites the module name in test mocks', async () => {
+  const mocks = `jest.mock('uitheme-rn', () => ({ ...jest.requireActual('uitheme-rn') }));
+vi.mock('uitheme-rn/expo', () => ({}));
+`;
+
+  const root = await fixture({
+    'package.json': '{"dependencies":{"uitheme-rn":"^1.0.4"}}',
+    'App.test.tsx': mocks,
+    'other.ts': "analytics.mock('uitheme-rn');\n",
+  });
+
+  const errors: string[] = [];
+  expect(
+    await runMigration(['packages', root, '--yes'], {
+      stdout: () => {},
+      stderr: (text) => errors.push(text),
+    })
+  ).toBe(2);
+  expect(await readFile(join(root, 'App.test.tsx'), 'utf8')).toBe(
+    mocks.replaceAll('uitheme-rn', '@ui-theme/react-native')
+  );
+  expect(errors.join('\n')).toContain('other.ts');
+  expect(errors.join('\n')).not.toContain('App.test.tsx');
+});
+
+test('migrate packages skips native project folders but not source folders with the same name', async () => {
+  const source = "import { UIThemeProvider } from 'uitheme-rn';\n";
+
+  const skipped = [
+    'ios/Pods/bundle.js',
+    'android/app/build.js',
+    '.expo/types/router.ts',
+    'apps/mobile/ios/main.js',
+  ];
+
+  const root = await fixture({
+    'package.json': '{"dependencies":{"uitheme-rn":"^1.0.4"}}',
+    'apps/mobile/package.json': '{}',
+    'src/ios/Header.tsx': source,
+    'src/android/Header.tsx': source,
+    ...Object.fromEntries(skipped.map((file) => [file, source])),
+  });
+
+  expect(
+    await runMigration(['packages', root, '--yes'], { stdout: () => {} })
+  ).toBe(0);
+
+  for (const file of skipped)
+    expect(await readFile(join(root, file), 'utf8')).toBe(source);
+
+  for (const file of ['src/ios/Header.tsx', 'src/android/Header.tsx'])
+    expect(await readFile(join(root, file), 'utf8')).toContain(
+      "'@ui-theme/react-native'"
+    );
 });
