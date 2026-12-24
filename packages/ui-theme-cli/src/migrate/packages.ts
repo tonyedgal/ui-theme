@@ -1,6 +1,13 @@
 import semver from 'semver';
 import { coreRuntime } from '../bases.ts';
-import { isCall, parseModule, walk, type t } from '../parse.ts';
+import {
+  isCall,
+  memberName,
+  memberObject,
+  parseModule,
+  walk,
+  type t,
+} from '../parse.ts';
 import { applyEdits, editDependencyBlocks, type Edit } from './rewrite.ts';
 import { declaredElsewhere, type PackageManifest } from './runtime.ts';
 
@@ -39,6 +46,17 @@ const nativeEntries = new Map(
     '/package.json',
   ].map((entry) => [`uitheme-rn${entry}`, `${nativePackage}${entry}`])
 );
+
+const mockCalls = new Set(['jest.mock', 'jest.requireActual', 'vi.mock']);
+
+function isMockCall(callee: t.Node): boolean {
+  const object = memberObject(callee);
+
+  return (
+    object?.type === 'Identifier' &&
+    mockCalls.has(`${object.name}.${memberName(callee)}`)
+  );
+}
 
 const oldNativeModule = /(['"`])uitheme-rn(?:\/[^'"`]*)?\1/;
 
@@ -99,7 +117,8 @@ function rewriteScript(
             parent.arguments[0] === node &&
             (parent.callee.type === 'Import' ||
               (parent.callee.type === 'Identifier' &&
-                parent.callee.name === 'require'))) ||
+                parent.callee.name === 'require') ||
+              isMockCall(parent.callee))) ||
           parent.type === 'TSExternalModuleReference' ||
           parent.type === 'TSImportType' ||
           (parent.type === 'TSLiteralType' &&
