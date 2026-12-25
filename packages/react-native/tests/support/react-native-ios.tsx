@@ -12,8 +12,7 @@ export const Platform = { OS: 'ios' };
 export const findNodeHandle = () => 1;
 
 interface ViewHandle {
-  measureLayout: (
-    root: ViewHandle,
+  measureInWindow: (
     done: (x: number, y: number, width: number, height: number) => void
   ) => void;
 }
@@ -28,7 +27,8 @@ interface ViewProps {
 
 export function View({ children, onLayout, ref }: ViewProps) {
   useImperativeHandle(ref, () => ({
-    measureLayout: (_root, done) => done(10, 20, 40, 60),
+    measureInWindow: (done) =>
+      children ? done(5, 15, 300, 400) : done(15, 35, 40, 60),
   }));
 
   useEffect(() => {
