@@ -1,5 +1,14 @@
 # uitheme-rn
 
+## 2.5.0
+
+### Minor Changes
+
+- 6c5d731: The React Native package is now `@ui-theme/react-native` and releases with the
+  same version as the other `@ui-theme` packages. Install `@ui-theme/react-native`
+  and replace `uitheme-rn` in your imports. The entry points, exports, and saved
+  choices do not change. `uitheme-rn` 1.0.4 stays on npm.
+
 ## 1.0.4
 
 ### Patch Changes

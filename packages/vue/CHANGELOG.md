@@ -1,5 +1,11 @@
 # @ui-theme/vue
 
+## 2.5.0
+
+### Patch Changes
+
+- @ui-theme/core@2.5.0
+
 ## 2.4.0
 
 ### Minor Changes

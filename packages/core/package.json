@@ -1,6 +1,6 @@
 {
   "name": "@ui-theme/core",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Framework-free theme state, storage, no-flash scripts, and view transitions for UI-Theme",
   "keywords": [
     "uitheme",

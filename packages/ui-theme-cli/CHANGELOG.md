@@ -1,5 +1,22 @@
 # uitheme-cli
 
+## 2.5.0
+
+### Minor Changes
+
+- 1a3d000: Move apps from `uitheme-rn` to `@ui-theme/react-native` with
+  `uitheme migrate packages`. Preview the changes, then add `--yes` to apply them.
+  The command changes the imports and dependency without adding web packages.
+
+### Patch Changes
+
+- 07ea8f1: `uitheme init` and `uitheme add` now send Expo and React Native apps to the Expo
+  guide. Before, they reported that the framework was not found.
+- 07ea8f1: `uitheme migrate packages` now changes the package name in `jest.mock`,
+  `jest.requireActual`, and `vi.mock` calls. It skips the generated `ios`,
+  `android`, and `.expo` folders. It warns you when it changes `uitheme-rn` imports
+  but `package.json` does not declare `uitheme-rn`.
+
 ## 2.4.0
 
 ### Minor Changes
