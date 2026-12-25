@@ -152,6 +152,15 @@ half4 main(float2 xy) {
 const frame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+// measureLayout ignores scroll offsets, so positions are compared in the window.
+const measure = (view: ComponentRef<typeof View>) =>
+  new Promise<{ x: number; y: number; width: number; height: number }>(
+    (resolve) =>
+      view.measureInWindow((x, y, width, height) =>
+        resolve({ x, y, width, height })
+      )
+  );
+
 async function capture(ref: RefObject<ComponentRef<typeof View> | null>) {
   const target = findNodeHandle(ref.current);
 
@@ -304,13 +313,16 @@ export function UIThemeTransitionProvider({
         const view = options.origin.current;
 
         if (view && root.current) {
-          origin = await new Promise((resolve) =>
-            view.measureLayout(
-              root.current!,
-              (x, y, w, h) => resolve({ x: x + w / 2, y: y + h / 2 }),
-              () => resolve(origin)
-            )
-          );
+          const [target, base] = await Promise.all([
+            measure(view),
+            measure(root.current),
+          ]);
+
+          if (target.width > 0 || target.height > 0)
+            origin = {
+              x: target.x - base.x + target.width / 2,
+              y: target.y - base.y + target.height / 2,
+            };
         }
       } else if (options.origin) {
         origin = options.origin;
