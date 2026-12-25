@@ -1,6 +1,6 @@
 {
   "name": "@ui-theme/cli",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "type": "module",
   "description": "Add UI-Theme toggles, switchers, and selectors to React, Vue, Svelte, Solid, and Angular apps",
   "keywords": [

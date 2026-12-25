@@ -1,6 +1,6 @@
 {
   "name": "@ui-theme/react",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Dark mode, color themes, and view transitions for React, Next.js, and TanStack Start",
   "keywords": [
     "uitheme",
