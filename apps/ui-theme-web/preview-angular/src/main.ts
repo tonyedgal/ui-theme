@@ -5,7 +5,10 @@ import {
   type PreviewMessage,
   type PreviewState,
 } from '../../lib/preview-protocol';
+import { followImportedThemes } from '../../lib/imported-themes';
 import { App, PREVIEW } from './app';
+
+followImportedThemes();
 
 const params = new URLSearchParams(location.search);
 
