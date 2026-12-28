@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useUITheme } from '@ui-theme/react';
+import { useImportedThemes } from './use-imported-themes';
 
 export function useBrowserThemeColor() {
   const { mounted, resolvedTheme, colorTheme } = useUITheme();
+  const imported = useImportedThemes();
 
   useEffect(() => {
     if (!mounted) return;
@@ -21,5 +23,5 @@ export function useBrowserThemeColor() {
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', color);
     });
-  }, [mounted, resolvedTheme, colorTheme]);
+  }, [mounted, resolvedTheme, colorTheme, imported]);
 }

@@ -9,6 +9,7 @@ import {
   siteTitle,
   siteUrl,
 } from '@/lib/site';
+import { importedThemeScript } from '@/lib/imported-themes';
 import type { Metadata, Viewport } from 'next';
 import './global.css';
 import { Outfit, Geist_Mono } from 'next/font/google';
@@ -104,6 +105,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
     >
       <body className="flex min-h-svh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: importedThemeScript }} />
         <DocsProviders>
           <SiteHeader
             tree={docsTree}
