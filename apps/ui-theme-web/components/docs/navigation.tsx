@@ -9,6 +9,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useSearchContext } from 'fumadocs-ui/contexts/search';
 import { cn } from '@/lib/utils';
 import { SitePaletteSelector } from '@/components/site-theme';
+import { ThemeImportButton } from '@/components/theme-import-button';
 
 import type { NavigationSection } from '@/lib/docs-navigation';
 import type { DocsVersion } from '@/lib/docs-versions';
@@ -244,6 +245,7 @@ export function DocsMobileNavigation({
               <span className="text-sm text-muted-foreground">Color theme</span>
               <SitePaletteSelector />
             </div>
+            <ThemeImportButton className="h-11 w-full justify-center border" />
             {versionPages && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm text-muted-foreground">

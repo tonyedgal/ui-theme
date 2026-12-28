@@ -13,6 +13,7 @@ import {
   DocsThemeToggle,
 } from './docs/navigation';
 import { SitePaletteSelector, SiteAppearanceToggle } from './site-theme';
+import { ThemeImportButton } from './theme-import-button';
 import Icon, { IconNames } from './shared/icon';
 import { DocsVersionSelect } from './docs/version-select';
 import { docsVersionFor, type DocsVersion } from '@/lib/docs-versions';
@@ -111,6 +112,9 @@ export function SiteHeader({
           </div>
           <div className="hidden lg:block">
             <SitePaletteSelector />
+          </div>
+          <div className="hidden lg:block">
+            <ThemeImportButton className="lg:max-xl:px-1.5" />
           </div>
           <div className="hidden lg:block">
             <DocsThemeToggle />
