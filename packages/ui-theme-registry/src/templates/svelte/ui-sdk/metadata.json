@@ -54,7 +54,7 @@
     },
     "moon-theme-toggle": {
       "title": "Moon Theme Toggle",
-      "description": "Switch between light and dark with a ring whose center dot fills like a moon phase.",
+      "description": "Switch between light and dark with a dot that fills like a moon phase.",
       "files": [
         {
           "source": "moon-theme-toggle.svelte",
