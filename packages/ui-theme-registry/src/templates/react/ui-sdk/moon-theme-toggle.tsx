@@ -48,15 +48,55 @@ export const MoonThemeToggle = React.forwardRef<
   forwardedRef
 ) {
   const { resolvedTheme, switchTheme, mounted } = useUITheme();
+  const area = React.useRef<HTMLSpanElement>(null);
   const shadow = React.useRef<HTMLSpanElement>(null);
   const dark = resolvedTheme === 'dark';
 
-  function wax() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function readColors() {
+    if (!area.current || !shadow.current) return;
 
-    shadow.current?.animate(
+    for (const animation of area.current.getAnimations({ subtree: true }))
+      animation.cancel();
+
+    return {
+      area: getComputedStyle(shadow.current).backgroundColor,
+      content: getComputedStyle(area.current).color,
+    };
+  }
+
+  function wax(previous: ReturnType<typeof readColors>) {
+    if (
+      !previous ||
+      !area.current ||
+      !shadow.current ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+
+    const release: KeyframeAnimationOptions = {
+      delay: duration,
+      duration: duration * 0.4,
+      fill: 'backwards',
+    };
+
+    area.current.animate(
+      {
+        backgroundColor: [
+          previous.area,
+          getComputedStyle(shadow.current).backgroundColor,
+        ],
+      },
+      release
+    );
+    // the content changes color halfway, so it never matches the area.
+    area.current.animate(
+      { color: [previous.content, getComputedStyle(area.current).color] },
+      { ...release, easing: 'steps(2, jump-none)' }
+    );
+    shadow.current.animate(
       {
         visibility: ['visible', 'visible'],
+        backgroundColor: [previous.area, previous.area],
         transform: ['translateX(0)', 'translateX(105%)'],
       },
       { duration, easing: 'ease-in-out' }
@@ -78,21 +118,25 @@ export const MoonThemeToggle = React.forwardRef<
       onClick={(event) => {
         onClick?.(event);
 
-        if (!event.defaultPrevented)
-          void switchTheme(dark ? 'light' : 'dark', {
-            element: event.currentTarget,
-            animationType,
-            duration,
-            easing,
-            slideDirection,
-            animationOff: event.detail === 0,
-          }).then(wax);
+        if (event.defaultPrevented) return;
+
+        const previous = readColors();
+
+        void switchTheme(dark ? 'light' : 'dark', {
+          element: event.currentTarget,
+          animationType,
+          duration,
+          easing,
+          slideDirection,
+          animationOff: event.detail === 0,
+        }).then(() => wax(previous));
       }}
     >
       <span
+        ref={area}
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
+          'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full text-foreground',
           classes?.area
         )}
       >
@@ -114,7 +158,7 @@ export const MoonThemeToggle = React.forwardRef<
           <span
             ref={shadow}
             className={cn(
-              'invisible absolute rounded-full bg-foreground',
+              'invisible absolute rounded-full bg-background',
               variant === 'icon' ? '-inset-[3px]' : '-inset-px',
               classes?.shadow
             )}

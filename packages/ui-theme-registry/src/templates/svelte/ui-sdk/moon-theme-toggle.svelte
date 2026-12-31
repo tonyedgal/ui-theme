@@ -33,14 +33,54 @@
 
   const dark = $derived(theme.resolvedTheme === 'dark');
 
+  let area = $state<HTMLSpanElement>();
   let shadow = $state<HTMLSpanElement>();
 
-  function wax() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function readColors() {
+    if (!area || !shadow) return;
 
-    shadow?.animate(
+    for (const animation of area.getAnimations({ subtree: true }))
+      animation.cancel();
+
+    return {
+      area: getComputedStyle(shadow).backgroundColor,
+      content: getComputedStyle(area).color,
+    };
+  }
+
+  function wax(previous: ReturnType<typeof readColors>) {
+    if (
+      !previous ||
+      !area ||
+      !shadow ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+
+    const release: KeyframeAnimationOptions = {
+      delay: duration,
+      duration: duration * 0.4,
+      fill: 'backwards',
+    };
+
+    area.animate(
+      {
+        backgroundColor: [
+          previous.area,
+          getComputedStyle(shadow).backgroundColor,
+        ],
+      },
+      release
+    );
+    // the content changes color halfway, so it never matches the area.
+    area.animate(
+      { color: [previous.content, getComputedStyle(area).color] },
+      { ...release, easing: 'steps(2, jump-none)' }
+    );
+    shadow.animate(
       {
         visibility: ['visible', 'visible'],
+        backgroundColor: [previous.area, previous.area],
         transform: ['translateX(0)', 'translateX(105%)'],
       },
       { duration, easing: 'ease-in-out' }
@@ -52,13 +92,14 @@
     details.cancel();
 
     const event = details.event;
+    const previous = readColors();
 
     void theme
       .switchTheme(next ? 'dark' : 'light', {
         element: event?.currentTarget instanceof Element ? event.currentTarget : null,
         animationOff: !(event instanceof MouseEvent) || event.detail === 0,
       })
-      .then(wax);
+      .then(() => wax(previous));
   }
 </script>
 
@@ -74,9 +115,10 @@
   onPressedChange={change}
 >
   <span
+    bind:this={area}
     aria-hidden="true"
     class={cn(
-      'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
+      'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full text-foreground',
       classes?.area
     )}
   >
@@ -103,7 +145,7 @@
       <span
         bind:this={shadow}
         class={cn(
-          'invisible absolute rounded-full bg-foreground',
+          'invisible absolute rounded-full bg-background',
           variant === 'icon' ? '-inset-[3px]' : '-inset-px',
           classes?.shadow
         )}

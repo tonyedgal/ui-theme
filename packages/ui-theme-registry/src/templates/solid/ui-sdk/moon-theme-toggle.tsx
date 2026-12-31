@@ -19,6 +19,7 @@ export type MoonThemeToggleProps = ThemeControlTransitionProps & {
 };
 
 export function MoonThemeToggle(props: MoonThemeToggleProps) {
+  let area: HTMLSpanElement | undefined;
   let shadow: HTMLSpanElement | undefined;
 
   const duration = () => props.duration ?? 1000;
@@ -32,12 +33,51 @@ export function MoonThemeToggle(props: MoonThemeToggleProps) {
 
   const dark = () => theme.resolvedTheme === 'dark';
 
-  function wax() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function readColors() {
+    if (!area || !shadow) return;
 
-    shadow?.animate(
+    for (const animation of area.getAnimations({ subtree: true }))
+      animation.cancel();
+
+    return {
+      area: getComputedStyle(shadow).backgroundColor,
+      content: getComputedStyle(area).color,
+    };
+  }
+
+  function wax(previous: ReturnType<typeof readColors>) {
+    if (
+      !previous ||
+      !area ||
+      !shadow ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+
+    const release: KeyframeAnimationOptions = {
+      delay: duration(),
+      duration: duration() * 0.4,
+      fill: 'backwards',
+    };
+
+    area.animate(
+      {
+        backgroundColor: [
+          previous.area,
+          getComputedStyle(shadow).backgroundColor,
+        ],
+      },
+      release
+    );
+    // the content changes color halfway, so it never matches the area.
+    area.animate(
+      { color: [previous.content, getComputedStyle(area).color] },
+      { ...release, easing: 'steps(2, jump-none)' }
+    );
+    shadow.animate(
       {
         visibility: ['visible', 'visible'],
+        backgroundColor: [previous.area, previous.area],
         transform: ['translateX(0)', 'translateX(105%)'],
       },
       { duration: duration(), easing: 'ease-in-out' }
@@ -55,13 +95,20 @@ export function MoonThemeToggle(props: MoonThemeToggleProps) {
         props.class
       )}
       onClick={(event) => {
-        void theme.switchTheme(dark() ? 'light' : 'dark', event).then(wax);
+        const previous = readColors();
+
+        void theme
+          .switchTheme(dark() ? 'light' : 'dark', event)
+          .then(() => wax(previous));
       }}
     >
       <span
+        ref={(element) => {
+          area = element;
+        }}
         aria-hidden="true"
         class={cn(
-          'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
+          'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full text-foreground',
           props.classes?.area
         )}
       >
@@ -85,7 +132,7 @@ export function MoonThemeToggle(props: MoonThemeToggleProps) {
               shadow = element;
             }}
             class={cn(
-              'invisible absolute rounded-full bg-foreground',
+              'invisible absolute rounded-full bg-background',
               props.variant === 'icon' ? '-inset-[3px]' : '-inset-px',
               props.classes?.shadow
             )}

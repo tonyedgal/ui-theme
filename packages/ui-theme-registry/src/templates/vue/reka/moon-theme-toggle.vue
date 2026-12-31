@@ -36,6 +36,8 @@ const theme = useUITheme(() => ({
   slideDirection: props.slideDirection,
 }));
 
+const area = ref<HTMLSpanElement | null>(null);
+
 const shadow = ref<HTMLSpanElement | null>(null);
 
 const dark = computed(() => theme.resolvedTheme.value === 'dark');
@@ -50,7 +52,7 @@ const rootClass = computed(() =>
 
 const areaClass = computed(() =>
   cn(
-    'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
+    'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full text-foreground',
     props.classes?.area
   )
 );
@@ -69,22 +71,69 @@ const contentClass = computed(() =>
 
 const shadowClass = computed(() =>
   cn(
-    'invisible absolute rounded-full bg-foreground',
+    'invisible absolute rounded-full bg-background',
     props.variant === 'icon' ? '-inset-[3px]' : '-inset-px',
     props.classes?.shadow
   )
 );
 
-function wax() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+function readColors() {
+  if (!area.value || !shadow.value) return;
 
-  shadow.value?.animate(
+  for (const animation of area.value.getAnimations({ subtree: true }))
+    animation.cancel();
+
+  return {
+    area: getComputedStyle(shadow.value).backgroundColor,
+    content: getComputedStyle(area.value).color,
+  };
+}
+
+function wax(previous: ReturnType<typeof readColors>) {
+  if (
+    !previous ||
+    !area.value ||
+    !shadow.value ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return;
+
+  const release: KeyframeAnimationOptions = {
+    delay: props.duration,
+    duration: props.duration * 0.4,
+    fill: 'backwards',
+  };
+
+  area.value.animate(
+    {
+      backgroundColor: [
+        previous.area,
+        getComputedStyle(shadow.value).backgroundColor,
+      ],
+    },
+    release
+  );
+  // the content changes color halfway, so it never matches the area.
+  area.value.animate(
+    { color: [previous.content, getComputedStyle(area.value).color] },
+    { ...release, easing: 'steps(2, jump-none)' }
+  );
+  shadow.value.animate(
     {
       visibility: ['visible', 'visible'],
+      backgroundColor: [previous.area, previous.area],
       transform: ['translateX(0)', 'translateX(105%)'],
     },
     { duration: props.duration, easing: 'ease-in-out' }
   );
+}
+
+function change(event: MouseEvent) {
+  const previous = readColors();
+
+  void theme
+    .switchTheme(dark.value ? 'light' : 'dark', event)
+    .then(() => wax(previous));
 }
 </script>
 
@@ -95,9 +144,9 @@ function wax() {
     :aria-label="label"
     :disabled="disabled || !theme.mounted.value"
     :class="rootClass"
-    @click="theme.switchTheme(dark ? 'light' : 'dark', $event).then(wax)"
+    @click="change"
   >
-    <span aria-hidden="true" :class="areaClass">
+    <span ref="area" aria-hidden="true" :class="areaClass">
       <span :class="contentClass">
         <slot v-if="variant === 'icon'">
           <MoonIcon v-if="dark" />

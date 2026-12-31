@@ -25,7 +25,7 @@ const easing = 'cubic-bezier(0.5, 0.1, 0.25, 1)';
       [class]="rootClass()"
       (click)="change($event)"
     >
-      <span aria-hidden="true" [class]="areaClass()">
+      <span #area aria-hidden="true" [class]="areaClass()">
         <span [class]="contentClass()">
           @if (variant() === 'icon') {
             <ng-content>
@@ -62,6 +62,7 @@ export class MoonThemeToggle {
     slideDirection: this.slideDirection(),
   }));
 
+  protected readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   protected readonly shadow =
     viewChild.required<ElementRef<HTMLElement>>('shadow');
 
@@ -78,7 +79,7 @@ export class MoonThemeToggle {
 
   protected readonly areaClass = computed(() =>
     cn(
-      'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
+      'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full text-foreground',
       this.classes().area
     )
   );
@@ -97,27 +98,68 @@ export class MoonThemeToggle {
 
   protected readonly shadowClass = computed(() =>
     cn(
-      'invisible absolute rounded-full bg-foreground',
+      'invisible absolute rounded-full bg-background',
       this.variant() === 'icon' ? '-inset-[3px]' : '-inset-px',
       this.classes().shadow
     )
   );
 
   protected change(event: MouseEvent) {
+    const previous = this.readColors();
+
     void this.theme
       .switchTheme(this.dark() ? 'light' : 'dark', event)
-      .then(() => this.wax());
+      .then(() => this.wax(previous));
   }
 
-  private wax() {
+  private readColors() {
+    const area = this.area().nativeElement;
+    const shadow = this.shadow().nativeElement;
+
+    for (const animation of area.getAnimations({ subtree: true }))
+      animation.cancel();
+
+    return {
+      area: getComputedStyle(shadow).backgroundColor,
+      content: getComputedStyle(area).color,
+    };
+  }
+
+  private wax(previous: ReturnType<MoonThemeToggle['readColors']>) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    this.shadow().nativeElement.animate(
+    const area = this.area().nativeElement;
+    const shadow = this.shadow().nativeElement;
+
+    const duration = this.time();
+
+    const release: KeyframeAnimationOptions = {
+      delay: duration,
+      duration: duration * 0.4,
+      fill: 'backwards',
+    };
+
+    area.animate(
+      {
+        backgroundColor: [
+          previous.area,
+          getComputedStyle(shadow).backgroundColor,
+        ],
+      },
+      release
+    );
+    // the content changes color halfway, so it never matches the area.
+    area.animate(
+      { color: [previous.content, getComputedStyle(area).color] },
+      { ...release, easing: 'steps(2, jump-none)' }
+    );
+    shadow.animate(
       {
         visibility: ['visible', 'visible'],
+        backgroundColor: [previous.area, previous.area],
         transform: ['translateX(0)', 'translateX(105%)'],
       },
-      { duration: this.time(), easing: 'ease-in-out' }
+      { duration, easing: 'ease-in-out' }
     );
   }
 }
