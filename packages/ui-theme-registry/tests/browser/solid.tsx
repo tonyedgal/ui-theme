@@ -6,6 +6,7 @@ import { ColorThemeSelector } from '../../src/templates/solid/ui-sdk/color-theme
 import { ThemeSwitcher } from '../../src/templates/solid/ui-sdk/theme-switcher';
 import { IconThemeToggle } from '../../src/templates/solid/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle } from '../../src/templates/solid/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle } from '../../src/templates/solid/ui-sdk/moon-theme-toggle';
 import { ThemeDisclosure } from '../../src/templates/solid/ui-sdk/theme-disclosure';
 import { ColorThemeDisclosure } from '../../src/templates/solid/ui-sdk/color-theme-disclosure';
 
@@ -32,6 +33,7 @@ render(
       <IconThemeToggle />
       <ThemeSwitcher />
       <TactileThemeToggle />
+      <MoonThemeToggle />
       <ThemeDisclosure label="Inline theme" direction="up" />
       <ColorThemeDisclosure label="Inline color theme" />
       <State />

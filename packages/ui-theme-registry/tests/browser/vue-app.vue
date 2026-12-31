@@ -6,6 +6,7 @@ import ColorThemeSelector from '../../src/templates/vue/reka/color-theme-selecto
 import ThemeSwitcher from '../../src/templates/vue/reka/theme-switcher.vue';
 import IconThemeToggle from '../../src/templates/vue/reka/icon-theme-toggle.vue';
 import TactileThemeToggle from '../../src/templates/vue/reka/tactile-theme-toggle.vue';
+import MoonThemeToggle from '../../src/templates/vue/reka/moon-theme-toggle.vue';
 import ThemeDisclosure from '../../src/templates/vue/reka/theme-disclosure.vue';
 import ColorThemeDisclosure from '../../src/templates/vue/reka/color-theme-disclosure.vue';
 import SdkThemeToggle from '../../src/templates/vue/ui-sdk/theme-toggle.vue';
@@ -14,6 +15,7 @@ import SdkColorThemeSelector from '../../src/templates/vue/ui-sdk/color-theme-se
 import SdkThemeSwitcher from '../../src/templates/vue/ui-sdk/theme-switcher.vue';
 import SdkIconThemeToggle from '../../src/templates/vue/ui-sdk/icon-theme-toggle.vue';
 import SdkTactileThemeToggle from '../../src/templates/vue/ui-sdk/tactile-theme-toggle.vue';
+import SdkMoonThemeToggle from '../../src/templates/vue/ui-sdk/moon-theme-toggle.vue';
 import SdkThemeDisclosure from '../../src/templates/vue/ui-sdk/theme-disclosure.vue';
 import SdkColorThemeDisclosure from '../../src/templates/vue/ui-sdk/color-theme-disclosure.vue';
 
@@ -24,6 +26,7 @@ const sets = {
     ColorSelector: ColorThemeSelector,
     Icon: IconThemeToggle,
     Tactile: TactileThemeToggle,
+    Moon: MoonThemeToggle,
     Switcher: ThemeSwitcher,
     Disclosure: ThemeDisclosure,
     ColorDisclosure: ColorThemeDisclosure,
@@ -34,6 +37,7 @@ const sets = {
     ColorSelector: SdkColorThemeSelector,
     Icon: SdkIconThemeToggle,
     Tactile: SdkTactileThemeToggle,
+    Moon: SdkMoonThemeToggle,
     Switcher: SdkThemeSwitcher,
     Disclosure: SdkThemeDisclosure,
     ColorDisclosure: SdkColorThemeDisclosure,
@@ -53,6 +57,7 @@ const state = useUITheme();
   <component :is="set.ColorSelector" />
   <component :is="set.Icon" /><component :is="set.Switcher" />
   <component :is="set.Tactile" />
+  <component :is="set.Moon" />
   <component :is="set.Disclosure" label="Inline theme" direction="up" />
   <component :is="set.ColorDisclosure" label="Inline color theme" />
   <output id="state"

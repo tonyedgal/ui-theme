@@ -163,6 +163,35 @@ for (const { framework, base } of frameworks) {
     await expect(page.locator('#state')).toHaveText('dark/default');
   });
 
+  test(`${framework} ${base} moon toggle fills its dot on each change`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
+
+    const moon = page.getByRole('button', { name: 'Dark theme', exact: true });
+    const shadow = moon.locator('span span');
+
+    const running = () =>
+      shadow.evaluate((element) => element.getAnimations().length);
+
+    await expect(moon).toBeEnabled();
+    await expect(moon).toHaveAttribute('aria-pressed', 'false');
+    await moon.click();
+    await expect.poll(running, { intervals: [20] }).toBe(1);
+    await expect(page.locator('#state')).toHaveText('dark/default');
+    await expect(moon).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(running).toBe(0);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await moon.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#state')).toHaveText('light/default');
+    await expect(moon).toHaveAttribute('aria-pressed', 'false');
+    expect(await running()).toBe(0);
+  });
+
   test(`${framework} ${base} select popup opens below its trigger inside the viewport`, async ({
     page,
   }) => {
