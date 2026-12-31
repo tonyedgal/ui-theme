@@ -60,7 +60,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
       type: 'number',
       description:
         doc.name === 'moon-theme-toggle'
-          ? 'Duration of the UI theme transition and the moon phase in milliseconds. Defaults to 1000.'
+          ? 'Duration of the UI theme transition and the moon phase in milliseconds. Defaults to 1000. The area then changes back in 40% of this time.'
           : 'UI theme transition duration in milliseconds. Defaults to the provider setting.',
     },
     {
@@ -77,7 +77,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
         name: 'variant',
         type: "'dot' | 'icon'",
         description:
-          'Content of the area. Defaults to dot. The icon variant shows a sun in light mode and a moon in dark mode.',
+          'What the control shows. Defaults to dot. The icon variant shows a sun in light mode and a moon in dark mode.',
       },
       {
         name: framework.content.name,

@@ -14,7 +14,7 @@ description: Switch between light and dark with a dot or an icon that fills like
 ## When to use
 
 - Use a small, quiet control for a header or a toolbar.
-- Use a round control that keeps its size and shape in light and dark mode.
+- Use a quiet control that shows only a dot or an icon at rest. The motion appears only during the change.
 - Show a dot, a sun and a moon, your logo, or a letter in the same control.
 
 ## When not to use
@@ -73,11 +73,13 @@ These props belong to the installed control. Its page transition settings overri
 
 ## Theme behavior
 
-The control is a round area that always has the opposite color of the page. It is dark on a light page and light on a dark page. It keeps its size at all times.
+At rest, the control shows only the dot or the icon. The area around it has no color.
 
-After a click, the area takes the color that the page had before. The page transition continues outward from the edge of the area. Inside the area, a shadow covers the dot or the icon and moves to the right. The content fills from its left edge, like a moon phase.
+After a click, the area takes the background color of the theme that you leave. For example, it is black when you go from dark to light. The page transition starts at the edge of the area and moves outward. Inside the area, a shadow covers the dot or the icon and moves to the right. The content fills from its left edge, like a moon phase.
 
-The page transition and the moon phase start together and take 1000ms. Set `duration` on the control to change both. This control does not use the duration or easing of the provider.
+When the content is full, the area changes back to the background color of the page. The area does not change size.
+
+The page transition and the moon phase start together and take 1000ms. The area then changes back in 400ms. Set `duration` on the control to change all three. This control does not use the duration or easing of the provider.
 
 The moon phase runs only when someone uses this control. It does not run when another control or the system changes the theme. Activation replaces a system preference with the opposite resolved theme. The clicked button sets the page transition origin.
 
@@ -85,9 +87,9 @@ The moon phase runs only when someone uses this control. It does not run when an
 
 - Import the runtime from the `@ui-theme` package for your framework, such as `@ui-theme/react` or `@ui-theme/vue`. Keep the theme provider around the control.
 - Keep page transitions in the control’s `animationType` and `duration` props. Do not add a standalone transition-settings control.
-- Start the moon phase after the promise from `switchTheme` resolves. The page transition starts at the same time.
+- Read the previous colors before you call `switchTheme`. Start the moon phase after the promise from `switchTheme` resolves. The page transition starts at the same time.
 - Do not replace the moon phase with CSS transitions. The runtime turns off CSS transitions during a page transition.
-- Keep the shadow color equal to the area color. The default for both is `bg-foreground`.
+- Keep the shadow color equal to the background behind the control. The area copies this color during the change. The default is `bg-background`.
 - Put your own content inside the control only with `variant="icon"`. The dot variant ignores it.
 - Keep `aria-pressed`, the label, focus styles, the disabled state, and the reduced-motion check when you edit the source.
 
@@ -107,7 +109,7 @@ These are the files the CLI installs. The control installs one main component fi
 
 Use `classes.root`, `classes.area`, `classes.dot`, `classes.icon`, and `classes.shadow` to restyle those parts. Your classes replace default classes through the local merge helper.
 
-If you change the color of the area, set the same color on the shadow. A different color makes the shadow visible. For example, use `bg-primary` in both `classes.area` and `classes.shadow`, and `text-primary-foreground` in `classes.area`.
+If the control is on a surface with a different background, set that background on the shadow. For example, use `bg-muted` in `classes.shadow` on a muted toolbar. The area copies this color during the change. Set the color of the icon in `classes.area`, for example with `text-primary`.
 
 Your own content stays the same in both modes. To change it with the theme, put two icons inside the control. Add `dark:hidden` to the light icon, and `hidden dark:block` to the dark icon.
 
