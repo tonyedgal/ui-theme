@@ -54,7 +54,7 @@
     },
     "moon-theme-toggle": {
       "title": "Moon Theme Toggle",
-      "description": "Switch between light and dark with a dot that fills like a moon phase.",
+      "description": "Switch between light and dark with a dot or an icon that fills like a moon phase.",
       "files": [
         {
           "source": "moon-theme-toggle.ts",
@@ -64,7 +64,8 @@
       ],
       "dependencies": [
         "@ui-sdk/angular@0.1.0-beta.25",
-        "@ui-sdk/core@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@lucide/angular@^1.61.0"
       ]
     },
     "theme-switcher": {

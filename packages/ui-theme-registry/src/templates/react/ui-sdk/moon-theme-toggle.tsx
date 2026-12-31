@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { SunIcon, MoonIcon } from 'lucide-react';
 import type { ThemeControlTransitionProps } from '@ui-theme/react';
 import { useUITheme } from '@ui-theme/react';
 import { cn } from '@/lib/utils';
@@ -12,17 +13,19 @@ export type MoonThemeToggleClasses = {
   root?: string;
   area?: string;
   dot?: string;
+  icon?: string;
   shadow?: string;
 };
 
 export type MoonThemeToggleProps = Omit<
   React.ComponentPropsWithoutRef<'button'>,
-  'className' | 'children' | 'value' | 'aria-pressed'
+  'className' | 'value' | 'aria-pressed'
 > &
   ThemeControlTransitionProps & {
     className?: string;
     classes?: MoonThemeToggleClasses;
     label?: string;
+    variant?: 'dot' | 'icon';
   };
 
 export const MoonThemeToggle = React.forwardRef<
@@ -36,6 +39,8 @@ export const MoonThemeToggle = React.forwardRef<
     className,
     classes,
     label = 'Dark theme',
+    variant = 'dot',
+    children,
     disabled = false,
     onClick,
     ...buttonProps
@@ -43,68 +48,18 @@ export const MoonThemeToggle = React.forwardRef<
   forwardedRef
 ) {
   const { resolvedTheme, switchTheme, mounted } = useUITheme();
-  const dot = React.useRef<HTMLSpanElement>(null);
-  const area = React.useRef<HTMLSpanElement>(null);
-  const phase = React.useRef<HTMLSpanElement>(null);
   const shadow = React.useRef<HTMLSpanElement>(null);
   const dark = resolvedTheme === 'dark';
 
-  function readColors() {
-    if (!dot.current || !area.current) return;
-
-    for (const animation of area.current.getAnimations({ subtree: true }))
-      animation.cancel();
-
-    return {
-      area: getComputedStyle(area.current).backgroundColor,
-      dot: getComputedStyle(dot.current).backgroundColor,
-    };
-  }
-
-  function animatePhase(previous: ReturnType<typeof readColors>) {
-    if (
-      !previous ||
-      !dot.current ||
-      !area.current ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-
-    const closing: KeyframeAnimationOptions = {
-      delay: duration,
-      duration: duration * 0.4,
-      easing,
-      fill: 'backwards',
-    };
+  function wax() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     shadow.current?.animate(
       {
         visibility: ['visible', 'visible'],
-        backgroundColor: [previous.area, previous.area],
         transform: ['translateX(0)', 'translateX(105%)'],
       },
       { duration, easing: 'ease-in-out' }
-    );
-    phase.current?.animate(
-      {
-        backgroundColor: [previous.dot, previous.dot],
-        transform: ['scale(1)', 'scale(0)'],
-      },
-      closing
-    );
-    area.current.animate(
-      {
-        visibility: ['visible', 'visible'],
-        backgroundColor: [
-          previous.area,
-          getComputedStyle(dot.current).backgroundColor,
-        ],
-        transform: [
-          'scale(1)',
-          `scale(${dot.current.offsetWidth / area.current.offsetWidth})`,
-        ],
-      },
-      closing
     );
   }
 
@@ -116,54 +71,51 @@ export const MoonThemeToggle = React.forwardRef<
       aria-label={label}
       disabled={disabled || !mounted}
       className={cn(
-        'relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground outline-none [-webkit-tap-highlight-color:transparent] before:absolute before:-inset-2.5 before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] before:absolute before:-inset-2.5 before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50',
         classes?.root,
         className
       )}
       onClick={(event) => {
         onClick?.(event);
 
-        if (event.defaultPrevented) return;
-
-        const previous = readColors();
-
-        void switchTheme(dark ? 'light' : 'dark', {
-          element: event.currentTarget,
-          animationType,
-          duration,
-          easing,
-          slideDirection,
-          animationOff: event.detail === 0,
-        }).then(() => animatePhase(previous));
+        if (!event.defaultPrevented)
+          void switchTheme(dark ? 'light' : 'dark', {
+            element: event.currentTarget,
+            animationType,
+            duration,
+            easing,
+            slideDirection,
+            animationOff: event.detail === 0,
+          }).then(wax);
       }}
     >
       <span
-        ref={dot}
         aria-hidden="true"
         className={cn(
-          'size-2 rounded-full bg-current forced-colors:bg-[ButtonText]',
-          classes?.dot
-        )}
-      />
-      <span
-        ref={area}
-        aria-hidden="true"
-        className={cn(
-          'invisible absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-background forced-colors:hidden',
+          'absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-foreground text-background',
           classes?.area
         )}
       >
         <span
-          ref={phase}
-          className={cn(
-            'relative size-2 rounded-full bg-current',
-            classes?.dot
-          )}
+          className={
+            variant === 'icon'
+              ? cn(
+                  'relative flex size-3.5 items-center justify-center text-[11px] leading-none font-semibold [&_svg]:size-3.5',
+                  classes?.icon
+                )
+              : cn(
+                  'relative size-2 rounded-full bg-current forced-colors:bg-[ButtonText]',
+                  classes?.dot
+                )
+          }
         >
+          {variant === 'icon' &&
+            (children ?? (dark ? <MoonIcon /> : <SunIcon />))}
           <span
             ref={shadow}
             className={cn(
-              'invisible absolute -inset-px rounded-full bg-background',
+              'invisible absolute rounded-full bg-foreground',
+              variant === 'icon' ? '-inset-[3px]' : '-inset-px',
               classes?.shadow
             )}
           />
