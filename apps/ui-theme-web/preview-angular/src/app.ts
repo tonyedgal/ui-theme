@@ -11,11 +11,17 @@ import { ColorThemeDisclosure } from '../../../../packages/ui-theme-registry/src
 import { ColorThemeSelector } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/color-theme-selector';
 import { IconThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/moon-theme-toggle';
 import { ThemeDisclosure } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-disclosure';
 import { ThemeSelector } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-selector';
 import { ThemeSwitcher } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-switcher';
 import { ThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-toggle';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+  starPoints,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -36,6 +42,7 @@ const attribute = 'data-ui-theme-transition';
     ColorThemeSelector,
     IconThemeToggle,
     TactileThemeToggle,
+    MoonThemeToggle,
     ThemeDisclosure,
     ThemeSelector,
     ThemeSwitcher,
@@ -126,6 +133,28 @@ const attribute = 'data-ui-theme-transition';
                       [slideDirection]="transition.slideDirection"
                     />
                   }
+                  @case ('moon-theme-toggle') {
+                    @switch (example?.content) {
+                      @case ('star') {
+                        <moon-theme-toggle variant="icon">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <polygon [attr.points]="starPoints" />
+                          </svg>
+                        </moon-theme-toggle>
+                      }
+                      @case ('letter') {
+                        <moon-theme-toggle variant="icon">A</moon-theme-toggle>
+                      }
+                      @default {
+                        <moon-theme-toggle
+                          [variant]="example?.variant ?? 'dot'"
+                          [animationType]="transition.animationType"
+                          [duration]="transition.duration"
+                          [slideDirection]="transition.slideDirection"
+                        />
+                      }
+                    }
+                  }
                 }
               </div>
             </div>
@@ -165,14 +194,11 @@ export class App {
       )
     : undefined;
 
-  protected readonly transition: TransitionOptions = this.example?.animationType
-    ? {
-        animationType: 'slide',
-        duration: this.example.duration,
-        slideDirection: this.example.slideDirection,
-      }
-    : {};
+  protected readonly transition: TransitionOptions = exampleTransition(
+    this.example
+  );
 
+  protected readonly starPoints = starPoints;
   protected readonly borderStyle = this.example?.borderStyle ?? 'solid';
   protected readonly display = this.example?.display ?? 'text';
 
@@ -180,6 +206,7 @@ export class App {
     'theme-toggle',
     'icon-theme-toggle',
     'tactile-theme-toggle',
+    'moon-theme-toggle',
     'theme-switcher',
   ].includes(this.doc?.name ?? '');
 

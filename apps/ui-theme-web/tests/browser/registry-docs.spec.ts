@@ -178,6 +178,7 @@ const components = [
   'theme-toggle',
   'icon-theme-toggle',
   'tactile-theme-toggle',
+  'moon-theme-toggle',
   'theme-switcher',
   'theme-selector',
   'color-theme-selector',

@@ -6,6 +6,7 @@ import RekaThemeSelector from '../../../packages/ui-theme-registry/src/templates
 import RekaColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/reka/color-theme-selector.vue';
 import RekaIconThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/icon-theme-toggle.vue';
 import RekaTactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/tactile-theme-toggle.vue';
+import RekaMoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/moon-theme-toggle.vue';
 import RekaThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-switcher.vue';
 import RekaThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-disclosure.vue';
 import RekaColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/reka/color-theme-disclosure.vue';
@@ -14,10 +15,16 @@ import SdkThemeSelector from '../../../packages/ui-theme-registry/src/templates/
 import SdkColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/color-theme-selector.vue';
 import SdkIconThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/icon-theme-toggle.vue';
 import SdkTactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/tactile-theme-toggle.vue';
+import SdkMoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/moon-theme-toggle.vue';
 import SdkThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-switcher.vue';
 import SdkThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-disclosure.vue';
 import SdkColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/color-theme-disclosure.vue';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+  starPoints,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -36,6 +43,7 @@ const sets = {
     'color-theme-selector': RekaColorThemeSelector,
     'icon-theme-toggle': RekaIconThemeToggle,
     'tactile-theme-toggle': RekaTactileThemeToggle,
+    'moon-theme-toggle': RekaMoonThemeToggle,
     'theme-switcher': RekaThemeSwitcher,
     'theme-disclosure': RekaThemeDisclosure,
     'color-theme-disclosure': RekaColorThemeDisclosure,
@@ -46,6 +54,7 @@ const sets = {
     'color-theme-selector': SdkColorThemeSelector,
     'icon-theme-toggle': SdkIconThemeToggle,
     'tactile-theme-toggle': SdkTactileThemeToggle,
+    'moon-theme-toggle': SdkMoonThemeToggle,
     'theme-switcher': SdkThemeSwitcher,
     'theme-disclosure': SdkThemeDisclosure,
     'color-theme-disclosure': SdkColorThemeDisclosure,
@@ -64,13 +73,7 @@ const example = doc
   ? componentExamples(doc).find((item) => item.id === props.params.example)
   : undefined;
 
-const transition = example?.animationType
-  ? {
-      animationType: 'slide' as const,
-      duration: example.duration,
-      slideDirection: example.slideDirection,
-    }
-  : {};
+const transition = exampleTransition(example);
 
 const borderStyle = example?.borderStyle ?? 'solid';
 
@@ -90,6 +93,8 @@ const controlProps = computed(() => {
       return { ...transition, direction: example?.direction };
     case 'icon-theme-toggle':
       return { ...transition, borderStyle, effect: example?.effect };
+    case 'moon-theme-toggle':
+      return { ...transition, variant: example?.variant };
     default:
       return transition;
   }
@@ -99,6 +104,7 @@ const centered = [
   'theme-toggle',
   'icon-theme-toggle',
   'tactile-theme-toggle',
+  'moon-theme-toggle',
   'theme-switcher',
 ].includes(doc?.name ?? '');
 
@@ -209,7 +215,18 @@ onBeforeUnmount(() => {
       >
         <div :class="`w-full max-w-sm ${reserved}`">
           <div v-if="centered" class="flex justify-center">
-            <component :is="control" v-bind="controlProps" />
+            <component :is="control" v-bind="controlProps">
+              <template v-if="example?.content" #default>
+                <svg
+                  v-if="example.content === 'star'"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <polygon :points="starPoints" />
+                </svg>
+                <template v-else>A</template>
+              </template>
+            </component>
           </div>
           <component :is="control" v-else v-bind="controlProps" />
         </div>

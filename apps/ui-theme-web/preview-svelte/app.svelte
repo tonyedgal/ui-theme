@@ -10,10 +10,11 @@
   import ColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-selector.svelte';
   import IconThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/icon-theme-toggle.svelte';
   import TactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/tactile-theme-toggle.svelte';
+  import MoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/moon-theme-toggle.svelte';
   import ThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-switcher.svelte';
   import ThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-disclosure.svelte';
   import ColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-disclosure.svelte';
-  import { componentDocs, componentExamples } from '@/lib/component-docs';
+  import { componentDocs, componentExamples, exampleTransition, starPoints } from '@/lib/component-docs';
   import {
     readPreviewMessage,
     type PreviewMessage,
@@ -40,6 +41,7 @@
     'color-theme-selector': ColorThemeSelector,
     'icon-theme-toggle': IconThemeToggle,
     'tactile-theme-toggle': TactileThemeToggle,
+    'moon-theme-toggle': MoonThemeToggle,
     'theme-switcher': ThemeSwitcher,
     'theme-disclosure': ThemeDisclosure,
     'color-theme-disclosure': ColorThemeDisclosure,
@@ -57,15 +59,7 @@
       : undefined
   );
 
-  const transition = $derived(
-    example?.animationType
-      ? {
-          animationType: 'slide' as const,
-          duration: example.duration,
-          slideDirection: example.slideDirection,
-        }
-      : {}
-  );
+  const transition = $derived(exampleTransition(example));
 
   const borderStyle = $derived(example?.borderStyle ?? 'solid');
 
@@ -85,6 +79,17 @@
         return { ...transition, direction: example?.direction };
       case 'icon-theme-toggle':
         return { ...transition, borderStyle, effect: example?.effect };
+      case 'moon-theme-toggle':
+        return {
+          ...transition,
+          variant: example?.variant,
+          children:
+            example?.content === 'star'
+              ? star
+              : example?.content === 'letter'
+                ? letter
+                : undefined,
+        };
       default:
         return transition;
     }
@@ -95,6 +100,7 @@
       'theme-toggle',
       'icon-theme-toggle',
       'tactile-theme-toggle',
+      'moon-theme-toggle',
       'theme-switcher',
     ].includes(doc?.name ?? '')
   );
@@ -189,6 +195,14 @@
     waiting?.disconnect();
   });
 </script>
+
+{#snippet star()}
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <polygon points={starPoints} />
+  </svg>
+{/snippet}
+
+{#snippet letter()}A{/snippet}
 
 <div
   bind:this={root}

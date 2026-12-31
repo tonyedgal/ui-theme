@@ -6,6 +6,7 @@
   import ThemeSwitcher from '../../src/templates/svelte/ui-sdk/theme-switcher.svelte';
   import IconThemeToggle from '../../src/templates/svelte/ui-sdk/icon-theme-toggle.svelte';
   import TactileThemeToggle from '../../src/templates/svelte/ui-sdk/tactile-theme-toggle.svelte';
+  import MoonThemeToggle from '../../src/templates/svelte/ui-sdk/moon-theme-toggle.svelte';
   import ThemeDisclosure from '../../src/templates/svelte/ui-sdk/theme-disclosure.svelte';
   import ColorThemeDisclosure from '../../src/templates/svelte/ui-sdk/color-theme-disclosure.svelte';
 
@@ -23,6 +24,9 @@
 <ColorThemeSelector />
 <IconThemeToggle /><ThemeSwitcher />
 <TactileThemeToggle />
+<MoonThemeToggle />
+<MoonThemeToggle variant="icon" label="Icon moon" />
+<MoonThemeToggle variant="icon" label="Letter moon">A</MoonThemeToggle>
 <ThemeDisclosure label="Inline theme" direction="up" />
 <ColorThemeDisclosure label="Inline color theme" />
 <output id="state">{theme.theme}/{theme.colorTheme}</output>

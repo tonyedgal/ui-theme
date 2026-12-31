@@ -109,6 +109,14 @@ export const componentDocs = [
       'Switch between light and dark with a tactile switch that shows a sun or moon icon.',
   },
   {
+    name: 'moon-theme-toggle',
+    category: 'toggles',
+    title: 'Moon Theme Toggle',
+    exportName: 'MoonThemeToggle',
+    description:
+      'Switch between light and dark with a dot or an icon that fills like a moon phase.',
+  },
+  {
     name: 'theme-switcher',
     category: 'switchers',
     title: 'Theme Switcher',
@@ -202,24 +210,71 @@ export interface ComponentExample {
   display?: 'text' | 'icon-text';
   borderStyle?: 'solid' | 'shadow';
   effect?: 'rotate' | 'slide' | 'blur';
-  animationType?: 'slide';
+  animationType?: 'slide' | 'circle';
   duration?: number;
   slideDirection?: 'right';
   direction?: 'up' | 'down';
+  variant?: 'icon';
+  content?: 'star' | 'letter';
 }
+
+export const starPoints =
+  '12 2 15.1 8.6 22 9.5 17 14.4 18.3 21.5 12 18 5.7 21.5 7 14.4 2 9.5 8.9 8.6';
+
+const contentSource = {
+  star: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="${starPoints}" /></svg>`,
+  letter: 'A',
+};
 
 export function componentExamples(doc: ComponentDoc): ComponentExample[] {
   const examples: ComponentExample[] = [];
 
-  examples.push({
-    id: 'theme-transition',
-    title: 'Theme transition',
-    description:
-      'A slide transition declared on this control. Duration is 500 milliseconds. Other controls keep their own settings.',
-    animationType: 'slide',
-    duration: 500,
-    slideDirection: 'right',
-  });
+  if (doc.name === 'moon-theme-toggle')
+    examples.push(
+      {
+        id: 'sun-and-moon',
+        title: 'Sun and moon',
+        description:
+          'Replace the dot with a sun in light mode and a moon in dark mode.',
+        variant: 'icon',
+      },
+      {
+        id: 'your-own-icon',
+        title: 'Your own icon',
+        description:
+          'Put an icon or a logo inside the control. It replaces the sun and the moon.',
+        variant: 'icon',
+        content: 'star',
+      },
+      {
+        id: 'letter',
+        title: 'Letter',
+        description: 'Text works too. Use one or two characters.',
+        variant: 'icon',
+        content: 'letter',
+      }
+    );
+
+  examples.push(
+    doc.name === 'moon-theme-toggle'
+      ? {
+          id: 'theme-transition',
+          title: 'Theme transition',
+          description:
+            'A slower circle declared on this control. Duration is 1800 milliseconds. Other controls keep their own settings.',
+          animationType: 'circle',
+          duration: 1800,
+        }
+      : {
+          id: 'theme-transition',
+          title: 'Theme transition',
+          description:
+            'A slide transition declared on this control. Duration is 500 milliseconds. Other controls keep their own settings.',
+          animationType: 'slide',
+          duration: 500,
+          slideDirection: 'right',
+        }
+  );
 
   if (doc.category === 'disclosures')
     examples.push({
@@ -230,7 +285,11 @@ export function componentExamples(doc: ComponentDoc): ComponentExample[] {
       direction: 'up',
     });
 
-  if (doc.category !== 'disclosures' && doc.name !== 'tactile-theme-toggle')
+  if (
+    doc.category !== 'disclosures' &&
+    doc.name !== 'tactile-theme-toggle' &&
+    doc.name !== 'moon-theme-toggle'
+  )
     examples.push({
       id: 'shadow-borders',
       title: 'Shadow borders',
@@ -271,6 +330,20 @@ export function componentExamples(doc: ComponentDoc): ComponentExample[] {
   return examples;
 }
 
+export function exampleTransition(example?: ComponentExample) {
+  if (example?.animationType === 'circle')
+    return { animationType: 'circle' as const, duration: example.duration };
+
+  if (example?.animationType === 'slide')
+    return {
+      animationType: 'slide' as const,
+      duration: example.duration,
+      slideDirection: example.slideDirection,
+    };
+
+  return {};
+}
+
 export function componentUsage(
   doc: ComponentDoc,
   base: ComponentBase,
@@ -297,22 +370,31 @@ export function componentUsage(
   if (example?.effect)
     attributes.push(framework.attribute('effect', example.effect));
 
+  if (example?.variant)
+    attributes.push(framework.attribute('variant', example.variant));
+
   if (example?.animationType) {
     if (example.slideDirection)
       attributes.push(
         framework.attribute('slideDirection', example.slideDirection)
       );
-    attributes.push(
-      framework.binding('animationType', 'ThemeAnimationType.SLIDE')
-    );
+    attributes.push(framework.animationType(example.animationType));
     attributes.push(framework.binding('duration', String(example.duration)));
   }
 
+  const tag = framework.tagName(doc);
+
   if (attributes.length)
+    source = source.replace(`<${tag}`, `<${tag} ${attributes.join(' ')}`);
+
+  if (example?.content) {
+    const content = contentSource[example.content];
     source = source.replace(
-      `<${doc.exportName}`,
-      `<${doc.exportName} ${attributes.join(' ')}`
+      new RegExp(`( *)(.*)(<${tag}[^\\n]*?) />`),
+      (_, space: string, before: string, open: string) =>
+        `${space}${before}${open}>\n${space}  ${content}\n${space}</${tag}>`
     );
+  }
 
   if (doc.category === 'disclosures') {
     const indent = framework.indent;

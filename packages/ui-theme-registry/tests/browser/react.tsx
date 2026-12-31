@@ -11,6 +11,7 @@ import { ThemeSelector as BaseAppearance } from '../../src/templates/react/base-
 import { ColorThemeSelector as BasePalette } from '../../src/templates/react/base-ui/color-theme-selector';
 import { IconThemeToggle as BaseIconToggle } from '../../src/templates/react/base-ui/icon-theme-toggle';
 import { TactileThemeToggle as BaseTactile } from '../../src/templates/react/base-ui/tactile-theme-toggle';
+import { MoonThemeToggle as BaseMoon } from '../../src/templates/react/base-ui/moon-theme-toggle';
 import { ThemeSwitcher as BaseSwitcher } from '../../src/templates/react/base-ui/theme-switcher';
 import { ThemeDisclosure as BaseDisclosure } from '../../src/templates/react/base-ui/theme-disclosure';
 import { ColorThemeDisclosure as BaseColorDisclosure } from '../../src/templates/react/base-ui/color-theme-disclosure';
@@ -19,6 +20,7 @@ import { ThemeSelector as RadixAppearance } from '../../src/templates/react/radi
 import { ColorThemeSelector as RadixPalette } from '../../src/templates/react/radix/color-theme-selector';
 import { IconThemeToggle as RadixIconToggle } from '../../src/templates/react/radix/icon-theme-toggle';
 import { TactileThemeToggle as RadixTactile } from '../../src/templates/react/radix/tactile-theme-toggle';
+import { MoonThemeToggle as RadixMoon } from '../../src/templates/react/radix/moon-theme-toggle';
 import { ThemeSwitcher as RadixSwitcher } from '../../src/templates/react/radix/theme-switcher';
 import { ThemeDisclosure as RadixDisclosure } from '../../src/templates/react/radix/theme-disclosure';
 import { ColorThemeDisclosure as RadixColorDisclosure } from '../../src/templates/react/radix/color-theme-disclosure';
@@ -27,6 +29,7 @@ import { ThemeSelector as SdkAppearance } from '../../src/templates/react/ui-sdk
 import { ColorThemeSelector as SdkPalette } from '../../src/templates/react/ui-sdk/color-theme-selector';
 import { IconThemeToggle as SdkIconToggle } from '../../src/templates/react/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle as SdkTactile } from '../../src/templates/react/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle as SdkMoon } from '../../src/templates/react/ui-sdk/moon-theme-toggle';
 import { ThemeSwitcher as SdkSwitcher } from '../../src/templates/react/ui-sdk/theme-switcher';
 import { ThemeDisclosure as SdkDisclosure } from '../../src/templates/react/ui-sdk/theme-disclosure';
 import { ColorThemeDisclosure as SdkColorDisclosure } from '../../src/templates/react/ui-sdk/color-theme-disclosure';
@@ -47,6 +50,7 @@ const sets = {
     Palette: BasePalette,
     IconToggle: BaseIconToggle,
     Tactile: BaseTactile,
+    Moon: BaseMoon,
     Switcher: BaseSwitcher,
     Disclosure: BaseDisclosure,
     ColorDisclosure: BaseColorDisclosure,
@@ -57,6 +61,7 @@ const sets = {
     Palette: RadixPalette,
     IconToggle: RadixIconToggle,
     Tactile: RadixTactile,
+    Moon: RadixMoon,
     Switcher: RadixSwitcher,
     Disclosure: RadixDisclosure,
     ColorDisclosure: RadixColorDisclosure,
@@ -67,6 +72,7 @@ const sets = {
     Palette: SdkPalette,
     IconToggle: SdkIconToggle,
     Tactile: SdkTactile,
+    Moon: SdkMoon,
     Switcher: SdkSwitcher,
     Disclosure: SdkDisclosure,
     ColorDisclosure: SdkColorDisclosure,
@@ -79,6 +85,7 @@ const {
   Palette,
   IconToggle,
   Tactile,
+  Moon,
   Switcher,
   Disclosure,
   ColorDisclosure,
@@ -96,6 +103,11 @@ function Controls() {
       <Palette />
       <IconToggle />
       <Tactile />
+      <Moon />
+      <Moon variant="icon" label="Icon moon" />
+      <Moon variant="icon" label="Letter moon">
+        A
+      </Moon>
       <Switcher />
       <Disclosure label="Inline theme" direction="up" />
       <ColorDisclosure label="Inline color theme" />

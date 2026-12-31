@@ -11,10 +11,16 @@ import { ThemeSelector } from '../../../packages/ui-theme-registry/src/templates
 import { ColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/color-theme-selector';
 import { IconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/moon-theme-toggle';
 import { ThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-switcher';
 import { ThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-disclosure';
 import { ColorThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/color-theme-disclosure';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+  starPoints,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -53,13 +59,7 @@ function Preview(props: PreviewProps) {
     ? componentExamples(doc).find((item) => item.id === props.params.example)
     : undefined;
 
-  const transition: ThemeControlTransitionProps = example?.animationType
-    ? {
-        animationType: 'slide',
-        duration: example.duration,
-        slideDirection: example.slideDirection,
-      }
-    : {};
+  const transition: ThemeControlTransitionProps = exampleTransition(example);
 
   const borderStyle = example?.borderStyle ?? 'solid';
   const display = example?.display ?? 'text';
@@ -111,6 +111,18 @@ function Preview(props: PreviewProps) {
         );
       case 'tactile-theme-toggle':
         return <TactileThemeToggle {...transition} />;
+      case 'moon-theme-toggle':
+        return (
+          <MoonThemeToggle {...transition} variant={example?.variant}>
+            {example?.content === 'star' ? (
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <polygon points={starPoints} />
+              </svg>
+            ) : example?.content === 'letter' ? (
+              'A'
+            ) : undefined}
+          </MoonThemeToggle>
+        );
       default:
         return null;
     }
@@ -120,6 +132,7 @@ function Preview(props: PreviewProps) {
     'theme-toggle',
     'icon-theme-toggle',
     'tactile-theme-toggle',
+    'moon-theme-toggle',
     'theme-switcher',
   ].includes(doc?.name ?? '');
 

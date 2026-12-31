@@ -7,6 +7,7 @@ import { ThemeDisclosure as BaseThemeDisclosure } from '../../../packages/ui-the
 import { ThemeToggle as UISDKThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/theme-toggle';
 import { IconThemeToggle as UISDKIconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle as UISDKTactileThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle as UISDKMoonThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/moon-theme-toggle';
 import { ThemeSwitcher as UISDKThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/theme-switcher';
 import { ThemeSelector as UISDKThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/theme-selector';
 import { ColorThemeSelector as UISDKColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/ui-sdk/color-theme-selector';
@@ -24,7 +25,6 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { useNextUITheme } from '@ui-theme/react/next';
-import { ThemeAnimationType } from '@ui-theme/react';
 import {
   previewUrl,
   readPreviewMessage,
@@ -45,6 +45,8 @@ import {
   componentDocUrl,
   componentUsage,
   componentExamples,
+  exampleTransition,
+  starPoints,
   type ComponentBase,
   type ComponentBaseEntry,
   type ComponentDoc,
@@ -54,12 +56,14 @@ import {
 import { ThemeToggle as BaseThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/theme-toggle';
 import { IconThemeToggle as BaseIconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/icon-theme-toggle';
 import { TactileThemeToggle as BaseTactileThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/tactile-theme-toggle';
+import { MoonThemeToggle as BaseMoonThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/moon-theme-toggle';
 import { ThemeSwitcher as BaseThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/theme-switcher';
 import { ThemeSelector as BaseThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/theme-selector';
 import { ColorThemeSelector as BaseColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/base-ui/color-theme-selector';
 import { ThemeToggle as RadixThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/radix/theme-toggle';
 import { IconThemeToggle as RadixIconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/radix/icon-theme-toggle';
 import { TactileThemeToggle as RadixTactileThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/radix/tactile-theme-toggle';
+import { MoonThemeToggle as RadixMoonThemeToggle } from '../../../packages/ui-theme-registry/src/templates/react/radix/moon-theme-toggle';
 import { ThemeSwitcher as RadixThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/react/radix/theme-switcher';
 import { ThemeSelector as RadixThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/radix/theme-selector';
 import { ColorThemeSelector as RadixColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/react/radix/color-theme-selector';
@@ -84,6 +88,7 @@ const reactPreviews = {
     ColorThemeSelector: BaseColorThemeSelector,
     IconThemeToggle: BaseIconThemeToggle,
     TactileThemeToggle: BaseTactileThemeToggle,
+    MoonThemeToggle: BaseMoonThemeToggle,
     ThemeSwitcher: BaseThemeSwitcher,
     ThemeDisclosure: BaseThemeDisclosure,
     ColorThemeDisclosure: BaseColorThemeDisclosure,
@@ -94,6 +99,7 @@ const reactPreviews = {
     ColorThemeSelector: RadixColorThemeSelector,
     IconThemeToggle: RadixIconThemeToggle,
     TactileThemeToggle: RadixTactileThemeToggle,
+    MoonThemeToggle: RadixMoonThemeToggle,
     ThemeSwitcher: RadixThemeSwitcher,
     ThemeDisclosure: RadixThemeDisclosure,
     ColorThemeDisclosure: RadixColorThemeDisclosure,
@@ -102,6 +108,7 @@ const reactPreviews = {
     ThemeToggle: UISDKThemeToggle,
     IconThemeToggle: UISDKIconThemeToggle,
     TactileThemeToggle: UISDKTactileThemeToggle,
+    MoonThemeToggle: UISDKMoonThemeToggle,
     ThemeSwitcher: UISDKThemeSwitcher,
     ThemeSelector: UISDKThemeSelector,
     ColorThemeSelector: UISDKColorThemeSelector,
@@ -116,6 +123,7 @@ const reactPreviews = {
     ColorThemeSelector: typeof BaseColorThemeSelector;
     IconThemeToggle: typeof BaseIconThemeToggle;
     TactileThemeToggle: typeof BaseTactileThemeToggle;
+    MoonThemeToggle: typeof BaseMoonThemeToggle;
     ThemeSwitcher: typeof BaseThemeSwitcher;
     ThemeDisclosure: typeof BaseThemeDisclosure;
     ColorThemeDisclosure: typeof BaseColorThemeDisclosure;
@@ -318,6 +326,7 @@ function RegistryContent({
     ColorThemeSelector,
     IconThemeToggle,
     TactileThemeToggle,
+    MoonThemeToggle,
     ThemeSwitcher,
     ThemeDisclosure,
     ColorThemeDisclosure,
@@ -343,13 +352,7 @@ function RegistryContent({
     const previewBorderStyle = example?.borderStyle ?? 'solid';
     const previewDisplay = example?.display ?? 'text';
 
-    const transition = example?.animationType
-      ? {
-          animationType: ThemeAnimationType.SLIDE as const,
-          duration: example.duration,
-          slideDirection: example.slideDirection,
-        }
-      : {};
+    const transition = exampleTransition(example);
 
     const docs = frameworkFor(entry.framework);
 
@@ -427,6 +430,19 @@ function RegistryContent({
           {component === 'tactile-theme-toggle' && (
             <div className="flex justify-center">
               <TactileThemeToggle {...transition} />
+            </div>
+          )}
+          {component === 'moon-theme-toggle' && (
+            <div className="flex justify-center">
+              <MoonThemeToggle {...transition} variant={example?.variant}>
+                {example?.content === 'star' ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points={starPoints} />
+                  </svg>
+                ) : example?.content === 'letter' ? (
+                  'A'
+                ) : undefined}
+              </MoonThemeToggle>
             </div>
           )}
           {component === 'theme-switcher' && (
