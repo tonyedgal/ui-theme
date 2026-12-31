@@ -46,6 +46,7 @@ import {
   componentUsage,
   componentExamples,
   exampleTransition,
+  starPoints,
   type ComponentBase,
   type ComponentBaseEntry,
   type ComponentDoc,
@@ -433,7 +434,15 @@ function RegistryContent({
           )}
           {component === 'moon-theme-toggle' && (
             <div className="flex justify-center">
-              <MoonThemeToggle {...transition} />
+              <MoonThemeToggle {...transition} variant={example?.variant}>
+                {example?.content === 'star' ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points={starPoints} />
+                  </svg>
+                ) : example?.content === 'letter' ? (
+                  'A'
+                ) : undefined}
+              </MoonThemeToggle>
             </div>
           )}
           {component === 'theme-switcher' && (

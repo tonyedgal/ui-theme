@@ -30,7 +30,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
           : doc.name === 'tactile-theme-toggle'
             ? 'Style the root, track, and thumb parts.'
             : doc.name === 'moon-theme-toggle'
-              ? 'Style the root, area, dot, and shadow parts.'
+              ? 'Style the root, area, dot, icon, and shadow parts.'
               : doc.name === 'theme-toggle' || doc.name === 'icon-theme-toggle'
                 ? 'Style the root and trigger parts.'
                 : 'Style root, trigger, content, item, and label parts.',
@@ -60,7 +60,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
       type: 'number',
       description:
         doc.name === 'moon-theme-toggle'
-          ? 'Duration of the UI theme transition and the moon phase in milliseconds. Defaults to 1000. The area around the dot then closes in 40% of this time.'
+          ? 'Duration of the UI theme transition and the moon phase in milliseconds. Defaults to 1000.'
           : 'UI theme transition duration in milliseconds. Defaults to the provider setting.',
     },
     {
@@ -70,6 +70,22 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
         'Valid only with animationType set to ThemeAnimationType.SLIDE. Other animation types do not accept this prop.',
     }
   );
+
+  if (doc.name === 'moon-theme-toggle')
+    rows.push(
+      {
+        name: 'variant',
+        type: "'dot' | 'icon'",
+        description:
+          'Content of the area. Defaults to dot. The icon variant shows a sun in light mode and a moon in dark mode.',
+      },
+      {
+        name: framework.content.name,
+        type: framework.content.type,
+        description:
+          'Replace the sun and the moon with your own icon, logo, or short text. Works only with the icon variant.',
+      }
+    );
 
   if (doc.name === 'icon-theme-toggle')
     rows.push({

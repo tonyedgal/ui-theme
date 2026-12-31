@@ -14,7 +14,7 @@
   import ThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-switcher.svelte';
   import ThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-disclosure.svelte';
   import ColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-disclosure.svelte';
-  import { componentDocs, componentExamples, exampleTransition } from '@/lib/component-docs';
+  import { componentDocs, componentExamples, exampleTransition, starPoints } from '@/lib/component-docs';
   import {
     readPreviewMessage,
     type PreviewMessage,
@@ -79,6 +79,17 @@
         return { ...transition, direction: example?.direction };
       case 'icon-theme-toggle':
         return { ...transition, borderStyle, effect: example?.effect };
+      case 'moon-theme-toggle':
+        return {
+          ...transition,
+          variant: example?.variant,
+          children:
+            example?.content === 'star'
+              ? star
+              : example?.content === 'letter'
+                ? letter
+                : undefined,
+        };
       default:
         return transition;
     }
@@ -184,6 +195,14 @@
     waiting?.disconnect();
   });
 </script>
+
+{#snippet star()}
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <polygon points={starPoints} />
+  </svg>
+{/snippet}
+
+{#snippet letter()}A{/snippet}
 
 <div
   bind:this={root}

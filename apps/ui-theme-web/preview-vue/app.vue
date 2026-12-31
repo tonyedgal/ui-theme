@@ -23,6 +23,7 @@ import {
   componentDocs,
   componentExamples,
   exampleTransition,
+  starPoints,
 } from '@/lib/component-docs';
 import {
   readPreviewMessage,
@@ -92,6 +93,8 @@ const controlProps = computed(() => {
       return { ...transition, direction: example?.direction };
     case 'icon-theme-toggle':
       return { ...transition, borderStyle, effect: example?.effect };
+    case 'moon-theme-toggle':
+      return { ...transition, variant: example?.variant };
     default:
       return transition;
   }
@@ -212,7 +215,18 @@ onBeforeUnmount(() => {
       >
         <div :class="`w-full max-w-sm ${reserved}`">
           <div v-if="centered" class="flex justify-center">
-            <component :is="control" v-bind="controlProps" />
+            <component :is="control" v-bind="controlProps">
+              <template v-if="example?.content" #default>
+                <svg
+                  v-if="example.content === 'star'"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <polygon :points="starPoints" />
+                </svg>
+                <template v-else>A</template>
+              </template>
+            </component>
           </div>
           <component :is="control" v-else v-bind="controlProps" />
         </div>

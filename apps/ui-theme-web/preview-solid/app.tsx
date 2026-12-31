@@ -19,6 +19,7 @@ import {
   componentDocs,
   componentExamples,
   exampleTransition,
+  starPoints,
 } from '@/lib/component-docs';
 import {
   readPreviewMessage,
@@ -111,7 +112,17 @@ function Preview(props: PreviewProps) {
       case 'tactile-theme-toggle':
         return <TactileThemeToggle {...transition} />;
       case 'moon-theme-toggle':
-        return <MoonThemeToggle {...transition} />;
+        return (
+          <MoonThemeToggle {...transition} variant={example?.variant}>
+            {example?.content === 'star' ? (
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <polygon points={starPoints} />
+              </svg>
+            ) : example?.content === 'letter' ? (
+              'A'
+            ) : undefined}
+          </MoonThemeToggle>
+        );
       default:
         return null;
     }

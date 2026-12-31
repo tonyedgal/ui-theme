@@ -20,6 +20,7 @@ import {
   componentDocs,
   componentExamples,
   exampleTransition,
+  starPoints,
 } from '@/lib/component-docs';
 import {
   readPreviewMessage,
@@ -133,11 +134,26 @@ const attribute = 'data-ui-theme-transition';
                     />
                   }
                   @case ('moon-theme-toggle') {
-                    <moon-theme-toggle
-                      [animationType]="transition.animationType"
-                      [duration]="transition.duration"
-                      [slideDirection]="transition.slideDirection"
-                    />
+                    @switch (example?.content) {
+                      @case ('star') {
+                        <moon-theme-toggle variant="icon">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <polygon [attr.points]="starPoints" />
+                          </svg>
+                        </moon-theme-toggle>
+                      }
+                      @case ('letter') {
+                        <moon-theme-toggle variant="icon">A</moon-theme-toggle>
+                      }
+                      @default {
+                        <moon-theme-toggle
+                          [variant]="example?.variant ?? 'dot'"
+                          [animationType]="transition.animationType"
+                          [duration]="transition.duration"
+                          [slideDirection]="transition.slideDirection"
+                        />
+                      }
+                    }
                   }
                 }
               </div>
@@ -182,6 +198,7 @@ export class App {
     this.example
   );
 
+  protected readonly starPoints = starPoints;
   protected readonly borderStyle = this.example?.borderStyle ?? 'solid';
   protected readonly display = this.example?.display ?? 'text';
 

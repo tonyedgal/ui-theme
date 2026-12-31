@@ -114,7 +114,7 @@ export const componentDocs = [
     title: 'Moon Theme Toggle',
     exportName: 'MoonThemeToggle',
     description:
-      'Switch between light and dark with a dot that fills like a moon phase.',
+      'Switch between light and dark with a dot or an icon that fills like a moon phase.',
   },
   {
     name: 'theme-switcher',
@@ -214,10 +214,46 @@ export interface ComponentExample {
   duration?: number;
   slideDirection?: 'right';
   direction?: 'up' | 'down';
+  variant?: 'icon';
+  content?: 'star' | 'letter';
 }
+
+export const starPoints =
+  '12 2 15.1 8.6 22 9.5 17 14.4 18.3 21.5 12 18 5.7 21.5 7 14.4 2 9.5 8.9 8.6';
+
+const contentSource = {
+  star: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="${starPoints}" /></svg>`,
+  letter: 'A',
+};
 
 export function componentExamples(doc: ComponentDoc): ComponentExample[] {
   const examples: ComponentExample[] = [];
+
+  if (doc.name === 'moon-theme-toggle')
+    examples.push(
+      {
+        id: 'sun-and-moon',
+        title: 'Sun and moon',
+        description:
+          'Replace the dot with a sun in light mode and a moon in dark mode.',
+        variant: 'icon',
+      },
+      {
+        id: 'your-own-icon',
+        title: 'Your own icon',
+        description:
+          'Put an icon or a logo inside the control. It replaces the sun and the moon.',
+        variant: 'icon',
+        content: 'star',
+      },
+      {
+        id: 'letter',
+        title: 'Letter',
+        description: 'Text works too. Use one or two characters.',
+        variant: 'icon',
+        content: 'letter',
+      }
+    );
 
   examples.push(
     doc.name === 'moon-theme-toggle'
@@ -334,6 +370,9 @@ export function componentUsage(
   if (example?.effect)
     attributes.push(framework.attribute('effect', example.effect));
 
+  if (example?.variant)
+    attributes.push(framework.attribute('variant', example.variant));
+
   if (example?.animationType) {
     if (example.slideDirection)
       attributes.push(
@@ -347,6 +386,15 @@ export function componentUsage(
 
   if (attributes.length)
     source = source.replace(`<${tag}`, `<${tag} ${attributes.join(' ')}`);
+
+  if (example?.content) {
+    const content = contentSource[example.content];
+    source = source.replace(
+      new RegExp(`( *)(.*)(<${tag}[^\\n]*?) />`),
+      (_, space: string, before: string, open: string) =>
+        `${space}${before}${open}>\n${space}  ${content}\n${space}</${tag}>`
+    );
+  }
 
   if (doc.category === 'disclosures') {
     const indent = framework.indent;

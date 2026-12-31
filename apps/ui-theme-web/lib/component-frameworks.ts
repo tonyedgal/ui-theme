@@ -14,6 +14,7 @@ interface FrameworkSyntax {
   exampleFile: (language: string) => string;
   classProp: string;
   openChange: { name: string; type: string };
+  content: { name: string; type: string };
   tagName: (control: { name: string; exportName: string }) => string;
   attribute: (name: string, value: string) => string;
   animationType: (value: string) => string;
@@ -52,6 +53,7 @@ export const frameworkDocs: Record<
       language === 'js' ? 'example.jsx' : 'example.tsx',
     classProp: 'className',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    content: { name: 'children', type: 'ReactNode' },
     tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
@@ -70,6 +72,7 @@ export const frameworkDocs: Record<
     exampleFile: () => 'example.vue',
     classProp: 'class',
     openChange: { name: 'update:open', type: 'event' },
+    content: { name: 'default', type: 'slot' },
     tagName: (control) => control.exportName,
     attribute: (name, value) => `${kebab(name)}="${value}"`,
     binding: (name, expression) => `:${kebab(name)}="${expression}"`,
@@ -90,6 +93,7 @@ export const frameworkDocs: Record<
     exampleFile: () => 'Example.svelte',
     classProp: 'class',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    content: { name: 'children', type: 'Snippet' },
     tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
@@ -111,6 +115,7 @@ export const frameworkDocs: Record<
       language === 'js' ? 'Example.jsx' : 'Example.tsx',
     classProp: 'class',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    content: { name: 'children', type: 'JSX.Element' },
     tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
@@ -131,6 +136,7 @@ export const frameworkDocs: Record<
     exampleFile: () => 'example.ts',
     classProp: 'class',
     openChange: { name: 'openChange', type: 'output<boolean>' },
+    content: { name: 'ng-content', type: 'projected content' },
     tagName: (control) => control.name,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `[${name}]="${expression}"`,
