@@ -14,7 +14,9 @@ interface FrameworkSyntax {
   exampleFile: (language: string) => string;
   classProp: string;
   openChange: { name: string; type: string };
+  tagName: (control: { name: string; exportName: string }) => string;
   attribute: (name: string, value: string) => string;
+  animationType: (value: string) => string;
   binding: (name: string, expression: string) => string;
   indent: string;
   usage: (
@@ -50,8 +52,11 @@ export const frameworkDocs: Record<
       language === 'js' ? 'example.jsx' : 'example.tsx',
     classProp: 'className',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
+    animationType: (value) =>
+      `animationType={ThemeAnimationType.${value.toUpperCase()}}`,
     indent: '      ',
     usage: (control, setup) =>
       `'use client';\n\nimport { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/react';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${setup.colorThemes ? ` colorThemes={${list(setup.colorThemes)}}` : ''}>\n      <${control.exportName} />\n    </UIThemeProvider>\n  );\n}`,
@@ -65,8 +70,11 @@ export const frameworkDocs: Record<
     exampleFile: () => 'example.vue',
     classProp: 'class',
     openChange: { name: 'update:open', type: 'event' },
+    tagName: (control) => control.exportName,
     attribute: (name, value) => `${kebab(name)}="${value}"`,
     binding: (name, expression) => `:${kebab(name)}="${expression}"`,
+    animationType: (value) =>
+      `:animation-type="ThemeAnimationType.${value.toUpperCase()}"`,
     indent: '    ',
     usage: (control, setup) =>
       `<script setup lang="ts">\nimport { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/vue';\nimport ${control.exportName} from '@/components/ui/${control.name}.vue';\n</script>\n\n<template>\n  <UIThemeProvider${setup.colorThemes ? ` :color-themes="${list(setup.colorThemes)}"` : ''}>\n    <${control.exportName} />\n  </UIThemeProvider>\n</template>`,
@@ -82,8 +90,11 @@ export const frameworkDocs: Record<
     exampleFile: () => 'Example.svelte',
     classProp: 'class',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
+    animationType: (value) =>
+      `animationType={ThemeAnimationType.${value.toUpperCase()}}`,
     indent: '',
     usage: (control, setup) =>
       `<script lang="ts">\n  import { provideUITheme${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/svelte';\n  import ${control.exportName} from '$lib/components/ui/${control.name}.svelte';\n\n  provideUITheme(${setup.colorThemes ? `{ colorThemes: ${list(setup.colorThemes)} }` : ''});\n</script>\n\n<${control.exportName} />`,
@@ -100,8 +111,11 @@ export const frameworkDocs: Record<
       language === 'js' ? 'Example.jsx' : 'Example.tsx',
     classProp: 'class',
     openChange: { name: 'onOpenChange', type: '(open: boolean) => void' },
+    tagName: (control) => control.exportName,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `${name}={${expression}}`,
+    animationType: (value) =>
+      `animationType={ThemeAnimationType.${value.toUpperCase()}}`,
     indent: '    ',
     usage: (control, setup) =>
       `import { UIThemeProvider${setup.animation ? ', ThemeAnimationType' : ''} } from '@ui-theme/solid';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\nexport function Example() {\n  return (\n    <UIThemeProvider${setup.colorThemes ? ` colorThemes={${list(setup.colorThemes)}}` : ''}>\n      <${control.exportName} />\n    </UIThemeProvider>\n  );\n}`,
@@ -117,8 +131,10 @@ export const frameworkDocs: Record<
     exampleFile: () => 'example.ts',
     classProp: 'class',
     openChange: { name: 'openChange', type: 'output<boolean>' },
+    tagName: (control) => control.name,
     attribute: (name, value) => `${name}="${value}"`,
     binding: (name, expression) => `[${name}]="${expression}"`,
+    animationType: (value) => `animationType="${value}"`,
     indent: '    ',
     usage: (control, setup) =>
       `import { Component } from '@angular/core';\nimport { ${control.exportName} } from '@/components/ui/${control.name}';\n\n// app.config.ts: providers: [provideUITheme(${setup.colorThemes ? `{ colorThemes: ${list(setup.colorThemes)} }` : ''})]\n@Component({\n  selector: 'app-example',\n  imports: [${control.exportName}],\n  template: \`<${control.name} />\`,\n})\nexport class Example {}`,

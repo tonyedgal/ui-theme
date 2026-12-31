@@ -339,20 +339,14 @@ export function componentUsage(
       attributes.push(
         framework.attribute('slideDirection', example.slideDirection)
       );
-    attributes.push(
-      framework.binding(
-        'animationType',
-        `ThemeAnimationType.${example.animationType.toUpperCase()}`
-      )
-    );
+    attributes.push(framework.animationType(example.animationType));
     attributes.push(framework.binding('duration', String(example.duration)));
   }
 
+  const tag = framework.tagName(doc);
+
   if (attributes.length)
-    source = source.replace(
-      `<${doc.exportName}`,
-      `<${doc.exportName} ${attributes.join(' ')}`
-    );
+    source = source.replace(`<${tag}`, `<${tag} ${attributes.join(' ')}`);
 
   if (doc.category === 'disclosures') {
     const indent = framework.indent;
