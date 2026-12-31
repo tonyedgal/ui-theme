@@ -43,6 +43,17 @@
       ],
       "dependencies": ["@lucide/vue@^1.61.0"]
     },
+    "moon-theme-toggle": {
+      "title": "Moon Theme Toggle",
+      "description": "Switch between light and dark with a ring whose center dot fills like a moon phase.",
+      "files": [
+        {
+          "source": "moon-theme-toggle.vue",
+          "path": "moon-theme-toggle.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
     "theme-switcher": {
       "title": "Theme Switcher",
       "description": "Choose system, light, or dark with a sliding selection surface.",
