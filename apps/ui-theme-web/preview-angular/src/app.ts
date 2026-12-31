@@ -11,6 +11,7 @@ import { ColorThemeDisclosure } from '../../../../packages/ui-theme-registry/src
 import { ColorThemeSelector } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/color-theme-selector';
 import { IconThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/moon-theme-toggle';
 import { ThemeDisclosure } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-disclosure';
 import { ThemeSelector } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-selector';
 import { ThemeSwitcher } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-switcher';
@@ -36,6 +37,7 @@ const attribute = 'data-ui-theme-transition';
     ColorThemeSelector,
     IconThemeToggle,
     TactileThemeToggle,
+    MoonThemeToggle,
     ThemeDisclosure,
     ThemeSelector,
     ThemeSwitcher,
@@ -126,6 +128,13 @@ const attribute = 'data-ui-theme-transition';
                       [slideDirection]="transition.slideDirection"
                     />
                   }
+                  @case ('moon-theme-toggle') {
+                    <moon-theme-toggle
+                      [animationType]="transition.animationType"
+                      [duration]="transition.duration"
+                      [slideDirection]="transition.slideDirection"
+                    />
+                  }
                 }
               </div>
             </div>
@@ -180,6 +189,7 @@ export class App {
     'theme-toggle',
     'icon-theme-toggle',
     'tactile-theme-toggle',
+    'moon-theme-toggle',
     'theme-switcher',
   ].includes(this.doc?.name ?? '');
 

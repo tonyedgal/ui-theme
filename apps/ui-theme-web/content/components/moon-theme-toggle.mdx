@@ -1,0 +1,112 @@
+---
+title: Moon Theme Toggle
+description: Switch between light and dark with a ring whose center dot fills like a moon phase.
+---
+
+## Preview
+
+<RegistryLivePreview />
+
+## Examples
+
+<RegistryExamples />
+
+## When to use
+
+- Use a small, quiet control for a header or a toolbar.
+- Use a control that keeps the same shape in light and dark mode. Only the dot moves, and only during the change.
+
+## When not to use
+
+- The control must show the current mode with an icon. Use Icon Theme Toggle or Tactile Theme Toggle.
+- People need to choose the system preference. Use Theme Switcher or Theme Selector.
+- The control changes a palette. Use Color Theme Selector.
+
+## Installation
+
+Set up [UI-Theme](/docs/installation) in an existing Tailwind app. Then install the component.
+Only the UI SDK version has a primitive dependency. The control has no icon dependency and reuses the shared `cn` utility.
+
+<RegistryInstallation />
+
+<RegistryBaseInstallation />
+
+<RegistryShadcn>
+
+To install with shadcn, first [add the UI-Theme registry](/docs/installation#install-with-shadcn)
+to `components.json`.
+
+<RegistryShadcnInstallation />
+
+</RegistryShadcn>
+
+## Usage
+
+Use the control inside your theme provider. Import it from your app’s component directory.
+
+<RegistryUsage />
+
+## API reference
+
+These props belong to the installed control. Its page transition settings override the provider for this action only.
+
+<RegistryApi />
+
+## Keyboard
+
+| Key           | Action                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Enter / Space | Toggle the resolved light/dark theme. Keyboard activation changes the theme without the page animation. The dot still animates. |
+
+## Accessibility
+
+- The control is a button with `aria-pressed`. The value is `true` in dark mode.
+- The default accessible label is “Dark theme”. If you change it, name the pressed state, not the action.
+- The dot and its shadow are decorative and hidden from assistive technology.
+- The control stays disabled until the theme provider mounts.
+- The ring is 24px wide. An invisible area around the ring extends the pointer target to 40px.
+- Reduced motion turns off the dot animation. The dot stays full.
+- In forced-colors mode, the ring and the dot use the system button text color.
+
+<RegistryBaseAccessibility />
+
+## Theme behavior
+
+The ring and the dot look the same in light and dark mode. After a click, a shadow covers the dot and moves to the right. The dot fills from its left edge, like a moon phase. The shadow starts when the page transition starts, so both run together. The dot animation takes 600ms. Set `duration` on the control to use one duration for the dot and the page.
+
+The dot animates only when someone uses this control. It does not animate when another control or the system changes the theme. Activation replaces a system preference with the opposite resolved theme. The clicked button sets the page transition origin.
+
+## AI Agent notes
+
+- Import the runtime from the `@ui-theme` package for your framework, such as `@ui-theme/react` or `@ui-theme/vue`. Keep the theme provider around the control.
+- Keep page transitions in the control’s `animationType` and `duration` props. Do not add a standalone transition-settings control.
+- Start the dot animation after the promise from `switchTheme` resolves. The page transition starts at the same time.
+- Do not replace the dot animation with a CSS transition. The runtime turns off CSS transitions during a page transition.
+- Keep the shadow color equal to the background color of the control. The default for both is `bg-background`.
+- Keep `aria-pressed`, the label, focus styles, the disabled state, and the reduced-motion check when you edit the source.
+
+<RegistryAgentCopy />
+
+## Source
+
+The CLI reuses your shared `cn` utility. If it is missing, installation creates it
+at the configured utils path. Existing utilities are checked before a replacement
+is offered.
+
+These are the files the CLI installs. The control installs one main component file.
+
+<RegistrySource />
+
+## Customization
+
+Use `classes.root`, `classes.dot`, and `classes.shadow` to restyle those parts. Your classes replace default classes through the local merge helper.
+
+If you change the background of the root, set the same background on the shadow. A different color makes the shadow visible. For example, use `bg-muted` in both `classes.root` and `classes.shadow`.
+
+To fill the dot from its right edge, change `translateX(105%)` to `translateX(-105%)` in the installed source.
+
+Use `slideDirection` only when `animationType` is `ThemeAnimationType.SLIDE`. Set both props on the control when you need a slide direction override.
+
+## Credits
+
+The theme toggle on [nexvyn.dev](https://nexvyn.dev/) inspired the ring, the center dot, and the moon-phase animation. UI-Theme uses its own implementation.

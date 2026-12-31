@@ -109,6 +109,14 @@ export const componentDocs = [
       'Switch between light and dark with a tactile switch that shows a sun or moon icon.',
   },
   {
+    name: 'moon-theme-toggle',
+    category: 'toggles',
+    title: 'Moon Theme Toggle',
+    exportName: 'MoonThemeToggle',
+    description:
+      'Switch between light and dark with a ring whose center dot fills like a moon phase.',
+  },
+  {
     name: 'theme-switcher',
     category: 'switchers',
     title: 'Theme Switcher',
@@ -230,7 +238,11 @@ export function componentExamples(doc: ComponentDoc): ComponentExample[] {
       direction: 'up',
     });
 
-  if (doc.category !== 'disclosures' && doc.name !== 'tactile-theme-toggle')
+  if (
+    doc.category !== 'disclosures' &&
+    doc.name !== 'tactile-theme-toggle' &&
+    doc.name !== 'moon-theme-toggle'
+  )
     examples.push({
       id: 'shadow-borders',
       title: 'Shadow borders',

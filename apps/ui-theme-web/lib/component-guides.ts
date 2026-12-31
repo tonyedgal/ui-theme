@@ -29,9 +29,11 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
           ? 'Style root, item, and selection indicator parts.'
           : doc.name === 'tactile-theme-toggle'
             ? 'Style the root, track, and thumb parts.'
-            : doc.name === 'theme-toggle' || doc.name === 'icon-theme-toggle'
-              ? 'Style the root and trigger parts.'
-              : 'Style root, trigger, content, item, and label parts.',
+            : doc.name === 'moon-theme-toggle'
+              ? 'Style the root, dot, and shadow parts.'
+              : doc.name === 'theme-toggle' || doc.name === 'icon-theme-toggle'
+                ? 'Style the root and trigger parts.'
+                : 'Style root, trigger, content, item, and label parts.',
     },
     {
       name: 'disabled',
@@ -57,7 +59,9 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
       name: 'duration',
       type: 'number',
       description:
-        'UI theme transition duration in milliseconds. Defaults to the provider setting.',
+        doc.name === 'moon-theme-toggle'
+          ? 'Duration of the UI theme transition and the dot animation in milliseconds. By default, the page uses the provider setting and the dot uses 600.'
+          : 'UI theme transition duration in milliseconds. Defaults to the provider setting.',
     },
     {
       name: 'slideDirection',
@@ -95,7 +99,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
         'Change palette labels. Values must already exist in the provider’s colorThemes.',
     });
 
-  if (doc.name === 'tactile-theme-toggle')
+  if (doc.name === 'tactile-theme-toggle' || doc.name === 'moon-theme-toggle')
     rows.splice(
       rows.findIndex((row) => row.name === 'borderStyle'),
       1
@@ -145,6 +149,7 @@ const uiSdkPrimitives = {
   'theme-toggle': [{ name: 'Toggle', entry: 'toggle' }],
   'icon-theme-toggle': [{ name: 'Toggle', entry: 'toggle' }],
   'tactile-theme-toggle': [{ name: 'Switch', entry: 'switch' }],
+  'moon-theme-toggle': [{ name: 'Toggle', entry: 'toggle' }],
   'theme-switcher': [{ name: 'SegmentedControl', entry: 'segmented-control' }],
   'theme-selector': [{ name: 'Select', entry: 'select' }],
   'color-theme-selector': [{ name: 'Select', entry: 'select' }],

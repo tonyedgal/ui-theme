@@ -11,6 +11,7 @@ import { ThemeSelector } from '../../../packages/ui-theme-registry/src/templates
 import { ColorThemeSelector } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/color-theme-selector';
 import { IconThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/icon-theme-toggle';
 import { TactileThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/tactile-theme-toggle';
+import { MoonThemeToggle } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/moon-theme-toggle';
 import { ThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-switcher';
 import { ThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-disclosure';
 import { ColorThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/color-theme-disclosure';
@@ -111,6 +112,8 @@ function Preview(props: PreviewProps) {
         );
       case 'tactile-theme-toggle':
         return <TactileThemeToggle {...transition} />;
+      case 'moon-theme-toggle':
+        return <MoonThemeToggle {...transition} />;
       default:
         return null;
     }
@@ -120,6 +123,7 @@ function Preview(props: PreviewProps) {
     'theme-toggle',
     'icon-theme-toggle',
     'tactile-theme-toggle',
+    'moon-theme-toggle',
     'theme-switcher',
   ].includes(doc?.name ?? '');
 

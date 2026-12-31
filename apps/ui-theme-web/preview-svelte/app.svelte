@@ -10,6 +10,7 @@
   import ColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-selector.svelte';
   import IconThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/icon-theme-toggle.svelte';
   import TactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/tactile-theme-toggle.svelte';
+  import MoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/moon-theme-toggle.svelte';
   import ThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-switcher.svelte';
   import ThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-disclosure.svelte';
   import ColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-disclosure.svelte';
@@ -40,6 +41,7 @@
     'color-theme-selector': ColorThemeSelector,
     'icon-theme-toggle': IconThemeToggle,
     'tactile-theme-toggle': TactileThemeToggle,
+    'moon-theme-toggle': MoonThemeToggle,
     'theme-switcher': ThemeSwitcher,
     'theme-disclosure': ThemeDisclosure,
     'color-theme-disclosure': ColorThemeDisclosure,
@@ -95,6 +97,7 @@
       'theme-toggle',
       'icon-theme-toggle',
       'tactile-theme-toggle',
+      'moon-theme-toggle',
       'theme-switcher',
     ].includes(doc?.name ?? '')
   );

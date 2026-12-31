@@ -6,6 +6,7 @@ import RekaThemeSelector from '../../../packages/ui-theme-registry/src/templates
 import RekaColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/reka/color-theme-selector.vue';
 import RekaIconThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/icon-theme-toggle.vue';
 import RekaTactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/tactile-theme-toggle.vue';
+import RekaMoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/reka/moon-theme-toggle.vue';
 import RekaThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-switcher.vue';
 import RekaThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/reka/theme-disclosure.vue';
 import RekaColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/reka/color-theme-disclosure.vue';
@@ -14,6 +15,7 @@ import SdkThemeSelector from '../../../packages/ui-theme-registry/src/templates/
 import SdkColorThemeSelector from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/color-theme-selector.vue';
 import SdkIconThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/icon-theme-toggle.vue';
 import SdkTactileThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/tactile-theme-toggle.vue';
+import SdkMoonThemeToggle from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/moon-theme-toggle.vue';
 import SdkThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-switcher.vue';
 import SdkThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-disclosure.vue';
 import SdkColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/color-theme-disclosure.vue';
@@ -36,6 +38,7 @@ const sets = {
     'color-theme-selector': RekaColorThemeSelector,
     'icon-theme-toggle': RekaIconThemeToggle,
     'tactile-theme-toggle': RekaTactileThemeToggle,
+    'moon-theme-toggle': RekaMoonThemeToggle,
     'theme-switcher': RekaThemeSwitcher,
     'theme-disclosure': RekaThemeDisclosure,
     'color-theme-disclosure': RekaColorThemeDisclosure,
@@ -46,6 +49,7 @@ const sets = {
     'color-theme-selector': SdkColorThemeSelector,
     'icon-theme-toggle': SdkIconThemeToggle,
     'tactile-theme-toggle': SdkTactileThemeToggle,
+    'moon-theme-toggle': SdkMoonThemeToggle,
     'theme-switcher': SdkThemeSwitcher,
     'theme-disclosure': SdkThemeDisclosure,
     'color-theme-disclosure': SdkColorThemeDisclosure,
@@ -99,6 +103,7 @@ const centered = [
   'theme-toggle',
   'icon-theme-toggle',
   'tactile-theme-toggle',
+  'moon-theme-toggle',
   'theme-switcher',
 ].includes(doc?.name ?? '');
 
