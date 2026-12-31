@@ -34,6 +34,10 @@ render(
       <ThemeSwitcher />
       <TactileThemeToggle />
       <MoonThemeToggle />
+      <MoonThemeToggle variant="icon" label="Icon moon" />
+      <MoonThemeToggle variant="icon" label="Letter moon">
+        A
+      </MoonThemeToggle>
       <ThemeDisclosure label="Inline theme" direction="up" />
       <ColorThemeDisclosure label="Inline color theme" />
       <State />

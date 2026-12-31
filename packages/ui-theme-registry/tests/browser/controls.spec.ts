@@ -163,7 +163,7 @@ for (const { framework, base } of frameworks) {
     await expect(page.locator('#state')).toHaveText('dark/default');
   });
 
-  test(`${framework} ${base} moon toggle keeps the previous color while its dot fills`, async ({
+  test(`${framework} ${base} moon toggle moves only its shadow on each change`, async ({
     page,
   }) => {
     await page.goto(
@@ -171,27 +171,16 @@ for (const { framework, base } of frameworks) {
     );
 
     const moon = page.getByRole('button', { name: 'Dark theme', exact: true });
-    const area = moon.locator(':scope > span').nth(1);
 
     const running = () =>
       moon.evaluate(
         (element) => element.getAnimations({ subtree: true }).length
       );
 
-    await page.addStyleTag({
-      content: `
-        .bg-background { background: rgb(255, 255, 255); }
-        .bg-current { background: rgb(0, 0, 0); }
-        .dark .bg-background { background: rgb(0, 0, 0); }
-        .dark .bg-current { background: rgb(255, 255, 255); }
-      `,
-    });
-
     await expect(moon).toBeEnabled();
     await expect(moon).toHaveAttribute('aria-pressed', 'false');
     await moon.click();
-    await expect.poll(running, { intervals: [20] }).toBe(3);
-    await expect(area).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect.poll(running, { intervals: [20] }).toBe(1);
     await expect(page.locator('#state')).toHaveText('dark/default');
     await expect(moon).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(running).toBe(0);
@@ -202,6 +191,36 @@ for (const { framework, base } of frameworks) {
     await expect(page.locator('#state')).toHaveText('light/default');
     await expect(moon).toHaveAttribute('aria-pressed', 'false');
     expect(await running()).toBe(0);
+  });
+
+  test(`${framework} ${base} moon toggle shows icons or its own content`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(
+      `${fixture(framework)}?framework=${framework}&base=${base}`
+    );
+
+    const dot = page.getByRole('button', { name: 'Dark theme', exact: true });
+    const icon = page.getByRole('button', { name: 'Icon moon', exact: true });
+
+    const letter = page.getByRole('button', {
+      name: 'Letter moon',
+      exact: true,
+    });
+
+    await expect(icon).toBeEnabled();
+    await expect(dot.locator('svg')).toHaveCount(0);
+    await expect(icon.locator('svg.lucide-sun')).toHaveCount(1);
+    await expect(letter).toHaveText('A');
+    await expect(letter.locator('svg')).toHaveCount(0);
+
+    await icon.click();
+    await expect(page.locator('#state')).toHaveText('dark/default');
+    await expect(icon.locator('svg.lucide-moon')).toHaveCount(1);
+    await expect(icon.locator('svg.lucide-sun')).toHaveCount(0);
+    await expect(letter).toHaveAttribute('aria-pressed', 'true');
+    await expect(letter).toHaveText('A');
   });
 
   test(`${framework} ${base} select popup opens below its trigger inside the viewport`, async ({

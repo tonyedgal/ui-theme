@@ -32,6 +32,8 @@ import { ThemeToggle } from '../../../src/templates/angular/ui-sdk/theme-toggle'
     <theme-switcher />
     <tactile-theme-toggle />
     <moon-theme-toggle />
+    <moon-theme-toggle variant="icon" label="Icon moon" />
+    <moon-theme-toggle variant="icon" label="Letter moon">A</moon-theme-toggle>
     <theme-disclosure label="Inline theme" direction="up" />
     <color-theme-disclosure label="Inline color theme" />
     <output id="state">{{ theme.theme() }}/{{ theme.colorTheme() }}</output>

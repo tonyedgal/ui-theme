@@ -58,6 +58,8 @@ const state = useUITheme();
   <component :is="set.Icon" /><component :is="set.Switcher" />
   <component :is="set.Tactile" />
   <component :is="set.Moon" />
+  <component :is="set.Moon" variant="icon" label="Icon moon" />
+  <component :is="set.Moon" variant="icon" label="Letter moon">A</component>
   <component :is="set.Disclosure" label="Inline theme" direction="up" />
   <component :is="set.ColorDisclosure" label="Inline color theme" />
   <output id="state"

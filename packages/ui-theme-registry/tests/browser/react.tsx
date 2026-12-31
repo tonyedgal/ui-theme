@@ -104,6 +104,10 @@ function Controls() {
       <IconToggle />
       <Tactile />
       <Moon />
+      <Moon variant="icon" label="Icon moon" />
+      <Moon variant="icon" label="Letter moon">
+        A
+      </Moon>
       <Switcher />
       <Disclosure label="Inline theme" direction="up" />
       <ColorDisclosure label="Inline color theme" />
