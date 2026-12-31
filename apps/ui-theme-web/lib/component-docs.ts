@@ -114,7 +114,7 @@ export const componentDocs = [
     title: 'Moon Theme Toggle',
     exportName: 'MoonThemeToggle',
     description:
-      'Switch between light and dark with a ring whose center dot fills like a moon phase.',
+      'Switch between light and dark with a dot that fills like a moon phase.',
   },
   {
     name: 'theme-switcher',
@@ -210,7 +210,7 @@ export interface ComponentExample {
   display?: 'text' | 'icon-text';
   borderStyle?: 'solid' | 'shadow';
   effect?: 'rotate' | 'slide' | 'blur';
-  animationType?: 'slide';
+  animationType?: 'slide' | 'circle';
   duration?: number;
   slideDirection?: 'right';
   direction?: 'up' | 'down';
@@ -219,15 +219,26 @@ export interface ComponentExample {
 export function componentExamples(doc: ComponentDoc): ComponentExample[] {
   const examples: ComponentExample[] = [];
 
-  examples.push({
-    id: 'theme-transition',
-    title: 'Theme transition',
-    description:
-      'A slide transition declared on this control. Duration is 500 milliseconds. Other controls keep their own settings.',
-    animationType: 'slide',
-    duration: 500,
-    slideDirection: 'right',
-  });
+  examples.push(
+    doc.name === 'moon-theme-toggle'
+      ? {
+          id: 'theme-transition',
+          title: 'Theme transition',
+          description:
+            'A slower circle declared on this control. Duration is 1800 milliseconds. Other controls keep their own settings.',
+          animationType: 'circle',
+          duration: 1800,
+        }
+      : {
+          id: 'theme-transition',
+          title: 'Theme transition',
+          description:
+            'A slide transition declared on this control. Duration is 500 milliseconds. Other controls keep their own settings.',
+          animationType: 'slide',
+          duration: 500,
+          slideDirection: 'right',
+        }
+  );
 
   if (doc.category === 'disclosures')
     examples.push({
@@ -283,6 +294,20 @@ export function componentExamples(doc: ComponentDoc): ComponentExample[] {
   return examples;
 }
 
+export function exampleTransition(example?: ComponentExample) {
+  if (example?.animationType === 'circle')
+    return { animationType: 'circle' as const, duration: example.duration };
+
+  if (example?.animationType === 'slide')
+    return {
+      animationType: 'slide' as const,
+      duration: example.duration,
+      slideDirection: example.slideDirection,
+    };
+
+  return {};
+}
+
 export function componentUsage(
   doc: ComponentDoc,
   base: ComponentBase,
@@ -315,7 +340,10 @@ export function componentUsage(
         framework.attribute('slideDirection', example.slideDirection)
       );
     attributes.push(
-      framework.binding('animationType', 'ThemeAnimationType.SLIDE')
+      framework.binding(
+        'animationType',
+        `ThemeAnimationType.${example.animationType.toUpperCase()}`
+      )
     );
     attributes.push(framework.binding('duration', String(example.duration)));
   }

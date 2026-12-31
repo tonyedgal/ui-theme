@@ -14,7 +14,7 @@
   import ThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-switcher.svelte';
   import ThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/theme-disclosure.svelte';
   import ColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/svelte/ui-sdk/color-theme-disclosure.svelte';
-  import { componentDocs, componentExamples } from '@/lib/component-docs';
+  import { componentDocs, componentExamples, exampleTransition } from '@/lib/component-docs';
   import {
     readPreviewMessage,
     type PreviewMessage,
@@ -59,15 +59,7 @@
       : undefined
   );
 
-  const transition = $derived(
-    example?.animationType
-      ? {
-          animationType: 'slide' as const,
-          duration: example.duration,
-          slideDirection: example.slideDirection,
-        }
-      : {}
-  );
+  const transition = $derived(exampleTransition(example));
 
   const borderStyle = $derived(example?.borderStyle ?? 'solid');
 

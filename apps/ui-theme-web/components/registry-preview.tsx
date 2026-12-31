@@ -25,7 +25,6 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { useNextUITheme } from '@ui-theme/react/next';
-import { ThemeAnimationType } from '@ui-theme/react';
 import {
   previewUrl,
   readPreviewMessage,
@@ -46,6 +45,7 @@ import {
   componentDocUrl,
   componentUsage,
   componentExamples,
+  exampleTransition,
   type ComponentBase,
   type ComponentBaseEntry,
   type ComponentDoc,
@@ -351,13 +351,7 @@ function RegistryContent({
     const previewBorderStyle = example?.borderStyle ?? 'solid';
     const previewDisplay = example?.display ?? 'text';
 
-    const transition = example?.animationType
-      ? {
-          animationType: ThemeAnimationType.SLIDE as const,
-          duration: example.duration,
-          slideDirection: example.slideDirection,
-        }
-      : {};
+    const transition = exampleTransition(example);
 
     const docs = frameworkFor(entry.framework);
 

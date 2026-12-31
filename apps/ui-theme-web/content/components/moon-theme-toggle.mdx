@@ -1,6 +1,6 @@
 ---
 title: Moon Theme Toggle
-description: Switch between light and dark with a ring whose center dot fills like a moon phase.
+description: Switch between light and dark with a dot that fills like a moon phase.
 ---
 
 ## Preview
@@ -14,10 +14,11 @@ description: Switch between light and dark with a ring whose center dot fills li
 ## When to use
 
 - Use a small, quiet control for a header or a toolbar.
-- Use a control that keeps the same shape in light and dark mode. Only the dot moves, and only during the change.
+- Use a control that rests as a single dot in light and dark mode. The motion appears only during the change.
 
 ## When not to use
 
+- People must recognize a theme control before they use it. A single dot does not explain itself.
 - The control must show the current mode with an icon. Use Icon Theme Toggle or Tactile Theme Toggle.
 - People need to choose the system preference. Use Theme Switcher or Theme Selector.
 - The control changes a palette. Use Color Theme Selector.
@@ -54,35 +55,39 @@ These props belong to the installed control. Its page transition settings overri
 
 ## Keyboard
 
-| Key           | Action                                                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Enter / Space | Toggle the resolved light/dark theme. Keyboard activation changes the theme without the page animation. The dot still animates. |
+| Key           | Action                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Enter / Space | Toggle the resolved light/dark theme. Keyboard activation changes the theme without the page animation. The moon phase still runs. |
 
 ## Accessibility
 
 - The control is a button with `aria-pressed`. The value is `true` in dark mode.
 - The default accessible label is “Dark theme”. If you change it, name the pressed state, not the action.
-- The dot and its shadow are decorative and hidden from assistive technology.
+- The dot, the area, and the shadow are decorative and hidden from assistive technology.
 - The control stays disabled until the theme provider mounts.
-- The ring is 24px wide. An invisible area around the ring extends the pointer target to 40px.
-- Reduced motion turns off the dot animation. The dot stays full.
-- In forced-colors mode, the ring and the dot use the system button text color.
+- The dot is 8px wide. The control is 24px wide, and an invisible margin extends the pointer target to 40px.
+- Reduced motion turns off the moon phase and the page animation. The theme still changes.
+- In forced-colors mode, the dot uses the system button text color and the area stays hidden.
 
 <RegistryBaseAccessibility />
 
 ## Theme behavior
 
-The ring and the dot look the same in light and dark mode. After a click, a shadow covers the dot and moves to the right. The dot fills from its left edge, like a moon phase. The shadow starts when the page transition starts, so both run together. The dot animation takes 600ms. Set `duration` on the control to use one duration for the dot and the page.
+At rest, the control is one dot in the foreground color. After a click, the area around the dot keeps the previous background color. The page transition appears from the edge of this area and moves outward.
 
-The dot animates only when someone uses this control. It does not animate when another control or the system changes the theme. Activation replaces a system preference with the opposite resolved theme. The clicked button sets the page transition origin.
+Inside the area, a shadow covers the dot and moves to the right. The dot fills from its left edge, like a moon phase. The area then closes and becomes the dot of the new theme.
+
+The page transition and the moon phase start together and take 1000ms. The area then closes in 400ms. Set `duration` on the control to change all three. This control does not use the duration or easing of the provider.
+
+The moon phase runs only when someone uses this control. It does not run when another control or the system changes the theme. Activation replaces a system preference with the opposite resolved theme. The clicked button sets the page transition origin.
 
 ## AI Agent notes
 
 - Import the runtime from the `@ui-theme` package for your framework, such as `@ui-theme/react` or `@ui-theme/vue`. Keep the theme provider around the control.
 - Keep page transitions in the control’s `animationType` and `duration` props. Do not add a standalone transition-settings control.
-- Start the dot animation after the promise from `switchTheme` resolves. The page transition starts at the same time.
-- Do not replace the dot animation with a CSS transition. The runtime turns off CSS transitions during a page transition.
-- Keep the shadow color equal to the background color of the control. The default for both is `bg-background`.
+- Read the previous colors before you call `switchTheme`. Start the moon phase after the promise from `switchTheme` resolves. The page transition starts at the same time.
+- Do not replace the moon phase with CSS transitions. The runtime turns off CSS transitions during a page transition.
+- Keep the area color equal to the background behind the control. The default is `bg-background`.
 - Keep `aria-pressed`, the label, focus styles, the disabled state, and the reduced-motion check when you edit the source.
 
 <RegistryAgentCopy />
@@ -99,9 +104,9 @@ These are the files the CLI installs. The control installs one main component fi
 
 ## Customization
 
-Use `classes.root`, `classes.dot`, and `classes.shadow` to restyle those parts. Your classes replace default classes through the local merge helper.
+Use `classes.root`, `classes.area`, `classes.dot`, and `classes.shadow` to restyle those parts. Your classes replace default classes through the local merge helper.
 
-If you change the background of the root, set the same background on the shadow. A different color makes the shadow visible. For example, use `bg-muted` in both `classes.root` and `classes.shadow`.
+If the control is on a surface with a different background, set the same background on the area. For example, use `bg-muted` in `classes.area` on a muted toolbar. The shadow copies the area color during the change.
 
 To fill the dot from its right edge, change `translateX(105%)` to `translateX(-105%)` in the installed source.
 
@@ -109,4 +114,4 @@ Use `slideDirection` only when `animationType` is `ThemeAnimationType.SLIDE`. Se
 
 ## Credits
 
-The theme toggle on [nexvyn.dev](https://nexvyn.dev/) inspired the ring, the center dot, and the moon-phase animation. UI-Theme uses its own implementation.
+The theme toggle on [nexvyn.dev](https://nexvyn.dev/) inspired the center dot and the moon-phase animation. UI-Theme uses its own implementation.

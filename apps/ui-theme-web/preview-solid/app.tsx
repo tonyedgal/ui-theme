@@ -15,7 +15,11 @@ import { MoonThemeToggle } from '../../../packages/ui-theme-registry/src/templat
 import { ThemeSwitcher } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-switcher';
 import { ThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/theme-disclosure';
 import { ColorThemeDisclosure } from '../../../packages/ui-theme-registry/src/templates/solid/ui-sdk/color-theme-disclosure';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -54,13 +58,7 @@ function Preview(props: PreviewProps) {
     ? componentExamples(doc).find((item) => item.id === props.params.example)
     : undefined;
 
-  const transition: ThemeControlTransitionProps = example?.animationType
-    ? {
-        animationType: 'slide',
-        duration: example.duration,
-        slideDirection: example.slideDirection,
-      }
-    : {};
+  const transition: ThemeControlTransitionProps = exampleTransition(example);
 
   const borderStyle = example?.borderStyle ?? 'solid';
   const display = example?.display ?? 'text';

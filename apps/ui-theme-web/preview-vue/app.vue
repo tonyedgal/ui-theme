@@ -19,7 +19,11 @@ import SdkMoonThemeToggle from '../../../packages/ui-theme-registry/src/template
 import SdkThemeSwitcher from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-switcher.vue';
 import SdkThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/theme-disclosure.vue';
 import SdkColorThemeDisclosure from '../../../packages/ui-theme-registry/src/templates/vue/ui-sdk/color-theme-disclosure.vue';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -68,13 +72,7 @@ const example = doc
   ? componentExamples(doc).find((item) => item.id === props.params.example)
   : undefined;
 
-const transition = example?.animationType
-  ? {
-      animationType: 'slide' as const,
-      duration: example.duration,
-      slideDirection: example.slideDirection,
-    }
-  : {};
+const transition = exampleTransition(example);
 
 const borderStyle = example?.borderStyle ?? 'solid';
 

@@ -16,7 +16,11 @@ import { ThemeDisclosure } from '../../../../packages/ui-theme-registry/src/temp
 import { ThemeSelector } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-selector';
 import { ThemeSwitcher } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-switcher';
 import { ThemeToggle } from '../../../../packages/ui-theme-registry/src/templates/angular/ui-sdk/theme-toggle';
-import { componentDocs, componentExamples } from '@/lib/component-docs';
+import {
+  componentDocs,
+  componentExamples,
+  exampleTransition,
+} from '@/lib/component-docs';
 import {
   readPreviewMessage,
   type PreviewMessage,
@@ -174,13 +178,9 @@ export class App {
       )
     : undefined;
 
-  protected readonly transition: TransitionOptions = this.example?.animationType
-    ? {
-        animationType: 'slide',
-        duration: this.example.duration,
-        slideDirection: this.example.slideDirection,
-      }
-    : {};
+  protected readonly transition: TransitionOptions = exampleTransition(
+    this.example
+  );
 
   protected readonly borderStyle = this.example?.borderStyle ?? 'solid';
   protected readonly display = this.example?.display ?? 'text';

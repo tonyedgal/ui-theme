@@ -30,7 +30,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
           : doc.name === 'tactile-theme-toggle'
             ? 'Style the root, track, and thumb parts.'
             : doc.name === 'moon-theme-toggle'
-              ? 'Style the root, dot, and shadow parts.'
+              ? 'Style the root, area, dot, and shadow parts.'
               : doc.name === 'theme-toggle' || doc.name === 'icon-theme-toggle'
                 ? 'Style the root and trigger parts.'
                 : 'Style root, trigger, content, item, and label parts.',
@@ -60,7 +60,7 @@ export function componentApi(doc: ComponentDoc, base: ComponentBase) {
       type: 'number',
       description:
         doc.name === 'moon-theme-toggle'
-          ? 'Duration of the UI theme transition and the dot animation in milliseconds. By default, the page uses the provider setting and the dot uses 600.'
+          ? 'Duration of the UI theme transition and the moon phase in milliseconds. Defaults to 1000. The area around the dot then closes in 40% of this time.'
           : 'UI theme transition duration in milliseconds. Defaults to the provider setting.',
     },
     {
